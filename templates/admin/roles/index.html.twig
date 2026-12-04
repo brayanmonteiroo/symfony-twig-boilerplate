@@ -2,8 +2,16 @@
 
 {% block title %}Papéis · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [
+        { label: 'Painel', href: path('admin_dashboard') },
+        { label: 'Papéis' },
+    ] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <twig:PageHeader eyebrow="Acesso" title="Papéis">
+    <twig:PageHeader title="Papéis">
         <twig:block name="actions">
             {% if is_granted('roles.create') %}
                 <a class="btn" href="{{ path('admin_roles_new') }}">

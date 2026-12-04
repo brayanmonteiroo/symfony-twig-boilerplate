@@ -10,6 +10,7 @@ use App\AccessControl\Domain\PermissionName;
 use App\AccessControl\Infrastructure\Persistence\RoleRepository;
 use App\AccessControl\Presentation\Form\RoleFormType;
 use App\Audit\Application\AuditRecorder;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,8 +62,10 @@ final class RoleController extends AbstractController
 
     #[Route('/{id}', name: 'admin_roles_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::RolesShow->value)]
-    public function show(Role $role): Response
-    {
+    public function show(
+        #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
+        Role $role,
+    ): Response {
         return $this->render('admin/roles/show.html.twig', [
             'role' => $role,
             'catalog' => $this->permissionCatalog->groups(),
@@ -71,8 +74,11 @@ final class RoleController extends AbstractController
 
     #[Route('/{id}/edit', name: 'admin_roles_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::RolesUpdate->value)]
-    public function edit(Request $request, Role $role): Response
-    {
+    public function edit(
+        Request $request,
+        #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
+        Role $role,
+    ): Response {
         $form = $this->createForm(RoleFormType::class, $role);
         $form->handleRequest($request);
 

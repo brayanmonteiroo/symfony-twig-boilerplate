@@ -10,6 +10,11 @@
     ></div>
     {% include 'partials/sidebar.html.twig' %}
     <div class="admin-main min-w-0 flex flex-col">
+        {% set page_breadcrumb %}
+            {% block page_breadcrumb %}
+                <twig:Breadcrumb :items="[{ label: 'Painel' }]" />
+            {% endblock %}
+        {% endset %}
         {% include 'partials/header.html.twig' %}
         <main class="admin-content grow">
             {% block admin_content %}{% endblock %}

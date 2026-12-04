@@ -10,6 +10,7 @@ use App\Identity\Application\EmailVerifier;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Infrastructure\Persistence\UserRepository;
 use App\Identity\Presentation\Form\UserFormType;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -69,8 +70,10 @@ final class UserController extends AbstractController
 
     #[Route('/{id}', name: 'admin_users_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::UsersShow->value)]
-    public function show(User $user): Response
-    {
+    public function show(
+        #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
+        User $user,
+    ): Response {
         return $this->render('admin/users/show.html.twig', [
             'user' => $user,
         ]);
@@ -78,8 +81,12 @@ final class UserController extends AbstractController
 
     #[Route('/{id}/edit', name: 'admin_users_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::UsersUpdate->value)]
-    public function edit(Request $request, User $user, UserPasswordHasherInterface $passwordHasher): Response
-    {
+    public function edit(
+        Request $request,
+        #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
+        User $user,
+        UserPasswordHasherInterface $passwordHasher,
+    ): Response {
         $form = $this->createForm(UserFormType::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
 

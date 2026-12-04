@@ -2,8 +2,17 @@
 
 {% block title %}{{ user.name }} · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [
+        { label: 'Painel', href: path('admin_dashboard') },
+        { label: 'Usuários', href: path('admin_users_index') },
+        { label: user.name },
+    ] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <twig:PageHeader eyebrow="Usuário" title="{{ user.name }}">
+    <twig:PageHeader title="{{ user.name }}">
         <twig:block name="actions">
             {% if is_granted('users.update') %}
                 <a class="btn" href="{{ path('admin_users_edit', {id: user.id}) }}">Editar</a>

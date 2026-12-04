@@ -2,8 +2,17 @@
 
 {% block title %}{{ role.label }} · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [
+        { label: 'Painel', href: path('admin_dashboard') },
+        { label: 'Papéis', href: path('admin_roles_index') },
+        { label: role.label },
+    ] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <twig:PageHeader eyebrow="Papel" title="{{ role.label }}">
+    <twig:PageHeader title="{{ role.label }}">
         <twig:block name="actions">
             {% if is_granted('roles.update') %}
                 <a class="btn" href="{{ path('admin_roles_edit', {id: role.id}) }}">Editar</a>

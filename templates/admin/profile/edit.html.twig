@@ -2,23 +2,27 @@
 
 {% block title %}Perfil · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [
+        { label: 'Painel', href: path('admin_dashboard') },
+        { label: 'Meu perfil' },
+    ] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <div class="panel-header">
-        <div>
-            <div class="eyebrow">Conta</div>
-            <h1>Meu perfil</h1>
-        </div>
-        <div class="cluster">
+    <twig:PageHeader title="Meu perfil">
+        <twig:block name="actions">
             <a class="btn btn-secondary" href="{{ path('admin_profile_password') }}">Senha</a>
             <a class="btn btn-secondary" href="{{ path('admin_profile_2fa') }}">2FA</a>
-        </div>
-    </div>
+        </twig:block>
+    </twig:PageHeader>
 
-    <section class="panel form-panel">
+    <twig:Panel class="form-panel">
         {{ form_start(form, {attr: {class: 'form-grid'}}) }}
             {{ form_row(form.name) }}
             {{ form_row(form.email) }}
             <button class="btn" type="submit">Salvar</button>
         {{ form_end(form) }}
-    </section>
+    </twig:Panel>
 {% endblock %}

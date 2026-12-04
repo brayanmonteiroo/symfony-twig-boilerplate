@@ -6,16 +6,19 @@ namespace App\Identity\Infrastructure\Persistence;
 
 use App\Identity\Domain\Entity\User;
 use App\Shared\Application\PaginatedResult;
+use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
+class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface, UserLoaderInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -33,6 +36,36 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    public function loadUserByIdentifier(string $identifier): ?UserInterface
+    {
+        /** @var User|null $user */
+        $user = $this->createQueryBuilder('u')
+            ->leftJoin('u.roles', 'r')
+            ->addSelect('r')
+            ->leftJoin('r.permissions', 'p')
+            ->addSelect('p')
+            ->andWhere('LOWER(u.email) = :email')
+            ->setParameter('email', strtolower(trim($identifier)))
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $user;
+    }
+
+    public function findOneWithRelations(int $id): ?User
+    {
+        /** @var User|null $user */
+        $user = $this->createQueryBuilder('u')
+            ->leftJoin('u.roles', 'r')
+            ->addSelect('r')
+            ->andWhere('u.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $user;
+    }
+
     /**
      * @return list<User>
      */
@@ -46,11 +79,11 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
      */
     public function searchPaginated(?string $q, ?bool $active, int $page, int $perPage = 15): PaginatedResult
     {
-        $page = max(1, $page);
-        $perPage = max(1, $perPage);
-
         $qb = $this->createQueryBuilder('u')
-            ->orderBy('u.name', 'ASC');
+            ->leftJoin('u.roles', 'r')
+            ->addSelect('r')
+            ->orderBy('u.name', 'ASC')
+            ->addOrderBy('u.id', 'ASC');
 
         if (null !== $q && '' !== trim($q)) {
             $qb->andWhere('LOWER(u.email) LIKE :q OR LOWER(u.name) LIKE :q')
@@ -62,20 +95,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 ->setParameter('active', $active);
         }
 
-        $countQb = clone $qb;
-        $total = (int) $countQb->select('COUNT(u.id)')
-            ->resetDQLPart('orderBy')
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        /** @var list<User> $items */
-        $items = $qb
-            ->setFirstResult(($page - 1) * $perPage)
-            ->setMaxResults($perPage)
-            ->getQuery()
-            ->getResult();
-
-        return new PaginatedResult($items, $total, $page, $perPage);
+        return QueryPaginator::fromQueryBuilder($qb, $page, $perPage, fetchJoinCollection: true);
     }
 
     public function save(User $user, bool $flush = true): void

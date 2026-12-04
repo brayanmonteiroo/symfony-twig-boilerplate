@@ -3,11 +3,14 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     # Redis keeps auth across cache:clear / hard refresh in Docker.
+    # TTL explícito: o default do PHP (1440s) derrubava a sessão cedo demais.
     session:
         handler_id: '%env(REDIS_URL)%'
         cookie_secure: auto
         cookie_samesite: lax
         cookie_httponly: true
+        cookie_lifetime: 604800
+        gc_maxlifetime: 604800
 
     #esi: true
     #fragments: true

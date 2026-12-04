@@ -2,8 +2,13 @@
 
 {% block title %}Painel · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [{ label: 'Painel' }] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <twig:PageHeader eyebrow="Visão geral" title="Painel" />
+    <twig:PageHeader title="Painel" />
 
     <div class="stats">
         <div class="stat-card">

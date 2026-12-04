@@ -12,8 +12,7 @@
             {{ ux_icon('heroicons:bars-3') }}
         </button>
         <div class="admin-header__heading min-w-0">
-            <div class="eyebrow">Administração</div>
-            <strong class="block truncate">{% block page_heading %}Painel{% endblock %}</strong>
+            {{ page_breadcrumb|default('') }}
         </div>
     </div>
     <div class="admin-header__right cluster">
@@ -39,10 +38,22 @@
                         {{ ux_icon('heroicons:user-circle') }}
                         Meu perfil
                     </a>
-                    <a class="dropdown__item dropdown__item--danger" role="menuitem" href="{{ path('app_logout') }}">
-                        {{ ux_icon('heroicons:arrow-right-on-rectangle') }}
-                        Sair
-                    </a>
+                    <form
+                        class="contents"
+                        action="{{ path('app_logout') }}"
+                        method="post"
+                        data-turbo="false"
+                    >
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                        <button
+                            type="submit"
+                            class="dropdown__item dropdown__item--danger w-full text-left"
+                            role="menuitem"
+                        >
+                            {{ ux_icon('heroicons:arrow-right-on-rectangle') }}
+                            Sair
+                        </button>
+                    </form>
                 </div>
             </div>
         {% endif %}

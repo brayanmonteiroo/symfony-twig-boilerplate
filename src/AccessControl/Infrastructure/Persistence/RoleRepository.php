@@ -6,6 +6,7 @@ namespace App\AccessControl\Infrastructure\Persistence;
 
 use App\AccessControl\Domain\Entity\Role;
 use App\Shared\Application\PaginatedResult;
+use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -32,37 +33,32 @@ class RoleRepository extends ServiceEntityRepository
      */
     public function searchPaginated(?string $q, int $page, int $perPage = 15): PaginatedResult
     {
-        $page = max(1, $page);
-        $perPage = max(1, $perPage);
-
         $qb = $this->createQueryBuilder('r')
             ->leftJoin('r.permissions', 'p')
             ->addSelect('p')
-            ->orderBy('r.label', 'ASC');
+            ->orderBy('r.label', 'ASC')
+            ->addOrderBy('r.id', 'ASC');
 
         if (null !== $q && '' !== trim($q)) {
             $qb->andWhere('LOWER(r.name) LIKE :q OR LOWER(r.label) LIKE :q')
                 ->setParameter('q', '%'.strtolower(trim($q)).'%');
         }
 
-        $countQb = $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)');
+        return QueryPaginator::fromQueryBuilder($qb, $page, $perPage, fetchJoinCollection: true);
+    }
 
-        if (null !== $q && '' !== trim($q)) {
-            $countQb->andWhere('LOWER(r.name) LIKE :q OR LOWER(r.label) LIKE :q')
-                ->setParameter('q', '%'.strtolower(trim($q)).'%');
-        }
-
-        $total = (int) $countQb->getQuery()->getSingleScalarResult();
-
-        /** @var list<Role> $items */
-        $items = $qb
-            ->setFirstResult(($page - 1) * $perPage)
-            ->setMaxResults($perPage)
+    public function findOneWithRelations(int $id): ?Role
+    {
+        /** @var Role|null $role */
+        $role = $this->createQueryBuilder('r')
+            ->leftJoin('r.permissions', 'p')
+            ->addSelect('p')
+            ->andWhere('r.id = :id')
+            ->setParameter('id', $id)
             ->getQuery()
-            ->getResult();
+            ->getOneOrNullResult();
 
-        return new PaginatedResult($items, $total, $page, $perPage);
+        return $role;
     }
 
     public function findOneByName(string $name): ?Role

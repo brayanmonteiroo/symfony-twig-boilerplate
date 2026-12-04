@@ -2,8 +2,17 @@
 
 {% block title %}{{ title }} · {{ app_name }}{% endblock %}
 
+{% block page_breadcrumb %}
+    {% set breadcrumb_items = [
+        { label: 'Painel', href: path('admin_dashboard') },
+        { label: 'Usuários', href: path('admin_users_index') },
+        { label: title },
+    ] %}
+    <twig:Breadcrumb :items="breadcrumb_items" />
+{% endblock %}
+
 {% block admin_content %}
-    <twig:PageHeader eyebrow="Usuários" title="{{ title }}">
+    <twig:PageHeader title="{{ title }}">
         <twig:block name="actions">
             <a class="btn btn-secondary" href="{{ path('admin_users_index') }}">
                 {{ ux_icon('heroicons:arrow-left') }}
@@ -14,7 +23,7 @@
 
     <twig:Panel class="form-panel">
         {{ form_start(form, {attr: {class: 'form-grid'}}) }}
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="form-grid__pair">
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}
             </div>

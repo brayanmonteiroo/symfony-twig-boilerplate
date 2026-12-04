@@ -1,0 +1,48 @@
+{% props
+    title = 'Confirmar ação',
+    message = 'Tem certeza que deseja continuar?',
+    confirmLabel = 'Confirmar',
+    cancelLabel = 'Cancelar',
+    variant = 'danger',
+    icon = null,
+    id = null
+%}
+
+{% set dialogId = id ?? ('confirm-' ~ random()) %}
+{% set resolvedIcon = icon ?? (variant == 'danger' ? 'heroicons:trash' : (variant == 'warning' ? 'heroicons:exclamation-triangle' : 'heroicons:question-mark-circle')) %}
+
+<div
+    class="confirm-dialog"
+    data-confirm-target="dialog"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="{{ dialogId }}-title"
+    aria-describedby="{{ dialogId }}-message"
+>
+    <div class="confirm-dialog__backdrop" data-action="click->confirm#close"></div>
+    <div class="confirm-dialog__panel" role="document">
+        <div class="confirm-dialog__header">
+            <div class="confirm-dialog__icon confirm-dialog__icon--{{ variant }}" aria-hidden="true">
+                {{ ux_icon(resolvedIcon) }}
+            </div>
+            <div class="confirm-dialog__body">
+                <h2 class="confirm-dialog__title" id="{{ dialogId }}-title">{{ title }}</h2>
+                <p class="confirm-dialog__message" id="{{ dialogId }}-message">{{ message }}</p>
+            </div>
+        </div>
+        <div class="confirm-dialog__actions">
+            <button type="button" class="btn btn-secondary" data-action="confirm#close">
+                {{ cancelLabel }}
+            </button>
+            <button
+                type="button"
+                class="btn {{ variant == 'danger' ? 'btn-danger' : 'btn' }}"
+                data-action="confirm#confirm"
+                data-confirm-target="confirmButton"
+            >
+                {{ confirmLabel }}
+            </button>
+        </div>
+    </div>
+</div>

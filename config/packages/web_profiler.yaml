@@ -8,4 +8,5 @@ when@dev:
 when@test:
     framework:
         profiler:
-            collect: false
+            collect: true
+            only_exceptions: false

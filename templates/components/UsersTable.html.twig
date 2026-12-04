@@ -96,16 +96,13 @@
                                             <button class="btn-icon btn-icon--danger" type="submit" data-action="confirm#open" title="Excluir" aria-label="Excluir">
                                                 {{ ux_icon('heroicons:trash') }}
                                             </button>
-                                            <div class="dialog-backdrop" data-confirm-target="dialog" hidden>
-                                                <div class="dialog">
-                                                    <h2>Confirmar exclusão</h2>
-                                                    <p>Excluir este usuário?</p>
-                                                    <div class="cluster">
-                                                        <button type="button" class="btn btn-danger" data-action="confirm#confirm">Excluir</button>
-                                                        <button type="button" class="btn btn-secondary" data-action="confirm#close">Cancelar</button>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            <twig:ConfirmDialog
+                                                id="delete-user-{{ user.id }}"
+                                                title="Excluir usuário"
+                                                message="Esta ação remove o usuário permanentemente. Não é possível desfazer."
+                                                confirmLabel="Excluir"
+                                                variant="danger"
+                                            />
                                         </form>
                                     {% endif %}
                                 </div>

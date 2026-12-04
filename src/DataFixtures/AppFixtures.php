@@ -10,10 +10,11 @@ use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\RoleName;
 use App\Identity\Domain\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-final class AppFixtures extends Fixture
+final class AppFixtures extends Fixture implements FixtureGroupInterface
 {
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
@@ -67,5 +68,10 @@ final class AppFixtures extends Fixture
         $adminUser->syncRoles([$adminRole]);
 
         $manager->flush();
+    }
+
+    public static function getGroups(): array
+    {
+        return ['default', 'demo'];
     }
 }

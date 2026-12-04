@@ -77,16 +77,13 @@
                                             <button class="btn-icon btn-icon--danger" type="submit" data-action="confirm#open" title="Excluir" aria-label="Excluir">
                                                 {{ ux_icon('heroicons:trash') }}
                                             </button>
-                                            <div class="dialog-backdrop" data-confirm-target="dialog" hidden>
-                                                <div class="dialog">
-                                                    <h2>Confirmar exclusão</h2>
-                                                    <p>Excluir este papel?</p>
-                                                    <div class="cluster">
-                                                        <button type="button" class="btn btn-danger" data-action="confirm#confirm">Excluir</button>
-                                                        <button type="button" class="btn btn-secondary" data-action="confirm#close">Cancelar</button>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            <twig:ConfirmDialog
+                                                id="delete-role-{{ role.id }}"
+                                                title="Excluir papel"
+                                                message="Esta ação remove o papel permanentemente. Só funciona se não houver usuários vinculados."
+                                                confirmLabel="Excluir"
+                                                variant="danger"
+                                            />
                                         </form>
                                     {% endif %}
                                 </div>
