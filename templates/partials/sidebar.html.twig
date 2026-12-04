@@ -1,21 +1,54 @@
-<aside class="sidebar">
-    <a class="brand" href="{{ path('admin_dashboard') }}">{{ app_name }}</a>
+<aside class="sidebar" data-sidebar-target="panel" id="admin-sidebar">
+    <div class="sidebar__top">
+        <a class="brand" href="{{ path('admin_dashboard') }}" title="{{ app_name }}">
+            {% include 'partials/brand_logo.html.twig' %}
+            <span class="brand__text">{{ app_name }}</span>
+        </a>
+        <button
+            type="button"
+            class="btn-icon sidebar__close"
+            data-action="sidebar#close"
+            aria-label="Fechar menu"
+        >
+            {{ ux_icon('heroicons:x-mark') }}
+        </button>
+    </div>
     <nav aria-label="Principal">
         {% if is_granted('dashboard.sidebar') %}
-            <a href="{{ path('admin_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'is-active' : '' }}">Painel</a>
+            <a href="{{ path('admin_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'is-active' : '' }}" title="Painel" data-action="sidebar#close">
+                {{ ux_icon('heroicons:home') }}
+                <span>Painel</span>
+            </a>
         {% endif %}
         {% if is_granted('users.sidebar') %}
-            <a href="{{ path('admin_users_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_users_' ? 'is-active' : '' }}">Usuários</a>
+            <a href="{{ path('admin_users_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_users_' ? 'is-active' : '' }}" title="Usuários" data-action="sidebar#close">
+                {{ ux_icon('heroicons:users') }}
+                <span>Usuários</span>
+            </a>
         {% endif %}
         {% if is_granted('roles.sidebar') %}
-            <a href="{{ path('admin_roles_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_roles_' ? 'is-active' : '' }}">Papéis</a>
+            <a href="{{ path('admin_roles_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_roles_' ? 'is-active' : '' }}" title="Papéis" data-action="sidebar#close">
+                {{ ux_icon('heroicons:shield-check') }}
+                <span>Papéis</span>
+            </a>
         {% endif %}
         {% if is_granted('audits.sidebar') %}
-            <a href="{{ path('admin_audits_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_audits_' ? 'is-active' : '' }}">Auditorias</a>
+            <a href="{{ path('admin_audits_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_audits_' ? 'is-active' : '' }}" title="Auditorias" data-action="sidebar#close">
+                {{ ux_icon('heroicons:clipboard-document-list') }}
+                <span>Auditorias</span>
+            </a>
         {% endif %}
         {% if is_granted('messenger.sidebar') %}
-            <a href="{{ path('zenstruck_messenger_monitor_dashboard') }}" class="{{ app.request.attributes.get('_route') starts with 'zenstruck_messenger' ? 'is-active' : '' }}">Messenger</a>
+            <a
+                href="{{ path('zenstruck_messenger_monitor_dashboard') }}"
+                class="{{ app.request.attributes.get('_route') starts with 'zenstruck_messenger' ? 'is-active' : '' }} sidebar__link--external"
+                title="Messenger"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                {{ ux_icon('heroicons:queue-list') }}
+                <span>Messenger</span>
+            </a>
         {% endif %}
-        <a href="{{ path('admin_profile') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_profile' ? 'is-active' : '' }}">Meu perfil</a>
     </nav>
 </aside>

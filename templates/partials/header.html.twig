@@ -1,13 +1,50 @@
 <header class="admin-header">
-    <div>
-        <div class="eyebrow">Administração</div>
-        <strong>{% block page_heading %}Painel{% endblock %}</strong>
+    <div class="admin-header__left cluster">
+        <button
+            type="button"
+            class="btn-icon sidebar-toggle"
+            data-sidebar-target="toggle"
+            data-action="sidebar#toggle"
+            aria-controls="admin-sidebar"
+            aria-expanded="true"
+            aria-label="Recolher menu"
+        >
+            {{ ux_icon('heroicons:bars-3') }}
+        </button>
+        <div class="admin-header__heading">
+            <div class="eyebrow">Administração</div>
+            <strong>{% block page_heading %}Painel{% endblock %}</strong>
+        </div>
     </div>
-    <div class="cluster">
-        <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+    <div class="admin-header__right cluster">
+        <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">
+            <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">{{ ux_icon('heroicons:moon') }}</span>
+            <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
+        </button>
         {% if app.user %}
-            <a class="btn btn-secondary btn-sm" href="{{ path('admin_profile') }}">{{ app.user.name }}</a>
-            <a class="btn btn-sm" href="{{ path('app_logout') }}">Sair</a>
+            <div class="dropdown" data-controller="dropdown">
+                <button
+                    type="button"
+                    class="dropdown__trigger"
+                    data-dropdown-target="button"
+                    data-action="dropdown#toggle"
+                    aria-expanded="false"
+                    aria-haspopup="menu"
+                >
+                    <span class="dropdown__name">{{ app.user.name }}</span>
+                    {{ ux_icon('heroicons:chevron-down', {class: 'dropdown__chevron'}) }}
+                </button>
+                <div class="dropdown__menu" data-dropdown-target="menu" role="menu" hidden>
+                    <a class="dropdown__item" role="menuitem" href="{{ path('admin_profile') }}">
+                        {{ ux_icon('heroicons:user-circle') }}
+                        Meu perfil
+                    </a>
+                    <a class="dropdown__item dropdown__item--danger" role="menuitem" href="{{ path('app_logout') }}">
+                        {{ ux_icon('heroicons:arrow-right-on-rectangle') }}
+                        Sair
+                    </a>
+                </div>
+            </div>
         {% endif %}
     </div>
 </header>

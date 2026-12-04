@@ -4,8 +4,14 @@
 <div class="guest-shell">
     <div class="guest-card">
         <div class="cluster" style="justify-content: space-between; margin-bottom: 1.25rem;">
-            <a class="brand" href="{{ path('app_home') }}">{{ app_name }}</a>
-            <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+            <a class="brand" href="{{ path('app_home') }}">
+                {% include 'partials/brand_logo.html.twig' %}
+                <span class="brand__text">{{ app_name }}</span>
+            </a>
+            <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">
+                <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">{{ ux_icon('heroicons:moon') }}</span>
+                <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
+            </button>
         </div>
         {% block guest_content %}{% endblock %}
     </div>

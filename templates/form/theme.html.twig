@@ -36,3 +36,11 @@
         {% endfor -%}
     </div>
 {%- endblock choice_widget_expanded -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select__control')|trim}) -%}
+    <div class="select">
+        {{- parent() -}}
+        <span class="select__chevron" aria-hidden="true">{{ ux_icon('heroicons:chevron-down') }}</span>
+    </div>
+{%- endblock choice_widget_collapsed -%}

@@ -1,0 +1,35 @@
+{% props page, totalPages, total, live = false %}
+
+{% if totalPages > 1 or total > 0 %}
+    <nav class="pagination" aria-label="Paginação">
+        <p class="pagination__meta muted">
+            Página {{ page }} de {{ totalPages }} · {{ total }} registro{{ total == 1 ? '' : 's' }}
+        </p>
+        {% if totalPages > 1 %}
+            <div class="pagination__controls cluster">
+                {% if live %}
+                    <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-action="live#action"
+                        data-live-action-param="previousPage"
+                        {{ page <= 1 ? 'disabled' : '' }}
+                    >
+                        {{ ux_icon('heroicons:chevron-left') }}
+                        Anterior
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-action="live#action"
+                        data-live-action-param="nextPage"
+                        {{ page >= totalPages ? 'disabled' : '' }}
+                    >
+                        Próxima
+                        {{ ux_icon('heroicons:chevron-right') }}
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </nav>
+{% endif %}

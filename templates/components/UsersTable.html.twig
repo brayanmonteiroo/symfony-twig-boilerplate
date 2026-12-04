@@ -1,0 +1,126 @@
+<div {{ attributes }}>
+    <form class="filters" data-action="live#action:prevent" data-live-action-param="filter">
+        <label class="filters__field">
+            <span class="visually-hidden">Buscar</span>
+            {{ ux_icon('heroicons:magnifying-glass', {class: 'filters__icon'}) }}
+            <input
+                type="search"
+                data-model="on(change)|q"
+                value="{{ q }}"
+                placeholder="Buscar por nome ou e-mail"
+            >
+        </label>
+        <div class="select">
+            <select class="select__control" data-model="on(change)|active" aria-label="Status">
+                <option value="">Todos</option>
+                <option value="1" {{ active == '1' ? 'selected' : '' }}>Ativos</option>
+                <option value="0" {{ active == '0' ? 'selected' : '' }}>Inativos</option>
+            </select>
+            <span class="select__chevron" aria-hidden="true">{{ ux_icon('heroicons:chevron-down') }}</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="submit">
+            {{ ux_icon('heroicons:funnel') }}
+            Filtrar
+        </button>
+        {% if this.filtered %}
+            <button
+                class="btn btn-secondary btn-sm"
+                type="button"
+                data-action="live#action"
+                data-live-action-param="clearFilters"
+            >
+                {{ ux_icon('heroicons:x-circle') }}
+                Limpar
+            </button>
+        {% endif %}
+    </form>
+
+    {% set result = this.result %}
+
+    <twig:Panel flush>
+        {% if result.isEmpty %}
+            <twig:EmptyState
+                title="Nenhum usuário encontrado"
+                description="Ajuste os filtros ou cadastre um novo usuário."
+                icon="heroicons:users"
+            >
+                <twig:block name="actions">
+                    {% if is_granted('users.create') %}
+                        <a class="btn" href="{{ path('admin_users_new') }}">
+                            {{ ux_icon('heroicons:plus') }}
+                            Novo usuário
+                        </a>
+                    {% endif %}
+                </twig:block>
+            </twig:EmptyState>
+        {% else %}
+            <twig:DataTable>
+                <twig:block name="headers">
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Status</th>
+                    <th>Papéis</th>
+                    <th class="table-actions">Ações</th>
+                </twig:block>
+                <twig:block name="body">
+                    {% for user in result.items %}
+                        <tr>
+                            <td data-label="Nome">{{ user.name }}</td>
+                            <td data-label="E-mail">{{ user.email }}</td>
+                            <td data-label="Status">
+                                <span class="badge {{ user.active ? 'badge-success' : 'badge-danger' }}">{{ user.active ? 'Ativo' : 'Inativo' }}</span>
+                                <span class="badge {{ user.verified ? 'badge-success' : 'badge-warning' }}">{{ user.verified ? 'Verificado' : 'Pendente' }}</span>
+                            </td>
+                            <td data-label="Papéis">
+                                {% for role in user.userRoles %}
+                                    <span class="badge">{{ role.label }}</span>
+                                {% else %}
+                                    —
+                                {% endfor %}
+                            </td>
+                            <td class="table-actions" data-label="Ações">
+                                <div class="table-actions__group">
+                                    {% if is_granted('users.show') %}
+                                        <a class="btn-icon" href="{{ path('admin_users_show', {id: user.id}) }}" title="Ver" aria-label="Ver">
+                                            {{ ux_icon('heroicons:eye') }}
+                                        </a>
+                                    {% endif %}
+                                    {% if is_granted('users.update') %}
+                                        <a class="btn-icon" href="{{ path('admin_users_edit', {id: user.id}) }}" title="Editar" aria-label="Editar">
+                                            {{ ux_icon('heroicons:pencil-square') }}
+                                        </a>
+                                    {% endif %}
+                                    {% if is_granted('users.delete') %}
+                                        <form method="post" action="{{ path('admin_users_delete', {id: user.id}) }}" data-controller="confirm" data-confirm-message-value="Excluir este usuário?">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                                            <button class="btn-icon btn-icon--danger" type="submit" data-action="confirm#open" title="Excluir" aria-label="Excluir">
+                                                {{ ux_icon('heroicons:trash') }}
+                                            </button>
+                                            <div class="dialog-backdrop" data-confirm-target="dialog" hidden>
+                                                <div class="dialog">
+                                                    <h2>Confirmar exclusão</h2>
+                                                    <p>Excluir este usuário?</p>
+                                                    <div class="cluster">
+                                                        <button type="button" class="btn btn-danger" data-action="confirm#confirm">Excluir</button>
+                                                        <button type="button" class="btn btn-secondary" data-action="confirm#close">Cancelar</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </twig:block>
+            </twig:DataTable>
+
+            <twig:Pagination
+                :page="result.page"
+                :totalPages="result.totalPages"
+                :total="result.total"
+                :live="true"
+            />
+        {% endif %}
+    </twig:Panel>
+</div>

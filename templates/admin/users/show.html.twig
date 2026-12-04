@@ -3,31 +3,35 @@
 {% block title %}{{ user.name }} · {{ app_name }}{% endblock %}
 
 {% block admin_content %}
-    <div class="panel-header">
-        <div>
-            <div class="eyebrow">Usuário</div>
-            <h1>{{ user.name }}</h1>
-        </div>
-        <div class="cluster">
+    <twig:PageHeader eyebrow="Usuário" title="{{ user.name }}">
+        <twig:block name="actions">
             {% if is_granted('users.update') %}
                 <a class="btn" href="{{ path('admin_users_edit', {id: user.id}) }}">Editar</a>
             {% endif %}
-            <a class="btn btn-secondary" href="{{ path('admin_users_index') }}">Voltar</a>
-        </div>
-    </div>
+            <a class="btn btn-secondary" href="{{ path('admin_users_index') }}">
+                {{ ux_icon('heroicons:arrow-left') }}
+                Voltar
+            </a>
+        </twig:block>
+    </twig:PageHeader>
 
-    <section class="panel stack">
-        <div><strong>E-mail:</strong> {{ user.email }}</div>
-        <div><strong>Ativo:</strong> {{ user.active ? 'Sim' : 'Não' }}</div>
-        <div><strong>Verificado:</strong> {{ user.verified ? 'Sim' : 'Não' }}</div>
-        <div><strong>2FA:</strong> {{ user.totpEnabled ? 'Ativo' : 'Inativo' }}</div>
-        <div>
-            <strong>Papéis:</strong>
-            {% for role in user.userRoles %}
-                <span class="badge">{{ role.label }}</span>
-            {% else %}
-                —
-            {% endfor %}
+    <twig:Panel>
+        <div class="stack">
+            <div><strong>E-mail:</strong> {{ user.email }}</div>
+            <div>
+                <strong>Status:</strong>
+                <span class="badge {{ user.active ? 'badge-success' : 'badge-danger' }}">{{ user.active ? 'Ativo' : 'Inativo' }}</span>
+                <span class="badge {{ user.verified ? 'badge-success' : 'badge-warning' }}">{{ user.verified ? 'Verificado' : 'Pendente' }}</span>
+            </div>
+            <div><strong>2FA:</strong> {{ user.totpEnabled ? 'Ativo' : 'Inativo' }}</div>
+            <div>
+                <strong>Papéis:</strong>
+                {% for role in user.userRoles %}
+                    <span class="badge">{{ role.label }}</span>
+                {% else %}
+                    —
+                {% endfor %}
+            </div>
         </div>
-    </section>
+    </twig:Panel>
 {% endblock %}

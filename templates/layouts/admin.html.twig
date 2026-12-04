@@ -1,7 +1,13 @@
 {% extends 'layouts/base.html.twig' %}
 
 {% block body %}
-<div class="admin-shell">
+<div class="admin-shell" data-controller="sidebar">
+    <div
+        class="sidebar-backdrop"
+        data-sidebar-target="backdrop"
+        data-action="click->sidebar#close"
+        hidden
+    ></div>
     {% include 'partials/sidebar.html.twig' %}
     <div class="admin-main">
         {% include 'partials/header.html.twig' %}

@@ -7,8 +7,14 @@
     <div class="container">
         <div class="panel">
             <div class="cluster" style="justify-content: space-between;">
-                <div class="brand">{{ app_name }}</div>
-                <button type="button" class="theme-toggle" data-controller="theme" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+                <div class="brand">
+                    {% include 'partials/brand_logo.html.twig' %}
+                    <span class="brand__text">{{ app_name }}</span>
+                </div>
+                <button type="button" class="theme-toggle" data-controller="theme" data-action="theme#toggle" aria-label="Alternar tema">
+                    <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">{{ ux_icon('heroicons:moon') }}</span>
+                    <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
+                </button>
             </div>
             <p class="eyebrow" style="margin-top: 1.5rem;">Boilerplate modular</p>
             <h1>Admin Twig pronto para crescer em módulos.</h1>

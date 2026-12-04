@@ -1,0 +1,13 @@
+{% props eyebrow = null, title %}
+
+<div class="page-header">
+    <div class="page-header__copy">
+        {% if eyebrow %}
+            <div class="eyebrow">{{ eyebrow }}</div>
+        {% endif %}
+        <h1>{{ title }}</h1>
+    </div>
+    <div class="page-header__actions cluster">
+        {% block actions %}{% endblock %}
+    </div>
+</div>

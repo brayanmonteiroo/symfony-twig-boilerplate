@@ -1,0 +1,78 @@
+<div {{ attributes }}>
+    <form class="filters" data-action="live#action:prevent" data-live-action-param="filter">
+        <label class="filters__field">
+            <span class="visually-hidden">Buscar</span>
+            {{ ux_icon('heroicons:magnifying-glass', {class: 'filters__icon'}) }}
+            <input
+                type="search"
+                data-model="on(change)|q"
+                value="{{ q }}"
+                placeholder="Ator, entidade ou id"
+            >
+        </label>
+        <div class="select">
+            <select class="select__control" data-model="on(change)|actionFilter" aria-label="Ação">
+                <option value="">Todas as ações</option>
+                {% for option in ['create', 'update', 'delete'] %}
+                    <option value="{{ option }}" {{ actionFilter == option ? 'selected' : '' }}>{{ option }}</option>
+                {% endfor %}
+            </select>
+            <span class="select__chevron" aria-hidden="true">{{ ux_icon('heroicons:chevron-down') }}</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="submit">
+            {{ ux_icon('heroicons:funnel') }}
+            Filtrar
+        </button>
+        {% if this.filtered %}
+            <button
+                class="btn btn-secondary btn-sm"
+                type="button"
+                data-action="live#action"
+                data-live-action-param="clearFilters"
+            >
+                {{ ux_icon('heroicons:x-circle') }}
+                Limpar
+            </button>
+        {% endif %}
+    </form>
+
+    {% set result = this.result %}
+
+    <twig:Panel flush>
+        {% if result.isEmpty %}
+            <twig:EmptyState
+                title="Nenhuma auditoria encontrada"
+                description="Eventos de criação, edição e exclusão aparecerão aqui."
+                icon="heroicons:clipboard-document-list"
+            />
+        {% else %}
+            <twig:DataTable>
+                <twig:block name="headers">
+                    <th>Quando</th>
+                    <th>Ação</th>
+                    <th>Entidade</th>
+                    <th>Ator</th>
+                    <th>Payload</th>
+                </twig:block>
+                <twig:block name="body">
+                    {% for audit in result.items %}
+                        <tr>
+                            <td data-label="Quando">{{ audit.createdAt|date('d/m/Y H:i:s') }}</td>
+                            <td data-label="Ação"><span class="badge">{{ audit.action }}</span></td>
+                            <td data-label="Entidade">{{ audit.entityType }}{% if audit.entityId %} #{{ audit.entityId }}{% endif %}</td>
+                            <td data-label="Ator">{{ audit.actorEmail ?? '—' }}</td>
+                            <td data-label="Payload"><code class="payload">{{ audit.payload ? audit.payload|json_encode : '—' }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </twig:block>
+            </twig:DataTable>
+
+            <twig:Pagination
+                :page="result.page"
+                :totalPages="result.totalPages"
+                :total="result.total"
+                :live="true"
+            />
+        {% endif %}
+    </twig:Panel>
+</div>

@@ -1,9 +1,25 @@
 {% set flashes = app.flashes %}
 {% if flashes is not empty %}
-    <div class="toasts" aria-live="polite">
+    <div class="toasts" aria-live="polite" aria-relevant="additions">
         {% for type, messages in flashes %}
             {% for message in messages %}
-                <div class="toast toast-{{ type == 'error' ? 'danger' : type }}">{{ message }}</div>
+                <div
+                    class="toast toast-{{ type == 'error' ? 'danger' : type }}"
+                    data-controller="toast"
+                    data-toast-delay-value="3000"
+                    data-action="mouseenter->toast#pause mouseleave->toast#resume"
+                    role="status"
+                >
+                    <p class="toast__message">{{ message }}</p>
+                    <button
+                        type="button"
+                        class="toast__close"
+                        data-action="toast#dismiss"
+                        aria-label="Fechar notificação"
+                    >
+                        {{ ux_icon('heroicons:x-mark') }}
+                    </button>
+                </div>
             {% endfor %}
         {% endfor %}
     </div>

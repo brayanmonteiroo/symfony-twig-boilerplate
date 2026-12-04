@@ -1,0 +1,17 @@
+{% props name = null %}
+
+<div class="select">
+    <select
+        {{ attributes.defaults(name ? {
+            class: 'select__control',
+            name: name,
+        } : {
+            class: 'select__control',
+        }) }}
+    >
+        {% block content %}{% endblock %}
+    </select>
+    <span class="select__chevron" aria-hidden="true">
+        {{ ux_icon('heroicons:chevron-down') }}
+    </span>
+</div>

@@ -3,12 +3,7 @@
 {% block title %}Painel · {{ app_name }}{% endblock %}
 
 {% block admin_content %}
-    <div class="panel-header">
-        <div>
-            <div class="eyebrow">Visão geral</div>
-            <h1>Painel</h1>
-        </div>
-    </div>
+    <twig:PageHeader eyebrow="Visão geral" title="Painel" />
 
     <div class="stats">
         <div class="stat-card">
@@ -25,36 +20,39 @@
         </div>
     </div>
 
-    <section class="panel">
-        <div class="panel-header">
+    <twig:Panel>
+        <div class="panel-header panel-header--compact">
             <h2>Auditorias recentes</h2>
             {% if is_granted('audits.view') %}
                 <a class="btn btn-secondary btn-sm" href="{{ path('admin_audits_index') }}">Ver todas</a>
             {% endif %}
         </div>
-        <div class="table-wrap">
-            <table class="data">
-                <thead>
-                <tr>
+
+        {% if recentAudits is empty %}
+            <twig:EmptyState
+                title="Nenhuma auditoria ainda"
+                description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui."
+                icon="heroicons:clipboard-document-list"
+            />
+        {% else %}
+            <twig:DataTable>
+                <twig:block name="headers">
                     <th>Quando</th>
                     <th>Ação</th>
                     <th>Entidade</th>
                     <th>Ator</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for audit in recentAudits %}
-                    <tr>
-                        <td>{{ audit.createdAt|date('d/m/Y H:i') }}</td>
-                        <td>{{ audit.action }}</td>
-                        <td>{{ audit.entityType }} #{{ audit.entityId }}</td>
-                        <td>{{ audit.actorEmail ?? '—' }}</td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="4">Nenhuma auditoria ainda.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+                </twig:block>
+                <twig:block name="body">
+                    {% for audit in recentAudits %}
+                        <tr>
+                            <td data-label="Quando">{{ audit.createdAt|date('d/m/Y H:i') }}</td>
+                            <td data-label="Ação">{{ audit.action }}</td>
+                            <td data-label="Entidade">{{ audit.entityType }} #{{ audit.entityId }}</td>
+                            <td data-label="Ator">{{ audit.actorEmail ?? '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </twig:block>
+            </twig:DataTable>
+        {% endif %}
+    </twig:Panel>
 {% endblock %}

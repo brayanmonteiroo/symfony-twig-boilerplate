@@ -29,22 +29,9 @@ final class UserController extends AbstractController
 
     #[Route('', name: 'admin_users_index', methods: ['GET'])]
     #[IsGranted(PermissionName::UsersView->value)]
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $q = $request->query->getString('q') ?: null;
-        $activeParam = $request->query->get('active');
-        $active = null;
-        if ('1' === $activeParam) {
-            $active = true;
-        } elseif ('0' === $activeParam) {
-            $active = false;
-        }
-
-        return $this->render('admin/users/index.html.twig', [
-            'users' => $this->userRepository->search($q, $active),
-            'q' => $q ?? '',
-            'active' => $activeParam,
-        ]);
+        return $this->render('admin/users/index.html.twig');
     }
 
     #[Route('/new', name: 'admin_users_new', methods: ['GET', 'POST'])]

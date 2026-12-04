@@ -28,15 +28,9 @@ final class RoleController extends AbstractController
 
     #[Route('', name: 'admin_roles_index', methods: ['GET'])]
     #[IsGranted(PermissionName::RolesView->value)]
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $q = $request->query->getString('q') ?: null;
-
-        return $this->render('admin/roles/index.html.twig', [
-            'roles' => $this->roleRepository->search($q),
-            'q' => $q ?? '',
-            'catalog' => $this->permissionCatalog->groups(),
-        ]);
+        return $this->render('admin/roles/index.html.twig');
     }
 
     #[Route('/new', name: 'admin_roles_new', methods: ['GET', 'POST'])]

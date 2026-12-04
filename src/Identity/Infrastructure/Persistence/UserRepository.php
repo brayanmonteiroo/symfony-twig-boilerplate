@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Infrastructure\Persistence;
 
 use App\Identity\Domain\Entity\User;
+use App\Shared\Application\PaginatedResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
@@ -37,6 +38,17 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
      */
     public function search(?string $q = null, ?bool $active = null): array
     {
+        return $this->searchPaginated($q, $active, 1, 10_000)->items;
+    }
+
+    /**
+     * @return PaginatedResult<User>
+     */
+    public function searchPaginated(?string $q, ?bool $active, int $page, int $perPage = 15): PaginatedResult
+    {
+        $page = max(1, $page);
+        $perPage = max(1, $perPage);
+
         $qb = $this->createQueryBuilder('u')
             ->orderBy('u.name', 'ASC');
 
@@ -50,7 +62,20 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 ->setParameter('active', $active);
         }
 
-        return $qb->getQuery()->getResult();
+        $countQb = clone $qb;
+        $total = (int) $countQb->select('COUNT(u.id)')
+            ->resetDQLPart('orderBy')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        /** @var list<User> $items */
+        $items = $qb
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage)
+            ->getQuery()
+            ->getResult();
+
+        return new PaginatedResult($items, $total, $page, $perPage);
     }
 
     public function save(User $user, bool $flush = true): void

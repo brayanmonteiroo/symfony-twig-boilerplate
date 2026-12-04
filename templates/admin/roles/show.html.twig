@@ -3,28 +3,28 @@
 {% block title %}{{ role.label }} · {{ app_name }}{% endblock %}
 
 {% block admin_content %}
-    <div class="panel-header">
-        <div>
-            <div class="eyebrow">Papel</div>
-            <h1>{{ role.label }}</h1>
-            <p class="muted"><code>{{ role.name }}</code> · {{ role.securityRole }}</p>
-        </div>
-        <div class="cluster">
+    <twig:PageHeader eyebrow="Papel" title="{{ role.label }}">
+        <twig:block name="actions">
             {% if is_granted('roles.update') %}
                 <a class="btn" href="{{ path('admin_roles_edit', {id: role.id}) }}">Editar</a>
             {% endif %}
-            <a class="btn btn-secondary" href="{{ path('admin_roles_index') }}">Voltar</a>
-        </div>
-    </div>
+            <a class="btn btn-secondary" href="{{ path('admin_roles_index') }}">
+                {{ ux_icon('heroicons:arrow-left') }}
+                Voltar
+            </a>
+        </twig:block>
+    </twig:PageHeader>
 
-    <section class="panel">
+    <p class="muted page-header-meta"><code>{{ role.name }}</code> · {{ role.securityRole }}</p>
+
+    <twig:Panel>
         <h2>Permissões</h2>
-        <div class="cluster" style="margin-top: 1rem;">
+        <div class="cluster">
             {% for permission in role.permissions %}
                 <span class="badge">{{ permission.label }}</span>
             {% else %}
                 <span class="muted">Nenhuma permissão.</span>
             {% endfor %}
         </div>
-    </section>
+    </twig:Panel>
 {% endblock %}

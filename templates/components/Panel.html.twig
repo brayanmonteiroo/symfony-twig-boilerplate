@@ -1,0 +1,5 @@
+{% props flush = false %}
+
+<section {{ attributes.defaults({class: 'panel' ~ (flush ? ' panel-flush' : '')}) }}>
+    {% block content %}{% endblock %}
+</section>

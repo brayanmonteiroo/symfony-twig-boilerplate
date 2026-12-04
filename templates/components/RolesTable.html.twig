@@ -1,0 +1,107 @@
+<div {{ attributes }}>
+    <form class="filters" data-action="live#action:prevent" data-live-action-param="filter">
+        <label class="filters__field">
+            <span class="visually-hidden">Buscar</span>
+            {{ ux_icon('heroicons:magnifying-glass', {class: 'filters__icon'}) }}
+            <input
+                type="search"
+                data-model="on(change)|q"
+                value="{{ q }}"
+                placeholder="Buscar papel"
+            >
+        </label>
+        <button class="btn btn-secondary btn-sm" type="submit">
+            {{ ux_icon('heroicons:funnel') }}
+            Filtrar
+        </button>
+        {% if this.filtered %}
+            <button
+                class="btn btn-secondary btn-sm"
+                type="button"
+                data-action="live#action"
+                data-live-action-param="clearFilters"
+            >
+                {{ ux_icon('heroicons:x-circle') }}
+                Limpar
+            </button>
+        {% endif %}
+    </form>
+
+    {% set result = this.result %}
+
+    <twig:Panel flush>
+        {% if result.isEmpty %}
+            <twig:EmptyState
+                title="Nenhum papel encontrado"
+                description="Ajuste a busca ou crie um novo papel de acesso."
+                icon="heroicons:shield-check"
+            >
+                <twig:block name="actions">
+                    {% if is_granted('roles.create') %}
+                        <a class="btn" href="{{ path('admin_roles_new') }}">
+                            {{ ux_icon('heroicons:plus') }}
+                            Novo papel
+                        </a>
+                    {% endif %}
+                </twig:block>
+            </twig:EmptyState>
+        {% else %}
+            <twig:DataTable>
+                <twig:block name="headers">
+                    <th>Rótulo</th>
+                    <th>Identificador</th>
+                    <th>Permissões</th>
+                    <th class="table-actions">Ações</th>
+                </twig:block>
+                <twig:block name="body">
+                    {% for role in result.items %}
+                        <tr>
+                            <td data-label="Rótulo">{{ role.label }}</td>
+                            <td data-label="Identificador"><code>{{ role.name }}</code></td>
+                            <td data-label="Permissões">{{ role.permissions|length }}</td>
+                            <td class="table-actions" data-label="Ações">
+                                <div class="table-actions__group">
+                                    {% if is_granted('roles.show') %}
+                                        <a class="btn-icon" href="{{ path('admin_roles_show', {id: role.id}) }}" title="Ver" aria-label="Ver">
+                                            {{ ux_icon('heroicons:eye') }}
+                                        </a>
+                                    {% endif %}
+                                    {% if is_granted('roles.update') %}
+                                        <a class="btn-icon" href="{{ path('admin_roles_edit', {id: role.id}) }}" title="Editar" aria-label="Editar">
+                                            {{ ux_icon('heroicons:pencil-square') }}
+                                        </a>
+                                    {% endif %}
+                                    {% if is_granted('roles.delete') %}
+                                        <form method="post" action="{{ path('admin_roles_delete', {id: role.id}) }}" data-controller="confirm" data-confirm-message-value="Excluir este papel?">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_role_' ~ role.id) }}">
+                                            <button class="btn-icon btn-icon--danger" type="submit" data-action="confirm#open" title="Excluir" aria-label="Excluir">
+                                                {{ ux_icon('heroicons:trash') }}
+                                            </button>
+                                            <div class="dialog-backdrop" data-confirm-target="dialog" hidden>
+                                                <div class="dialog">
+                                                    <h2>Confirmar exclusão</h2>
+                                                    <p>Excluir este papel?</p>
+                                                    <div class="cluster">
+                                                        <button type="button" class="btn btn-danger" data-action="confirm#confirm">Excluir</button>
+                                                        <button type="button" class="btn btn-secondary" data-action="confirm#close">Cancelar</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </twig:block>
+            </twig:DataTable>
+
+            <twig:Pagination
+                :page="result.page"
+                :totalPages="result.totalPages"
+                :total="result.total"
+                :live="true"
+            />
+        {% endif %}
+    </twig:Panel>
+</div>
