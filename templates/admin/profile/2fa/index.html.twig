@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <section class="panel stack" style="max-width: 640px;">
+    <section class="panel form-panel stack">
         {% if user.totpEnabled %}
             <p>O 2FA está <strong>ativado</strong> nesta conta.</p>
             <form method="post" action="{{ path('admin_profile_2fa_disable') }}" data-controller="confirm" data-confirm-message-value="Desativar 2FA?">
@@ -34,7 +34,7 @@
         {% else %}
             <p>Escaneie o QR code no app autenticador e confirme com um código de 6 dígitos.</p>
             {% if qrCodeUri %}
-                <p><code>{{ qrCodeUri }}</code></p>
+                <p><code class="break-all">{{ qrCodeUri }}</code></p>
                 <p class="muted">Cole o conteúdo acima em um gerador de QR ou app que aceite otpauth URI.</p>
             {% endif %}
             {{ form_start(form, {attr: {class: 'form-grid'}}) }}

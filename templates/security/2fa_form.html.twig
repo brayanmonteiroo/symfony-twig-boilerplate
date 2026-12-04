@@ -6,12 +6,6 @@
     <h1>Verificação em dois fatores</h1>
     <p>Informe o código do seu aplicativo autenticador.</p>
 
-    {% if authenticationError %}
-        <div class="toast toast-danger" style="position: static; margin-bottom: 1rem;">
-            {{ authenticationError|trans(authenticationErrorData, 'SchebTwoFactorBundle') }}
-        </div>
-    {% endif %}
-
     <form class="form-grid" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" method="post">
         <div class="form-row">
             <label for="_auth_code">Código</label>

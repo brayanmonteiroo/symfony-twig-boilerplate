@@ -13,7 +13,7 @@
             {{ ux_icon('heroicons:x-mark') }}
         </button>
     </div>
-    <nav aria-label="Principal">
+    <nav class="grid gap-1" aria-label="Principal">
         {% if is_granted('dashboard.sidebar') %}
             <a href="{{ path('admin_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'is-active' : '' }}" title="Painel" data-action="sidebar#close">
                 {{ ux_icon('heroicons:home') }}
@@ -41,7 +41,7 @@
         {% if is_granted('messenger.sidebar') %}
             <a
                 href="{{ path('zenstruck_messenger_monitor_dashboard') }}"
-                class="{{ app.request.attributes.get('_route') starts with 'zenstruck_messenger' ? 'is-active' : '' }} sidebar__link--external"
+                class="{{ app.request.attributes.get('_route') starts with 'zenstruck_messenger' ? 'is-active' : '' }}"
                 title="Messenger"
                 target="_blank"
                 rel="noopener noreferrer"

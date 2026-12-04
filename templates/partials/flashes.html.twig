@@ -1,26 +1,23 @@
-{% set flashes = app.flashes %}
-{% if flashes is not empty %}
+{% set toastItems = [] %}
+
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        {% set toastItems = toastItems|merge([{type: type, message: message}]) %}
+    {% endfor %}
+{% endfor %}
+
+{# Erros da tela 2FA (Scheb) — mesma porta do toast, sem markup inline no formulário. #}
+{% if authenticationError is defined and authenticationError %}
+    {% set toastItems = toastItems|merge([{
+        type: 'danger',
+        message: authenticationError|trans(authenticationErrorData|default({}), 'SchebTwoFactorBundle'),
+    }]) %}
+{% endif %}
+
+{% if toastItems is not empty %}
     <div class="toasts" aria-live="polite" aria-relevant="additions">
-        {% for type, messages in flashes %}
-            {% for message in messages %}
-                <div
-                    class="toast toast-{{ type == 'error' ? 'danger' : type }}"
-                    data-controller="toast"
-                    data-toast-delay-value="3000"
-                    data-action="mouseenter->toast#pause mouseleave->toast#resume"
-                    role="status"
-                >
-                    <p class="toast__message">{{ message }}</p>
-                    <button
-                        type="button"
-                        class="toast__close"
-                        data-action="toast#dismiss"
-                        aria-label="Fechar notificação"
-                    >
-                        {{ ux_icon('heroicons:x-mark') }}
-                    </button>
-                </div>
-            {% endfor %}
+        {% for item in toastItems %}
+            {% include 'partials/toast_item.html.twig' with {type: item.type, message: item.message} only %}
         {% endfor %}
     </div>
 {% endif %}

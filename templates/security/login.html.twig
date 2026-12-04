@@ -6,10 +6,6 @@
     <h1>Entrar</h1>
     <p>Acesse o painel administrativo.</p>
 
-    {% if error %}
-        <div class="toast toast-danger" style="position: static; margin-bottom: 1rem;">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
-
     <form method="post" class="form-grid">
         <div class="form-row">
             <label for="email">E-mail</label>
@@ -17,7 +13,32 @@
         </div>
         <div class="form-row">
             <label for="password">Senha</label>
-            <input type="password" id="password" name="password" required autocomplete="current-password">
+            <div class="password-field" data-controller="password-visibility">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="password-field__input"
+                    required
+                    autocomplete="current-password"
+                    data-password-visibility-target="input"
+                >
+                <button
+                    type="button"
+                    class="password-field__toggle"
+                    data-action="password-visibility#toggle"
+                    data-password-visibility-target="button"
+                    aria-label="Mostrar senha"
+                    aria-pressed="false"
+                >
+                    <span class="password-field__icon password-field__icon--show" aria-hidden="true">
+                        {{ ux_icon('heroicons:eye') }}
+                    </span>
+                    <span class="password-field__icon password-field__icon--hide" aria-hidden="true">
+                        {{ ux_icon('heroicons:eye-slash') }}
+                    </span>
+                </button>
+            </div>
         </div>
         <label class="cluster">
             <input type="checkbox" name="_remember_me">
@@ -27,5 +48,5 @@
         <button class="btn" type="submit">Entrar</button>
     </form>
 
-    <p style="margin-top: 1.25rem;"><a href="{{ path('app_forgot_password_request') }}">Esqueci minha senha</a></p>
+    <p class="mt-5"><a href="{{ path('app_forgot_password_request') }}">Esqueci minha senha</a></p>
 {% endblock %}

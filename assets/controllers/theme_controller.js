@@ -26,5 +26,6 @@ export default class extends Controller {
 
     apply(theme) {
         document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
     }
 }

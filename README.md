@@ -6,7 +6,7 @@ Monólito modular Symfony 8.1 + Twig com autenticação, RBAC, auditoria, Messen
 
 - PHP 8.4+, Symfony 8.1
 - PostgreSQL 18, Redis, Mailpit
-- Twig + Asset Mapper + Stimulus (CSS próprio, sem Tailwind/Bootstrap)
+- Twig + Asset Mapper + Stimulus + Tailwind CSS v4 (`symfonycasts/tailwind-bundle`, sem Node)
 - Doctrine ORM, Messenger, Scheduler, Scheb 2FA
 
 ## Subir o ambiente
@@ -23,6 +23,7 @@ Dentro do `workspace`:
 composer install
 php bin/console doctrine:migrations:migrate --no-interaction
 php bin/console doctrine:fixtures:load --no-interaction
+php bin/console tailwind:build --watch   # em outro terminal, durante o desenvolvimento
 ```
 
 Aplicação: [http://localhost:8080](http://localhost:8080)  
@@ -38,8 +39,9 @@ Mailpit: [http://localhost:8025](http://localhost:8025)
 ```bash
 composer lint          # php-cs-fixer (aplica)
 composer lint:check    # php-cs-fixer --dry-run
+composer assets:build  # tailwind:build --minify
 composer test          # phpunit
-composer ci            # lint:check + test
+composer ci            # assets:build + lint:check + test
 ```
 
 Messenger / scheduler já rodam como serviços no Compose (`messenger-worker`, `scheduler`).
@@ -63,4 +65,4 @@ composer test
 
 ## Qualidade / CI
 
-O workflow `.github/workflows/ci.yml` sobe Postgres + Redis, roda `composer lint:check` e `composer test`.
+O workflow `.github/workflows/ci.yml` sobe Postgres + Redis, roda `composer assets:build`, `composer lint:check` e `composer test`.

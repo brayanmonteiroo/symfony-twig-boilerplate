@@ -9,6 +9,33 @@
     </div>
 {%- endblock form_row -%}
 
+{%- block checkbox_row -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' toggle__input')|trim}) -%}
+    <div class="form-row form-row--toggle">
+        <label class="toggle" for="{{ id }}">
+            <span class="toggle__copy">
+                <span class="toggle__text">
+                    {%- if label is not same as(false) -%}
+                        {%- if translation_domain is same as(false) -%}
+                            {{- label -}}
+                        {%- else -%}
+                            {{- label|trans({}, translation_domain) -}}
+                        {%- endif -%}
+                    {%- endif -%}
+                </span>
+            </span>
+            <span class="toggle__control">
+                <input type="checkbox" {{ block('widget_attributes') }}{% if value is defined %} value="{{ value }}"{% endif %}{% if checked %} checked="checked"{% endif %}>
+                <span class="toggle__track" aria-hidden="true">
+                    <span class="toggle__thumb"></span>
+                </span>
+            </span>
+        </label>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row -%}
+
 {%- block form_help -%}
     {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' form-help')|trim}) -%}
     {{- parent() -}}
@@ -22,20 +49,54 @@
     {%- endif -%}
 {%- endblock form_errors -%}
 
-{%- block checkbox_radio_label -%}
-    {#- Do not render the parent label content -#}
-    {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ '')|trim}) -%}
-    {{- parent() -}}
-{%- endblock checkbox_radio_label -%}
-
 {%- block choice_widget_expanded -%}
-    <div class="checkbox-grid">
+    <div class="choice-list">
         {%- for child in form %}
-            {{- form_widget(child) -}}
-            {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
+            <label class="choice-item" for="{{ child.vars.id }}">
+                {{- form_widget(child, {
+                    attr: {
+                        class: (child.vars.attr.class|default('') ~ ' choice-item__input')|trim,
+                    },
+                }) -}}
+                <span class="choice-item__label">
+                    {%- if child.vars.label is not same as(false) -%}
+                        {%- if child.vars.translation_domain is same as(false) -%}
+                            {{- child.vars.label -}}
+                        {%- else -%}
+                            {{- child.vars.label|trans({}, child.vars.translation_domain) -}}
+                        {%- endif -%}
+                    {%- endif -%}
+                </span>
+            </label>
         {% endfor -%}
     </div>
 {%- endblock choice_widget_expanded -%}
+
+{%- block password_widget -%}
+    {%- set type = type|default('password') -%}
+    {%- set attr = attr|merge({
+        class: (attr.class|default('') ~ ' password-field__input')|trim,
+        'data-password-visibility-target': 'input',
+    }) -%}
+    <div class="password-field" data-controller="password-visibility">
+        {{- block('form_widget_simple') -}}
+        <button
+            type="button"
+            class="password-field__toggle"
+            data-action="password-visibility#toggle"
+            data-password-visibility-target="button"
+            aria-label="Mostrar senha"
+            aria-pressed="false"
+        >
+            <span class="password-field__icon password-field__icon--show" aria-hidden="true">
+                {{ ux_icon('heroicons:eye') }}
+            </span>
+            <span class="password-field__icon password-field__icon--hide" aria-hidden="true">
+                {{ ux_icon('heroicons:eye-slash') }}
+            </span>
+        </button>
+    </div>
+{%- endblock password_widget -%}
 
 {%- block choice_widget_collapsed -%}
     {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select__control')|trim}) -%}
@@ -44,3 +105,4 @@
         <span class="select__chevron" aria-hidden="true">{{ ux_icon('heroicons:chevron-down') }}</span>
     </div>
 {%- endblock choice_widget_collapsed -%}
+

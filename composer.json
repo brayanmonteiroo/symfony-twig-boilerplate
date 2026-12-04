@@ -51,6 +51,7 @@
         "symfony/web-link": "8.1.*",
         "symfony/yaml": "8.1.*",
         "symfonycasts/reset-password-bundle": "^1.26",
+        "symfonycasts/tailwind-bundle": "^1.0",
         "symfonycasts/verify-email-bundle": "^1.18",
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/twig": "^2.12|^3.0",
@@ -101,8 +102,10 @@
         ],
         "lint": "php-cs-fixer fix --config=.php-cs-fixer.dist.php",
         "lint:check": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+        "assets:build": "php bin/console tailwind:build --minify",
         "test": "phpunit",
         "ci": [
+            "@assets:build",
             "@lint:check",
             "@test"
         ]

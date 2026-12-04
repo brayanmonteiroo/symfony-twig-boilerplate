@@ -12,10 +12,12 @@
         </twig:block>
     </twig:PageHeader>
 
-    <twig:Panel class="form-panel form-panel--wide">
+    <twig:Panel class="form-panel">
         {{ form_start(form, {attr: {class: 'form-grid'}}) }}
-            {{ form_row(form.name) }}
-            {{ form_row(form.label) }}
+            <div class="grid gap-4 md:grid-cols-2">
+                {{ form_row(form.name) }}
+                {{ form_row(form.label) }}
+            </div>
             {{ form_row(form.permissions) }}
             <button class="btn" type="submit">Salvar</button>
         {{ form_end(form) }}

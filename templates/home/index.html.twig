@@ -6,7 +6,7 @@
 <section class="hero-home">
     <div class="container">
         <div class="panel">
-            <div class="cluster" style="justify-content: space-between;">
+            <div class="cluster justify-between">
                 <div class="brand">
                     {% include 'partials/brand_logo.html.twig' %}
                     <span class="brand__text">{{ app_name }}</span>
@@ -16,9 +16,9 @@
                     <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
                 </button>
             </div>
-            <p class="eyebrow" style="margin-top: 1.5rem;">Boilerplate modular</p>
+            <p class="eyebrow mt-6">Boilerplate modular</p>
             <h1>Admin Twig pronto para crescer em módulos.</h1>
-            <p>Autenticação, RBAC, auditoria, messenger e scheduler em um monólito Symfony 8.1 com CSS próprio.</p>
+            <p>Autenticação, RBAC, auditoria, messenger e scheduler em um monólito Symfony 8.1 com Tailwind CSS v4.</p>
             <div class="cluster">
                 {% if app.user %}
                     <a class="btn" href="{{ path('admin_dashboard') }}">Ir ao painel</a>

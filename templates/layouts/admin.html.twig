@@ -9,9 +9,9 @@
         hidden
     ></div>
     {% include 'partials/sidebar.html.twig' %}
-    <div class="admin-main">
+    <div class="admin-main min-w-0 flex flex-col">
         {% include 'partials/header.html.twig' %}
-        <main class="admin-content">
+        <main class="admin-content grow">
             {% block admin_content %}{% endblock %}
         </main>
     </div>

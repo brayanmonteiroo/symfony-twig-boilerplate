@@ -67,6 +67,9 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
+      - name: Build Tailwind CSS
+        run: php bin/console tailwind:build --minify
+
       - name: Lint
         run: composer lint:check
 

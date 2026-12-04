@@ -1,0 +1,4 @@
+symfonycasts_tailwind:
+    input_css: 'assets/styles/app.css'
+    # Exact Tailwind CSS standalone binary (no Node).
+    binary_version: 'v4.3.5'

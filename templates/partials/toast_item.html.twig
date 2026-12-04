@@ -1,0 +1,25 @@
+{#
+  Expects: type (success|danger|warning|info), message
+#}
+{% set toastType = type|default('info') %}
+{% if toastType in ['error', 'reset_password_error'] %}
+    {% set toastType = 'danger' %}
+{% endif %}
+
+<div
+    class="toast toast-{{ toastType }}"
+    data-controller="toast"
+    data-toast-delay-value="4000"
+    data-action="mouseenter->toast#pause mouseleave->toast#resume"
+    role="status"
+>
+    <p class="toast__message">{{ message }}</p>
+    <button
+        type="button"
+        class="toast__close"
+        data-action="toast#dismiss"
+        aria-label="Fechar notificação"
+    >
+        {{ ux_icon('heroicons:x-mark') }}
+    </button>
+</div>

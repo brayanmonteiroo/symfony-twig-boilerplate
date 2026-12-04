@@ -14,12 +14,16 @@
 
     <twig:Panel class="form-panel">
         {{ form_start(form, {attr: {class: 'form-grid'}}) }}
-            {{ form_row(form.name) }}
-            {{ form_row(form.email) }}
+            <div class="grid gap-4 md:grid-cols-2">
+                {{ form_row(form.name) }}
+                {{ form_row(form.email) }}
+            </div>
             {{ form_row(form.plainPassword) }}
-            {{ form_row(form.isActive) }}
-            {{ form_row(form.isVerified) }}
-            {{ form_row(form.sendVerification) }}
+            <div class="grid gap-3">
+                {{ form_row(form.isActive) }}
+                {{ form_row(form.isVerified) }}
+                {{ form_row(form.sendVerification) }}
+            </div>
             {{ form_row(form.userRoles) }}
             <button class="btn" type="submit">Salvar</button>
         {{ form_end(form) }}
