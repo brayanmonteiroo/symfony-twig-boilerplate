@@ -1,0 +1,12 @@
+{% extends 'layouts/guest.html.twig' %}
+
+{% block title %}Verifique seu e-mail · {{ app_name }}{% endblock %}
+
+{% block guest_content %}
+    <h1>Verifique seu e-mail</h1>
+    <p>
+        Se existir uma conta com esse endereço, enviamos um e-mail com o link de redefinição.
+        O link expira em {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+    </p>
+    <p>Não recebeu? <a href="{{ path('app_forgot_password_request') }}">Tentar novamente</a></p>
+{% endblock %}

@@ -1,0 +1,13 @@
+<header class="admin-header">
+    <div>
+        <div class="eyebrow">Administração</div>
+        <strong>{% block page_heading %}Painel{% endblock %}</strong>
+    </div>
+    <div class="cluster">
+        <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+        {% if app.user %}
+            <a class="btn btn-secondary btn-sm" href="{{ path('admin_profile') }}">{{ app.user.name }}</a>
+            <a class="btn btn-sm" href="{{ path('app_logout') }}">Sair</a>
+        {% endif %}
+    </div>
+</header>

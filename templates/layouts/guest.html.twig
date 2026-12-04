@@ -1,0 +1,13 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block body %}
+<div class="guest-shell">
+    <div class="guest-card">
+        <div class="cluster" style="justify-content: space-between; margin-bottom: 1.25rem;">
+            <a class="brand" href="{{ path('app_home') }}">{{ app_name }}</a>
+            <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+        </div>
+        {% block guest_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

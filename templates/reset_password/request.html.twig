@@ -1,0 +1,15 @@
+{% extends 'layouts/guest.html.twig' %}
+
+{% block title %}Recuperar senha · {{ app_name }}{% endblock %}
+
+{% block guest_content %}
+    <h1>Recuperar senha</h1>
+    <p>Informe seu e-mail para receber o link de redefinição.</p>
+
+    {{ form_start(requestForm, {attr: {class: 'form-grid'}}) }}
+        {{ form_row(requestForm.email) }}
+        <button class="btn" type="submit">Enviar link</button>
+    {{ form_end(requestForm) }}
+
+    <p style="margin-top: 1rem;"><a href="{{ path('app_login') }}">Voltar ao login</a></p>
+{% endblock %}

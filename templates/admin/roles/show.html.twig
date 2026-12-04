@@ -1,0 +1,30 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}{{ role.label }} · {{ app_name }}{% endblock %}
+
+{% block admin_content %}
+    <div class="panel-header">
+        <div>
+            <div class="eyebrow">Papel</div>
+            <h1>{{ role.label }}</h1>
+            <p class="muted"><code>{{ role.name }}</code> · {{ role.securityRole }}</p>
+        </div>
+        <div class="cluster">
+            {% if is_granted('roles.update') %}
+                <a class="btn" href="{{ path('admin_roles_edit', {id: role.id}) }}">Editar</a>
+            {% endif %}
+            <a class="btn btn-secondary" href="{{ path('admin_roles_index') }}">Voltar</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Permissões</h2>
+        <div class="cluster" style="margin-top: 1rem;">
+            {% for permission in role.permissions %}
+                <span class="badge">{{ permission.label }}</span>
+            {% else %}
+                <span class="muted">Nenhuma permissão.</span>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

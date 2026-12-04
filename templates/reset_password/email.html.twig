@@ -1,0 +1,4 @@
+<h1>Redefinição de senha</h1>
+<p>Para redefinir sua senha, acesse o link abaixo:</p>
+<p><a href="{{ url('app_reset_password', {token: resetToken.token}) }}">{{ url('app_reset_password', {token: resetToken.token}) }}</a></p>
+<p>Este link expira em {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>

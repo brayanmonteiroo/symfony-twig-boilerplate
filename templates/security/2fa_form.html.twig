@@ -1,0 +1,31 @@
+{% extends 'layouts/guest.html.twig' %}
+
+{% block title %}2FA · {{ app_name }}{% endblock %}
+
+{% block guest_content %}
+    <h1>Verificação em dois fatores</h1>
+    <p>Informe o código do seu aplicativo autenticador.</p>
+
+    {% if authenticationError %}
+        <div class="toast toast-danger" style="position: static; margin-bottom: 1rem;">
+            {{ authenticationError|trans(authenticationErrorData, 'SchebTwoFactorBundle') }}
+        </div>
+    {% endif %}
+
+    <form class="form-grid" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" method="post">
+        <div class="form-row">
+            <label for="_auth_code">Código</label>
+            <input id="_auth_code" type="text" name="{{ authCodeParameterName }}" autocomplete="one-time-code" autofocus inputmode="numeric">
+        </div>
+
+        {% if displayTrustedOption %}
+            <label class="cluster">
+                <input type="checkbox" name="{{ trustedParameterName }}">
+                Confiar neste dispositivo
+            </label>
+        {% endif %}
+
+        <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+        <button class="btn" type="submit">Validar</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Perfil · {{ app_name }}{% endblock %}
+
+{% block admin_content %}
+    <div class="panel-header">
+        <div>
+            <div class="eyebrow">Conta</div>
+            <h1>Meu perfil</h1>
+        </div>
+        <div class="cluster">
+            <a class="btn btn-secondary" href="{{ path('admin_profile_password') }}">Senha</a>
+            <a class="btn btn-secondary" href="{{ path('admin_profile_2fa') }}">2FA</a>
+        </div>
+    </div>
+
+    <section class="panel" style="max-width: 560px;">
+        {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.email) }}
+            <button class="btn" type="submit">Salvar</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

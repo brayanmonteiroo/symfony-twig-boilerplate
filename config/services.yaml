@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Identity/Domain/Entity/'
+            - '../src/AccessControl/Domain/Entity/'
+            - '../src/Audit/Domain/Entity/'
+            - '../src/Shared/Infrastructure/Doctrine/'
+            - '../src/Kernel.php'

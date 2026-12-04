@@ -1,0 +1,43 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}2FA · {{ app_name }}{% endblock %}
+
+{% block admin_content %}
+    <div class="panel-header">
+        <div>
+            <div class="eyebrow">Segurança</div>
+            <h1>Autenticação em dois fatores</h1>
+        </div>
+        <a class="btn btn-secondary" href="{{ path('admin_profile') }}">Voltar</a>
+    </div>
+
+    <section class="panel stack" style="max-width: 640px;">
+        {% if user.totpEnabled %}
+            <p>O 2FA está <strong>ativado</strong> nesta conta.</p>
+            <form method="post" action="{{ path('admin_profile_2fa_disable') }}" data-controller="confirm" data-confirm-message-value="Desativar 2FA?">
+                <input type="hidden" name="_token" value="{{ csrf_token('disable_2fa') }}">
+                <button class="btn btn-danger" type="submit" data-action="confirm#open">Desativar 2FA</button>
+                <div class="dialog-backdrop" data-confirm-target="dialog" hidden>
+                    <div class="dialog">
+                        <h2>Desativar 2FA</h2>
+                        <p>Tem certeza que deseja desativar a autenticação em dois fatores?</p>
+                        <div class="cluster">
+                            <button type="button" class="btn btn-danger" data-action="confirm#confirm">Desativar</button>
+                            <button type="button" class="btn btn-secondary" data-action="confirm#close">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        {% else %}
+            <p>Escaneie o QR code no app autenticador e confirme com um código de 6 dígitos.</p>
+            {% if qrCodeUri %}
+                <p><code>{{ qrCodeUri }}</code></p>
+                <p class="muted">Cole o conteúdo acima em um gerador de QR ou app que aceite otpauth URI.</p>
+            {% endif %}
+            {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+                {{ form_row(form.code) }}
+                <button class="btn" type="submit">Ativar 2FA</button>
+            {{ form_end(form) }}
+        {% endif %}
+    </section>
+{% endblock %}

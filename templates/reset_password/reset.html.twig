@@ -1,0 +1,11 @@
+{% extends 'layouts/guest.html.twig' %}
+
+{% block title %}Nova senha · {{ app_name }}{% endblock %}
+
+{% block guest_content %}
+    <h1>Definir nova senha</h1>
+    {{ form_start(resetForm, {attr: {class: 'form-grid'}}) }}
+        {{ form_row(resetForm.plainPassword) }}
+        <button class="btn" type="submit">Salvar senha</button>
+    {{ form_end(resetForm) }}
+{% endblock %}

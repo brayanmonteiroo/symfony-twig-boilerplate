@@ -1,0 +1,7 @@
+app:
+    name: Symfony Twig
+    login: Entrar
+    logout: Sair
+    save: Salvar
+    back: Voltar
+    confirm_delete: Tem certeza que deseja excluir?

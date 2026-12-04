@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.cursor
+var
+vendor
+.phpunit.cache
+.php-cs-fixer.cache
+.php-cs-fixer.php
+tests/bootstrap_debug.php
+*.md
+!README.md

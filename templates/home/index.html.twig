@@ -1,0 +1,27 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}Início · {{ app_name }}{% endblock %}
+
+{% block body %}
+<section class="hero-home">
+    <div class="container">
+        <div class="panel">
+            <div class="cluster" style="justify-content: space-between;">
+                <div class="brand">{{ app_name }}</div>
+                <button type="button" class="theme-toggle" data-controller="theme" data-action="theme#toggle" aria-label="Alternar tema">◐</button>
+            </div>
+            <p class="eyebrow" style="margin-top: 1.5rem;">Boilerplate modular</p>
+            <h1>Admin Twig pronto para crescer em módulos.</h1>
+            <p>Autenticação, RBAC, auditoria, messenger e scheduler em um monólito Symfony 8.1 com CSS próprio.</p>
+            <div class="cluster">
+                {% if app.user %}
+                    <a class="btn" href="{{ path('admin_dashboard') }}">Ir ao painel</a>
+                {% else %}
+                    <a class="btn" href="{{ path('app_login') }}">Entrar</a>
+                {% endif %}
+                <a class="btn btn-secondary" href="{{ path('app_health') }}">Health</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

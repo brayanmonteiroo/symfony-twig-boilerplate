@@ -1,0 +1,21 @@
+<aside class="sidebar">
+    <a class="brand" href="{{ path('admin_dashboard') }}">{{ app_name }}</a>
+    <nav aria-label="Principal">
+        {% if is_granted('dashboard.sidebar') %}
+            <a href="{{ path('admin_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'is-active' : '' }}">Painel</a>
+        {% endif %}
+        {% if is_granted('users.sidebar') %}
+            <a href="{{ path('admin_users_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_users_' ? 'is-active' : '' }}">Usuários</a>
+        {% endif %}
+        {% if is_granted('roles.sidebar') %}
+            <a href="{{ path('admin_roles_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_roles_' ? 'is-active' : '' }}">Papéis</a>
+        {% endif %}
+        {% if is_granted('audits.sidebar') %}
+            <a href="{{ path('admin_audits_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_audits_' ? 'is-active' : '' }}">Auditorias</a>
+        {% endif %}
+        {% if is_granted('messenger.sidebar') %}
+            <a href="{{ path('zenstruck_messenger_monitor_dashboard') }}" class="{{ app.request.attributes.get('_route') starts with 'zenstruck_messenger' ? 'is-active' : '' }}">Messenger</a>
+        {% endif %}
+        <a href="{{ path('admin_profile') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_profile' ? 'is-active' : '' }}">Meu perfil</a>
+    </nav>
+</aside>
