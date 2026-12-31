@@ -14,6 +14,6 @@
             <twig:Ui:Action:Link :href="path('app_forgot_password_request')">Esqueci minha senha</twig:Ui:Action:Link>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <twig:Ui:Action:Button type="submit" block>Entrar</twig:Ui:Action:Button>
+        <twig:Ui:Action:Button type="submit" icon="lucide:log-in" block>Entrar</twig:Ui:Action:Button>
     </form>
 {% endblock %}

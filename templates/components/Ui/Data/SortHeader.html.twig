@@ -15,16 +15,16 @@
         >
             {{ label }}
             <span class="table-sort__icons{{ active ? (ascending ? ' is-asc' : ' is-desc') }}" aria-hidden="true">
-                {{ ux_icon('heroicons:chevron-up') }}
-                {{ ux_icon('heroicons:chevron-down') }}
+                {{ ux_icon('lucide:chevron-up') }}
+                {{ ux_icon('lucide:chevron-down') }}
             </span>
         </button>
     {% else %}
         <span class="table-sort{{ active ? ' is-active' }}">
             {{ label }}
             <span class="table-sort__icons{{ active ? (ascending ? ' is-asc' : ' is-desc') }}" aria-hidden="true">
-                {{ ux_icon('heroicons:chevron-up') }}
-                {{ ux_icon('heroicons:chevron-down') }}
+                {{ ux_icon('lucide:chevron-up') }}
+                {{ ux_icon('lucide:chevron-down') }}
             </span>
         </span>
     {% endif %}

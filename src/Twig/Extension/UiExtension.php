@@ -26,10 +26,10 @@ final class UiExtension implements ResetInterface
     public function toneIcon(string $tone): string
     {
         return match ($tone) {
-            'success' => 'heroicons:check-circle',
-            'danger' => 'heroicons:x-circle',
-            'warning' => 'heroicons:exclamation-triangle',
-            default => 'heroicons:information-circle',
+            'success' => 'lucide:circle-check',
+            'danger' => 'lucide:circle-x',
+            'warning' => 'lucide:triangle-alert',
+            default => 'lucide:info',
         };
     }
 

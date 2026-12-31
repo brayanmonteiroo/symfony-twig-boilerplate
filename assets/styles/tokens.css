@@ -81,6 +81,7 @@
     --ui-sidebar-collapsed: 64px;
     --ui-header: 56px;
     --ui-ease: 120ms ease;
+    --ui-icon-stroke: 1.5;
 }
 
 @theme inline {

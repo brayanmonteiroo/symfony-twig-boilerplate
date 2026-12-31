@@ -5,11 +5,11 @@
     <p class="pagination__meta">Página {{ page }} de {{ totalPages }} · {{ total }} registro{{ total == 1 ? '' : 's' }}</p>
     {% if totalPages > 1 and (live or route) %}
         {% set arrow = 'btn btn--icon btn--secondary btn--sm' %}
-        {% set controls = [{target: page - 1, class: arrow, label: 'Página anterior', icon: 'heroicons:chevron-left', disabled: page <= 1}] %}
+        {% set controls = [{target: page - 1, class: arrow, label: 'Página anterior', icon: 'lucide:chevron-left', disabled: page <= 1}] %}
         {% for n in ui_pages(page, totalPages) %}
             {% set controls = controls|merge([{target: n, class: 'btn btn--ghost btn--sm pagination__page', label: 'Página ' ~ n, icon: null, disabled: false}]) %}
         {% endfor %}
-        {% set controls = controls|merge([{target: page + 1, class: arrow, label: 'Próxima página', icon: 'heroicons:chevron-right', disabled: page >= totalPages}]) %}
+        {% set controls = controls|merge([{target: page + 1, class: arrow, label: 'Próxima página', icon: 'lucide:chevron-right', disabled: page >= totalPages}]) %}
         <div class="pagination__controls">
             {% for c in controls %}
                 {% if c.target is null %}

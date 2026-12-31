@@ -2,6 +2,6 @@
 {% props name = null, value = null, placeholder = 'Buscar', label = 'Buscar', liveModel = null %}
 <label class="filters__search input-group">
     <span class="sr-only">{{ label }}</span>
-    <span class="input-group__icon" aria-hidden="true">{{ ux_icon('heroicons:magnifying-glass') }}</span>
+    <span class="input-group__icon" aria-hidden="true">{{ ux_icon('lucide:search') }}</span>
     <input {{ attributes.defaults({class: 'input', type: 'search', name: name, value: value, placeholder: placeholder, 'data-model': liveModel ? 'on(change)|' ~ liveModel : null}) }}>
 </label>

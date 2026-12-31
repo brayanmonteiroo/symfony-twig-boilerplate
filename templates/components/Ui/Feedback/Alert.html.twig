@@ -5,5 +5,5 @@
         {% if title %}<p class="alert__title">{{ title }}</p>{% endif %}
         {% block content %}{% endblock %}
     </div>
-    {% if dismissible %}<button type="button" class="alert__close" data-action="dismiss#dismiss" aria-label="Fechar aviso">{{ ux_icon('heroicons:x-mark', {'aria-hidden': 'true'}) }}</button>{% endif %}
+    {% if dismissible %}<button type="button" class="alert__close" data-action="dismiss#dismiss" aria-label="Fechar aviso">{{ ux_icon('lucide:x', {'aria-hidden': 'true'}) }}</button>{% endif %}
 </div>

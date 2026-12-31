@@ -6,9 +6,9 @@
     {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
     <div class="file" data-controller="file-upload" data-file-upload-empty-value="{{ hint }}" data-action="dragenter->file-upload#enter dragleave->file-upload#leave drop->file-upload#leave">
         <input {{ attributes.defaults(attrs|merge({class: 'file__input', type: 'file', name: multiple and name ? name ~ '[]' : name, accept: accept, multiple: multiple, 'data-file-upload-target': 'input', 'data-action': 'file-upload#update'})) }}>
-        {{ ux_icon('heroicons:arrow-up-tray', {'aria-hidden': 'true'}) }}
+        {{ ux_icon('lucide:upload', {'aria-hidden': 'true'}) }}
         <span class="file__name" data-file-upload-target="output">{{ hint }}</span>
     </div>
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>

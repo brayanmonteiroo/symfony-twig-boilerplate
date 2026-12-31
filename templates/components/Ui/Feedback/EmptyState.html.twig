@@ -1,4 +1,4 @@
-{% props title, description = null, icon = 'heroicons:inbox' %}
+{% props title, description = null, icon = 'lucide:inbox' %}
 <div {{ attributes.defaults({class: 'empty-state'}) }}>
     {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
     <h2 class="empty-state__title">{{ title }}</h2>

@@ -11,7 +11,7 @@
                     <option value="{{ entityChoice }}" {{ entity == entityChoice ? 'selected' : '' }}>{{ entityChoice }}</option>
                 {% endfor %}
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <div class="select">
             <select class="input" data-model="on(change)|actionFilter" aria-label="Ação">
@@ -20,7 +20,7 @@
                     <option value="{{ option }}" {{ actionFilter == option ? 'selected' : '' }}>{{ option }}</option>
                 {% endfor %}
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <twig:Ui:Action:FilterButton />
         {% if filtered %}
@@ -38,7 +38,7 @@
             <twig:Ui:Feedback:EmptyState
                 title="Nenhuma auditoria encontrada"
                 description="Eventos de criação, edição e exclusão aparecerão aqui."
-                icon="heroicons:clipboard-document-list"
+                icon="lucide:clipboard-list"
             />
         {% else %}
             <twig:Ui:Data:Table columns="audits">
@@ -58,7 +58,7 @@
                             <td data-label="Ator">{{ audit.actorEmail ?? '—' }}</td>
                             <td data-label="Payload">
                                 {% if audit.payload %}
-                                    <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver payload" data-dialog-open="audit-payload-{{ audit.id }}" />
+                                    <twig:Ui:Action:IconButton icon="lucide:eye" label="Ver payload" data-dialog-open="audit-payload-{{ audit.id }}" />
                                 {% else %}
                                     —
                                 {% endif %}

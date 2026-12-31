@@ -9,7 +9,7 @@
                 {% else %}
                     <span class="breadcrumb__current"{% if loop.last %} aria-current="page"{% endif %}>{{ item.label }}</span>
                 {% endif %}
-                {% if not loop.last %}{{ ux_icon('heroicons:chevron-right', {'aria-hidden': 'true'}) }}{% endif %}
+                {% if not loop.last %}{{ ux_icon('lucide:chevron-right', {'aria-hidden': 'true'}) }}{% endif %}
             </li>
         {% endfor %}
     </ol>

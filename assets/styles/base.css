@@ -35,6 +35,10 @@
 
     button:not(:disabled), summary, select:not(:disabled) { cursor: pointer; }
 
+    /* Lucide nasce com traço 2; 1.5 mantém o peso visual atual. A logo usa viewBox 32. */
+    svg[viewBox="0 0 24 24"] { stroke-width: var(--ui-icon-stroke); }
+    svg[viewBox="0 0 24 24"] * { stroke-width: inherit; }
+
     ::selection { background: var(--ui-info-soft); color: var(--ui-ink); }
 
     [hidden] { display: none !important; }

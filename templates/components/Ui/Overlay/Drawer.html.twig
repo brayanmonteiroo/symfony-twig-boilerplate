@@ -6,7 +6,7 @@
             <h2 class="dialog__title" id="{{ id }}-title">{{ title }}</h2>
             {% if description %}<p class="dialog__description">{{ description }}</p>{% endif %}
         </div>
-        <twig:Ui:Action:IconButton icon="heroicons:x-mark" label="Fechar" data-action="dialog#close" />
+        <twig:Ui:Action:IconButton icon="lucide:x" label="Fechar" data-action="dialog#close" />
     </header>
     <div class="dialog__body">{% block content %}{% endblock %}</div>
     <footer class="dialog__footer">{% block footer %}{% endblock %}</footer>

@@ -4,7 +4,7 @@
 {% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
 <div class="field">
     {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
-    {% set icon = icon ?? (type == 'search' ? 'heroicons:magnifying-glass' : null) %}
+    {% set icon = icon ?? (type == 'search' ? 'lucide:search' : null) %}
     {% set input %}<input {{ attributes.defaults(attrs|merge({class: 'input input--' ~ size, type: type, value: value, placeholder: placeholder})) }}>{% endset %}
     {% if icon or prefix or suffix %}
         <div class="input-group">
@@ -14,6 +14,6 @@
             {% if suffix %}<span class="input-group__addon">{{ suffix }}</span>{% endif %}
         </div>
     {% else %}{{ input }}{% endif %}
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>

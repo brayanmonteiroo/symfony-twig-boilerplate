@@ -47,7 +47,7 @@
 
 {%- block form_errors -%}
     {%- for error in errors -%}
-        <p id="{{ id }}_error{{ loop.index }}" class="field__error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error.message }}</p>
+        <p id="{{ id }}_error{{ loop.index }}" class="field__error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error.message }}</p>
     {%- endfor -%}
 {%- endblock -%}
 
@@ -66,7 +66,7 @@
         <div class="file" data-controller="file-upload" data-file-upload-empty-value="{{ hint }}" data-action="dragenter->file-upload#enter dragleave->file-upload#leave drop->file-upload#leave">
             {%- set attr = attr|merge({class: 'file__input', 'data-file-upload-target': 'input', 'data-action': 'file-upload#update'}) -%}
             {{- parent() -}}
-            {{ ux_icon('heroicons:arrow-up-tray', {'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:upload', {'aria-hidden': 'true'}) }}
             <span class="file__name" data-file-upload-target="output">{{ hint }}</span>
         </div>
     {%- else -%}
@@ -105,8 +105,8 @@
     <div class="input-group" data-controller="password-visibility">
         {{- block('form_widget_simple') -}}
         <button type="button" class="input-group__action" data-action="password-visibility#toggle" data-password-visibility-target="button" aria-label="Mostrar senha" aria-pressed="false">
-            {{ ux_icon('heroicons:eye', {class: 'password-show', 'aria-hidden': 'true'}) }}
-            {{ ux_icon('heroicons:eye-slash', {class: 'password-hide', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:eye', {class: 'password-show', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:eye-off', {class: 'password-hide', 'aria-hidden': 'true'}) }}
         </button>
     </div>
 {%- endblock -%}
@@ -188,7 +188,7 @@
     {%- set attr = attr|merge({class: ('input ' ~ attr.class|default(''))|trim}) -%}
     <div class="select">
         {{- parent() -}}
-        {%- if not multiple %}{{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif -%}
+        {%- if not multiple %}{{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif -%}
     </div>
 {%- endblock -%}
 

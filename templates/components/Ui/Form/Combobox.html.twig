@@ -8,20 +8,20 @@
         <input type="hidden" name="{{ name }}" value="{{ value }}" data-combobox-target="input">
         <button {{ attributes.defaults({class: 'input combobox__trigger', id: id, type: 'button', disabled: disabled, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id ~ '-list', 'aria-invalid': attrs['aria-invalid'], 'aria-describedby': describedby, 'data-combobox-target': 'trigger', 'data-action': 'combobox#toggle'}) }}>
             <span class="combobox__value" data-combobox-target="value"></span>
-            {{ ux_icon('heroicons:chevron-up-down', {'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevrons-up-down', {'aria-hidden': 'true'}) }}
         </button>
         <div class="combobox__menu" data-combobox-target="menu" hidden>
             <input type="text" class="combobox__search" placeholder="{{ searchPlaceholder }}" aria-label="{{ searchPlaceholder }}" role="combobox" aria-expanded="true" aria-controls="{{ id }}-list" autocomplete="off" data-combobox-target="search" data-action="input->combobox#filter keydown->combobox#keydown">
             <div class="combobox__list" id="{{ id }}-list" role="listbox">
                 {% for key, text in options %}
                     <div class="combobox__option" id="{{ id }}-o{{ loop.index }}" role="option" aria-selected="false" data-value="{{ key }}" data-label="{{ text }}" data-combobox-target="option" data-action="click->combobox#choose">
-                        <span>{{ text }}</span>{{ ux_icon('heroicons:check', {'aria-hidden': 'true'}) }}
+                        <span>{{ text }}</span>{{ ux_icon('lucide:check', {'aria-hidden': 'true'}) }}
                     </div>
                 {% endfor %}
                 <p class="combobox__empty" data-combobox-target="empty" hidden>Nenhum resultado</p>
             </div>
         </div>
     </div>
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>

@@ -1,7 +1,7 @@
 {# Use dentro de um <form data-controller="confirm"> com gatilho data-action="confirm#open". #}
 {% props title = 'Confirmar ação', message = 'Tem certeza que deseja continuar?', confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', variant = 'danger', icon = null, id = null %}
 {% set id = id ?? ui_id('confirm') %}
-{% set icon = icon ?? ({danger: 'heroicons:trash', warning: 'heroicons:exclamation-triangle'}[variant] ?? 'heroicons:question-mark-circle') %}
+{% set icon = icon ?? ({danger: 'lucide:trash-2', warning: 'lucide:triangle-alert'}[variant] ?? 'lucide:circle-question-mark') %}
 <dialog {{ attributes.defaults({class: 'dialog dialog--sm', role: 'alertdialog', 'aria-labelledby': id ~ '-title', 'aria-describedby': id ~ '-message', 'data-confirm-target': 'dialog', 'data-action': 'click->confirm#backdrop'}) }}>
     <div class="confirm">
         <span class="confirm__icon tone-{{ variant }}" aria-hidden="true">{{ ux_icon(icon) }}</span>

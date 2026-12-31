@@ -6,7 +6,7 @@
         {% elseif icon %}
             {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
         {% endif %}
-        {% if not iconOnly %}<span class="dropdown__label">{{ label }}</span>{{ ux_icon('heroicons:chevron-down', {class: 'dropdown__chevron', 'aria-hidden': 'true'}) }}{% endif %}
+        {% if not iconOnly %}<span class="dropdown__label">{{ label }}</span>{{ ux_icon('lucide:chevron-down', {class: 'dropdown__chevron', 'aria-hidden': 'true'}) }}{% endif %}
     </button>
     <div class="dropdown__menu dropdown__menu--{{ align }}" data-dropdown-target="menu" role="menu" hidden>{% block content %}{% endblock %}</div>
 </div>

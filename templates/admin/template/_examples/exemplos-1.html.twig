@@ -2,7 +2,7 @@
     <twig:Ui:Data:SearchInput name="q" placeholder="Buscar cliente" />
     <div class="select">
         <select class="input" aria-label="Status"><option>Todos os status</option><option>Ativo</option></select>
-        {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron'}) }}
+        {{ ux_icon('lucide:chevron-down', {class: 'select__chevron'}) }}
     </div>
     <twig:Ui:Action:FilterButton />
 </twig:Ui:Data:FilterBar>
@@ -14,19 +14,19 @@
             <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Ana Lima" size="sm" />Ana Lima</span></td>
             <td data-label="Plano">Profissional</td>
             <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="success" dot>Ativo</twig:Ui:Feedback:Badge></span></td>
-            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="lucide:eye" label="Ver" /><twig:Ui:Action:IconButton icon="lucide:square-pen" label="Editar" /></div></td>
         </tr>
         <tr>
             <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Bruno Reis" size="sm" />Bruno Reis</span></td>
             <td data-label="Plano">Equipe</td>
             <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="warning" dot>Pendente</twig:Ui:Feedback:Badge></span></td>
-            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="lucide:eye" label="Ver" /><twig:Ui:Action:IconButton icon="lucide:square-pen" label="Editar" /></div></td>
         </tr>
         <tr>
             <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Carla Dias" size="sm" />Carla Dias</span></td>
             <td data-label="Plano">Gratuito</td>
             <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="danger" dot>Suspenso</twig:Ui:Feedback:Badge></span></td>
-            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="lucide:eye" label="Ver" /><twig:Ui:Action:IconButton icon="lucide:square-pen" label="Editar" /></div></td>
         </tr>
         </twig:block>
     </twig:Ui:Data:Table>

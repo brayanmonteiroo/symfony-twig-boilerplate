@@ -47,8 +47,8 @@
     .table-sort:hover .table-sort__icons svg { opacity: 0.7; }
     .table-sort__icons.is-asc svg:first-child,
     .table-sort__icons.is-desc svg:last-child { opacity: 1; }
-    .table-sort__icons.is-asc svg:first-child path,
-    .table-sort__icons.is-desc svg:last-child path { stroke-width: 2.25; }
+    .table-sort__icons.is-asc svg:first-child,
+    .table-sort__icons.is-desc svg:last-child { stroke-width: 2.25; }
     .table-actions__group { display: inline-flex; align-items: center; gap: 0.125rem; }
     .table-actions__group form { display: inline; }
     .table--cols-audits td:nth-child(1),

@@ -138,7 +138,7 @@ Guia completo em [`docs/realtime.md`](docs/realtime.md).
 - Dev: `php bin/console tailwind:build --watch` (workspace Docker). Prod/CI: `php bin/console tailwind:build --minify` (ou `composer assets:build`).
 - UI via Twig Components em `templates/components/Ui/{Action,Form,Feedback,Overlay,Navigation,Layout,Data}/`, usados como `<twig:Ui:Action:Button variant="secondary">`. Props comuns: `variant`, `size`, `disabled`. Ações repetidas usam `CreateButton`, `SaveButton`, `BackButton`, `EditButton`, `FilterButton` e `ClearButton`. Visual sóbrio, sem gradientes. Breadcrumb no header via `{% block page_breadcrumb %}`. Guia: `.cursor/skills/tailwind-twig-admin`.
 - Componente novo: crie o template na categoria certa, o estilo em `assets/styles/components/` e um exemplo em `templates/admin/template/`.
-- Ícones: `symfony/ux-icons` (Heroicons; SVGs em `assets/icons/`).
+- Ícones: `symfony/ux-icons` (Lucide; SVGs em `assets/icons/lucide/`). O traço fica em `--ui-icon-stroke` (`1.5`) para manter o peso visual.
 - Stimulus em `assets/controllers/`: `theme`, `sidebar`, `confirm`, `dialog`, `dropdown`, `toast`, `toaster`, `tabs`, `combobox` e outros. Abra modais com `data-dialog-open="id"`.
 - Feedback de ações: injete `App\Shared\Presentation\Toast\Toaster` e chame `success()`, `danger()`, `warning()` ou `info()`. Em Live Components use `dispatchBrowserEvent('toast', ['variant' => 'success', 'message' => '...'])`; no JS, `toast()` de `assets/ui/toast.js` ou `data-action="toaster#show"`; em tempo real, `RealtimeEvent::notice()`. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
 - Forms Symfony + Twig. Sem Inertia/React/Vue.

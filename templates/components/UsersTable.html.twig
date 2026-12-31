@@ -9,7 +9,7 @@
                 <option value="1" {{ active == '1' ? 'selected' : '' }}>Ativos</option>
                 <option value="0" {{ active == '0' ? 'selected' : '' }}>Inativos</option>
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <div class="select">
             <select class="input" data-model="on(change)|verified" aria-label="Verificação">
@@ -17,7 +17,7 @@
                 <option value="1" {{ verified == '1' ? 'selected' : '' }}>Verificados</option>
                 <option value="0" {{ verified == '0' ? 'selected' : '' }}>Pendentes</option>
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <div class="select">
             <select class="input" data-model="on(change)|role" aria-label="Papel">
@@ -26,7 +26,7 @@
                     <option value="{{ id }}" {{ role == id ? 'selected' : '' }}>{{ label }}</option>
                 {% endfor %}
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <twig:Ui:Action:FilterButton />
         {% if filtered %}
@@ -43,7 +43,7 @@
             <twig:Ui:Feedback:EmptyState
                 title="Nenhum usuário encontrado"
                 description="Ajuste os filtros ou cadastre um novo usuário."
-                icon="heroicons:users"
+                icon="lucide:users"
             >
                 <twig:block name="actions">
                     {% if is_granted('users.create') %}
@@ -83,15 +83,15 @@
                             <td class="table-actions" data-label="Ações">
                                 <div class="table-actions__group">
                                     {% if is_granted('users.show') %}
-                                        <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" :href="path('admin_users_show', {id: user.id})" />
+                                        <twig:Ui:Action:IconButton icon="lucide:eye" label="Ver" :href="path('admin_users_show', {id: user.id})" />
                                     {% endif %}
                                     {% if is_granted('users.update') %}
-                                        <twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" :href="path('admin_users_edit', {id: user.id})" />
+                                        <twig:Ui:Action:IconButton icon="lucide:square-pen" label="Editar" :href="path('admin_users_edit', {id: user.id})" />
                                     {% endif %}
                                     {% if is_granted('users.delete') %}
                                         <form method="post" action="{{ path('admin_users_delete', {id: user.id}) }}" data-controller="confirm">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
-                                            <twig:Ui:Action:IconButton icon="heroicons:trash" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />
+                                            <twig:Ui:Action:IconButton icon="lucide:trash-2" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />
                                             <twig:Ui:Overlay:ConfirmDialog
                                                 id="delete-user-{{ user.id }}"
                                                 title="Excluir usuário"

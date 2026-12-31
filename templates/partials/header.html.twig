@@ -1,6 +1,6 @@
 <header class="admin-header">
     <div class="admin-header__left">
-        <twig:Ui:Action:IconButton icon="heroicons:bars-3" label="Recolher menu" data-sidebar-target="toggle" data-action="sidebar#toggle" aria-controls="admin-sidebar" aria-expanded="true" />
+        <twig:Ui:Action:IconButton icon="lucide:menu" label="Recolher menu" data-sidebar-target="toggle" data-action="sidebar#toggle" aria-controls="admin-sidebar" aria-expanded="true" />
         <div class="admin-header__heading">{{ page_breadcrumb|default('') }}</div>
     </div>
     <div class="admin-header__right">
@@ -14,12 +14,12 @@
         <twig:Ui:Action:ThemeToggle />
         {% if app.user %}
             {% set header_avatar = app.user.avatarPath ? path('admin_profile_avatar', {v: app.user.avatarPath|split('/')|last|split('.')|first}) : null %}
-            <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" :avatar="header_avatar" :icon="header_avatar ? null : 'heroicons:user-circle'">
-                <twig:Ui:Overlay:DropdownItem :href="path('admin_profile')" icon="heroicons:user-circle">Meu perfil</twig:Ui:Overlay:DropdownItem>
+            <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" :avatar="header_avatar" :icon="header_avatar ? null : 'lucide:circle-user'">
+                <twig:Ui:Overlay:DropdownItem :href="path('admin_profile')" icon="lucide:circle-user">Meu perfil</twig:Ui:Overlay:DropdownItem>
                 <twig:Ui:Overlay:DropdownSeparator />
                 <form action="{{ path('app_logout') }}" method="post" data-turbo="false" data-realtime-logout>
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
-                    <twig:Ui:Overlay:DropdownItem type="submit" variant="danger" icon="heroicons:arrow-right-on-rectangle">Sair</twig:Ui:Overlay:DropdownItem>
+                    <twig:Ui:Overlay:DropdownItem type="submit" variant="danger" icon="lucide:log-out">Sair</twig:Ui:Overlay:DropdownItem>
                 </form>
             </twig:Ui:Overlay:Dropdown>
         {% endif %}

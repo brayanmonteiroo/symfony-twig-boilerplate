@@ -11,7 +11,7 @@
                     <option value="{{ permissionChoice.id }}" {{ permission == permissionChoice.id ? 'selected' : '' }}>{{ permissionChoice.label }}</option>
                 {% endfor %}
             </select>
-            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
         <twig:Ui:Action:FilterButton />
         {% if filtered %}
@@ -28,7 +28,7 @@
             <twig:Ui:Feedback:EmptyState
                 title="Nenhum papel encontrado"
                 description="Ajuste a busca ou crie um novo papel de acesso."
-                icon="heroicons:shield-check"
+                icon="lucide:shield-check"
             >
                 <twig:block name="actions">
                     {% if is_granted('roles.create') %}
@@ -53,15 +53,15 @@
                             <td class="table-actions" data-label="Ações">
                                 <div class="table-actions__group">
                                     {% if is_granted('roles.show') %}
-                                        <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" :href="path('admin_roles_show', {id: role.id})" />
+                                        <twig:Ui:Action:IconButton icon="lucide:eye" label="Ver" :href="path('admin_roles_show', {id: role.id})" />
                                     {% endif %}
                                     {% if is_granted('roles.update') and role.name != 'administrator' %}
-                                        <twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" :href="path('admin_roles_edit', {id: role.id})" />
+                                        <twig:Ui:Action:IconButton icon="lucide:square-pen" label="Editar" :href="path('admin_roles_edit', {id: role.id})" />
                                     {% endif %}
                                     {% if is_granted('roles.delete') and role.name != 'administrator' %}
                                         <form method="post" action="{{ path('admin_roles_delete', {id: role.id}) }}" data-controller="confirm">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_role_' ~ role.id) }}">
-                                            <twig:Ui:Action:IconButton icon="heroicons:trash" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />
+                                            <twig:Ui:Action:IconButton icon="lucide:trash-2" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />
                                             <twig:Ui:Overlay:ConfirmDialog
                                                 id="delete-role-{{ role.id }}"
                                                 title="Excluir papel"

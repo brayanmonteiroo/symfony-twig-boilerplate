@@ -7,7 +7,7 @@
     <div class="combobox" data-controller="combobox" data-combobox-multiple-value="true" data-combobox-placeholder-value="{{ placeholder }}">
         <button {{ attributes.defaults({class: 'input combobox__trigger', id: id, type: 'button', disabled: disabled, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id ~ '-list', 'aria-invalid': attrs['aria-invalid'], 'aria-describedby': describedby, 'data-combobox-target': 'trigger', 'data-action': 'combobox#toggle'}) }}>
             <span class="combobox__value" data-combobox-target="value"></span>
-            {{ ux_icon('heroicons:chevron-up-down', {'aria-hidden': 'true'}) }}
+            {{ ux_icon('lucide:chevrons-up-down', {'aria-hidden': 'true'}) }}
         </button>
         <div class="combobox__menu" data-combobox-target="menu" hidden>
             <input type="text" class="combobox__search" placeholder="{{ searchPlaceholder }}" aria-label="{{ searchPlaceholder }}" role="combobox" aria-expanded="true" aria-controls="{{ id }}-list" autocomplete="off" data-combobox-target="search" data-action="input->combobox#filter keydown->combobox#keydown">
@@ -22,6 +22,6 @@
             </div>
         </div>
     </div>
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>

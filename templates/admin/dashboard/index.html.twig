@@ -11,9 +11,9 @@
     <twig:Ui:Layout:PageHeader title="Painel" />
 
     <div class="stats">
-        <twig:Ui:Data:Stat label="Usuários" :value="usersCount" icon="heroicons:users" />
-        <twig:Ui:Data:Stat label="Papéis" :value="rolesCount" icon="heroicons:shield-check" />
-        {% if canViewAudits %}<twig:Ui:Data:Stat label="Auditorias" :value="auditsCount" icon="heroicons:clipboard-document-list" />{% endif %}
+        <twig:Ui:Data:Stat label="Usuários" :value="usersCount" icon="lucide:users" />
+        <twig:Ui:Data:Stat label="Papéis" :value="rolesCount" icon="lucide:shield-check" />
+        {% if canViewAudits %}<twig:Ui:Data:Stat label="Auditorias" :value="auditsCount" icon="lucide:clipboard-list" />{% endif %}
     </div>
 
     {% if canViewAudits %}
@@ -24,7 +24,7 @@
             {% endif %}
         </twig:block>
         {% if recentAudits is empty %}
-            <twig:Ui:Feedback:EmptyState title="Nenhuma auditoria ainda" description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui." icon="heroicons:clipboard-document-list" />
+            <twig:Ui:Feedback:EmptyState title="Nenhuma auditoria ainda" description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui." icon="lucide:clipboard-list" />
         {% else %}
             <twig:Ui:Data:Table columns="dashboard">
                 <twig:block name="headers">

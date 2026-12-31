@@ -10,6 +10,6 @@
             <input {{ attributes.defaults({class: 'input', type: 'text', inputmode: 'numeric', maxlength: 1, autocomplete: i == 1 ? 'one-time-code' : 'off', id: i == 1 ? id : null, disabled: disabled, 'aria-label': 'Dígito ' ~ i, 'aria-invalid': attrs['aria-invalid'], 'aria-describedby': describedby, 'data-otp-target': 'digit', 'data-action': 'input->otp#input keydown->otp#keydown paste->otp#paste focus->otp#focus'}) }}>
         {% endfor %}
     </div>
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>

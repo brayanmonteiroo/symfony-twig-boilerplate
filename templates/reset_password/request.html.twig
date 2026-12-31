@@ -8,8 +8,8 @@
 
     {{ form_start(requestForm) }}
         {{ form_row(requestForm.email) }}
-        <twig:Ui:Action:Button type="submit" block>Enviar link</twig:Ui:Action:Button>
+        <twig:Ui:Action:Button type="submit" icon="lucide:send" block>Enviar link</twig:Ui:Action:Button>
     {{ form_end(requestForm) }}
 
-    <p><twig:Ui:Action:Link :href="path('app_login')">Voltar ao login</twig:Ui:Action:Link></p>
+    <p><twig:Ui:Action:Link :href="path('app_login')" icon="lucide:arrow-left">Voltar ao login</twig:Ui:Action:Link></p>
 {% endblock %}

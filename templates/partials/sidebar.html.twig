@@ -5,43 +5,43 @@
             {% include 'partials/brand_logo.html.twig' %}
             <span class="brand__text">{{ app_name }}</span>
         </a>
-        <twig:Ui:Action:IconButton class="sidebar__close" icon="heroicons:x-mark" label="Fechar menu" data-action="sidebar#close" />
+        <twig:Ui:Action:IconButton class="sidebar__close" icon="lucide:x" label="Fechar menu" data-action="sidebar#close" />
     </div>
     <nav aria-label="Principal">
         {% if is_granted('dashboard.sidebar') %}
             {% set active = route starts with 'admin_dashboard' %}
             <a href="{{ path('admin_dashboard') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Painel" data-action="sidebar#close">
-                {{ ux_icon('heroicons:squares-2x2') }}<span>Painel</span>
+                {{ ux_icon('lucide:layout-grid') }}<span>Painel</span>
             </a>
         {% endif %}
         {% if is_granted('users.sidebar') %}
             {% set active = route starts with 'admin_users_' %}
             <a href="{{ path('admin_users_index') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Usuários" data-action="sidebar#close">
-                {{ ux_icon('heroicons:users') }}<span>Usuários</span>
+                {{ ux_icon('lucide:users') }}<span>Usuários</span>
             </a>
         {% endif %}
         {% if is_granted('roles.sidebar') %}
             {% set active = route starts with 'admin_roles_' %}
             <a href="{{ path('admin_roles_index') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Papéis" data-action="sidebar#close">
-                {{ ux_icon('heroicons:shield-check') }}<span>Papéis</span>
+                {{ ux_icon('lucide:shield-check') }}<span>Papéis</span>
             </a>
         {% endif %}
         {% if is_granted('audits.sidebar') %}
             {% set active = route starts with 'admin_audits_' %}
             <a href="{{ path('admin_audits_index') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Auditorias" data-action="sidebar#close">
-                {{ ux_icon('heroicons:clipboard-document-list') }}<span>Auditorias</span>
+                {{ ux_icon('lucide:clipboard-list') }}<span>Auditorias</span>
             </a>
         {% endif %}
         {% if is_granted('messenger.sidebar') %}
             <a href="{{ path('zenstruck_messenger_monitor_dashboard') }}" title="Messenger" target="_blank" rel="noopener noreferrer">
-                {{ ux_icon('heroicons:queue-list') }}<span>Messenger</span>
+                {{ ux_icon('lucide:list-ordered') }}<span>Messenger</span>
             </a>
         {% endif %}
         {% if is_granted('template.sidebar') %}
             <div class="sidebar__divider" role="separator"></div>
             {% set active = route == 'admin_template' %}
             <a href="{{ path('admin_template') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Template" data-action="sidebar#close">
-                {{ ux_icon('heroicons:swatch') }}<span>Template</span>
+                {{ ux_icon('lucide:swatch-book') }}<span>Template</span>
             </a>
         {% endif %}
     </nav>

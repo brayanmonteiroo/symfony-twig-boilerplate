@@ -1,5 +1,5 @@
 {% props title, open = false %}
 <details {{ attributes.defaults({class: 'accordion__item', open: open, name: inject('accordion')}) }}>
-    <summary class="accordion__summary">{{ title }}{{ ux_icon('heroicons:chevron-down', {'aria-hidden': 'true'}) }}</summary>
+    <summary class="accordion__summary">{{ title }}{{ ux_icon('lucide:chevron-down', {'aria-hidden': 'true'}) }}</summary>
     <div class="accordion__content">{% block content %}{% endblock %}</div>
 </details>

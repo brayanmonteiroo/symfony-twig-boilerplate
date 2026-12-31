@@ -14,8 +14,8 @@
             {% endfor %}
             {% block content %}{% endblock %}
         </select>
-        {% if not multiple %}{{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif %}
+        {% if not multiple %}{{ ux_icon('lucide:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif %}
     </div>
-    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('lucide:circle-alert', {'aria-hidden': 'true'}) }}{{ error }}</p>
     {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
 </div>
