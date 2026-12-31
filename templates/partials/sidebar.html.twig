@@ -11,7 +11,7 @@
         {% if is_granted('dashboard.sidebar') %}
             {% set active = route starts with 'admin_dashboard' %}
             <a href="{{ path('admin_dashboard') }}" class="{{ active ? 'is-active' }}"{% if active %} aria-current="page"{% endif %} title="Painel" data-action="sidebar#close">
-                {{ ux_icon('heroicons:home') }}<span>Painel</span>
+                {{ ux_icon('heroicons:squares-2x2') }}<span>Painel</span>
             </a>
         {% endif %}
         {% if is_granted('users.sidebar') %}
