@@ -18,10 +18,21 @@
         </twig:block>
     </twig:Ui:Layout:PageHeader>
 
+    {% if pendingEmail %}
+        <twig:Ui:Feedback:Alert variant="warning" title="Troca de e-mail pendente" class="mb-4">
+            <p>Confirme o link enviado para <strong>{{ pendingEmail }}</strong>. Até lá, o e-mail atual continua valendo.</p>
+            <form method="post" action="{{ path('admin_profile_email_cancel') }}" class="mt-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel_email_change') }}">
+                <twig:Ui:Action:Button type="submit" variant="secondary" size="sm">Cancelar troca</twig:Ui:Action:Button>
+            </form>
+        </twig:Ui:Feedback:Alert>
+    {% endif %}
+
     <twig:Ui:Layout:Panel>
         {{ form_start(form) }}
             {{ form_row(form.name) }}
             {{ form_row(form.email) }}
+            {{ form_row(form.currentPassword) }}
             <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
         {{ form_end(form) }}
     </twig:Ui:Layout:Panel>

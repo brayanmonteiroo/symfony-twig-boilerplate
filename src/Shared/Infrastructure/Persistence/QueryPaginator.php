@@ -6,13 +6,14 @@ namespace App\Shared\Infrastructure\Persistence;
 
 use App\Shared\Application\PaginatedResult;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
 
 /**
  * Paginação Doctrine sem N+1 e sem LIMIT quebrado em fetch-join de coleções.
  *
  * Use `$fetchJoinCollection = true` quando o QueryBuilder fizer `leftJoin` + `addSelect`
- * de associações to-many usadas na listagem (ex.: user.roles, role.permissions).
+ * de associações to-many usadas na listagem (ex.: user.roles).
  */
 final class QueryPaginator
 {
@@ -32,22 +33,31 @@ final class QueryPaginator
     ): PaginatedResult {
         $page = max(1, $page);
         $perPage = max(1, $perPage);
+        $query = $qb->getQuery();
 
-        $query = $qb->getQuery()
-            ->setFirstResult(($page - 1) * $perPage)
-            ->setMaxResults($perPage);
+        /** @var OffsetPaginator<T> $paginator */
+        $paginator = new OffsetPaginator($fetchJoinCollection);
 
-        $paginator = new Paginator($query, $fetchJoinCollection);
-        $total = \count($paginator);
-
-        $items = [];
-        foreach ($paginator as $item) {
-            if (!$item instanceof $class) {
-                throw new \LogicException(\sprintf('Esperado %s, recebido %s.', $class, get_debug_type($item)));
-            }
-            $items[] = $item;
+        if ($page > 1) {
+            $total = $paginator->getTotalCount($query);
+            $page = max(1, min($page, (int) ceil($total / $perPage)));
+            $result = $paginator->paginate($query, Window::fromPageNumberAndSize($page, $perPage));
+        } else {
+            $result = $paginator->paginate($query, Window::fromPageNumberAndSize(1, $perPage));
+            $count = \count($result->getItems());
+            $total = $count < $perPage ? $count : $paginator->getTotalCount($query);
         }
 
-        return new PaginatedResult($items, $total, $page, $perPage);
+        return new PaginatedResult(array_values($result->getItems()), $total, $page, $perPage);
+    }
+
+    /**
+     * Padrão LIKE "contém" com curingas escapados. Use com ESCAPE '!'.
+     */
+    public static function contains(?string $term): ?string
+    {
+        $term = mb_strtolower(mb_substr(trim($term ?? ''), 0, 100));
+
+        return '' === $term ? null : '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
     }
 }

@@ -11,7 +11,6 @@ use App\Tests\Support\AppTestCase;
 use OTPHP\Factory;
 use OTPHP\TOTPInterface;
 use Symfony\Component\Clock\NativeClock;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AccountTest extends AppTestCase
@@ -25,7 +24,7 @@ final class AccountTest extends AppTestCase
         self::assertResponseRedirects('/admin/profile');
         self::assertSame('Nome novo', $this->reloadUser($user)->getName());
 
-        $this->submit('/admin/profile/password', 'Atualizar senha', $this->passwords('nova-senha-123'));
+        $this->submit('/admin/profile/password', 'Atualizar senha', $this->passwords('nova-senha-123') + ['change_password_form[currentPassword]' => 'password']);
         self::assertResponseRedirects('/admin/profile/password');
         self::assertTrue($this->service(UserPasswordHasherInterface::class)->isPasswordValid($this->reloadUser($user), 'nova-senha-123'));
     }
@@ -79,7 +78,12 @@ final class AccountTest extends AppTestCase
         $this->submit('/admin/profile/2fa', 'Ativar 2FA', ['totp_enable_form[code]' => '000000' === $totp->now() ? '111111' : '000000']);
         self::assertFalse($this->reloadUser($user)->isTotpEnabled());
 
-        $this->submit('/admin/profile/2fa', 'Ativar 2FA', ['totp_enable_form[code]' => $totp->now()]);
+        $code = $totp->now();
+        $this->submit('/admin/profile/2fa', 'Ativar 2FA', ['totp_enable_form[code]' => $code]);
+        self::assertResponseRedirects('/admin/profile/2fa/codes');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('h1', 'Códigos de recuperação');
+        $this->client->request('GET', '/admin/profile/2fa/codes');
         self::assertResponseRedirects('/admin/profile/2fa');
         self::assertTrue($this->reloadUser($user)->isTotpEnabled());
 
@@ -90,12 +94,12 @@ final class AccountTest extends AppTestCase
         if ($this->client->getResponse()->isRedirection()) {
             $crawler = $this->client->followRedirect();
         }
-        $this->client->submit($crawler->selectButton('Validar')->form(['_auth_code' => $totp->now()]));
+        $this->client->submit($crawler->selectButton('Validar')->form(['_auth_code' => $code]));
         self::assertResponseRedirects();
         $this->client->request('GET', '/admin/profile/2fa');
         self::assertResponseIsSuccessful();
 
-        $this->submitDelete('/admin/profile/2fa', '/admin/profile/2fa/disable');
+        $this->submit('/admin/profile/2fa', 'Desativar 2FA', ['disable[currentPassword]' => 'password']);
         $user = $this->reloadUser($user);
         self::assertFalse($user->isTotpEnabled());
         self::assertNull($user->getTotpSecret());
@@ -107,15 +111,5 @@ final class AccountTest extends AppTestCase
     private function passwords(string $password): array
     {
         return ['change_password_form[plainPassword][first]' => $password, 'change_password_form[plainPassword][second]' => $password];
-    }
-
-    private function linkFromQueuedEmail(): string
-    {
-        $this->consume();
-        $email = self::getMailerMessage();
-        self::assertInstanceOf(Email::class, $email);
-        self::assertSame(1, preg_match('/href="([^"]+)"/', (string) $email->getHtmlBody(), $matches));
-
-        return html_entity_decode($matches[1] ?? '');
     }
 }

@@ -24,6 +24,6 @@ final readonly class AuditSummary
      */
     public function recent(int $limit = 5): array
     {
-        return $this->logs->search(limit: $limit);
+        return $this->logs->findRecent($limit);
     }
 }

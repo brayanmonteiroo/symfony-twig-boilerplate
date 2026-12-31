@@ -22,6 +22,8 @@ final class ProfileInput implements EmailInputInterface
     #[Assert\Length(max: 180)]
     public string $email = '';
 
+    public ?string $currentPassword = null;
+
     public static function fromUser(User $user): self
     {
         $input = new self();

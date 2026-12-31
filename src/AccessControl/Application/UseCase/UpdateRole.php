@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Application\UseCase;
 
+use App\AccessControl\Application\Dto\Actor;
 use App\AccessControl\Application\Dto\RoleInput;
+use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Domain\Entity\Permission;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\Repository\PermissionRepositoryInterface;
@@ -17,20 +19,27 @@ final readonly class UpdateRole
     public function __construct(
         private RoleRepositoryInterface $roles,
         private PermissionRepositoryInterface $permissions,
+        private PrivilegeGuard $guard,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
     ) {
     }
 
-    public function __invoke(Role $role, RoleInput $input): void
+    public function __invoke(Role $role, RoleInput $input, Actor $actor): void
     {
-        $this->transaction->run(function () use ($role, $input): void {
-            $permissions = $this->permissions->findByIds($input->permissions);
+        $this->guard->assertCanManageRole($actor, $role);
+        $permissions = $this->permissions->findByIds($input->permissions);
+        $names = array_map(static fn (Permission $p): string => $p->getName(), $permissions);
+        $this->guard->assertCanWriteRole($actor, $input->name, $names);
+
+        $this->transaction->run(function () use ($role, $input, $permissions, $names): void {
+            $before = $role->getPermissionNames();
             $role->setName($input->name)->setLabel($input->label)->syncPermissions($permissions);
             $this->roles->save($role);
             $this->audit->record('update', 'Role', $role->getId(), [
                 'name' => $role->getName(),
-                'permissions' => array_map(static fn (Permission $p): string => $p->getName(), $permissions),
+                'permissions' => $names,
+                'permissions_before' => $before,
             ]);
         });
     }

@@ -40,6 +40,7 @@ final class PermissionCatalog
             ],
             'Messenger' => [
                 PermissionName::MessengerView,
+                PermissionName::MessengerManage,
                 PermissionName::MessengerSidebar,
             ],
             'Template' => [

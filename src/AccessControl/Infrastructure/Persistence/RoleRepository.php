@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Infrastructure\Persistence;
 
+use App\AccessControl\Application\Dto\RoleListItem;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\Repository\RoleRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
@@ -22,21 +23,11 @@ class RoleRepository extends ServiceEntityRepository implements RoleRepositoryIn
     }
 
     /**
-     * @return list<Role>
-     */
-    public function search(?string $q = null): array
-    {
-        return $this->searchPaginated($q, 1, 10_000)->items;
-    }
-
-    /**
-     * @return PaginatedResult<Role>
+     * @return PaginatedResult<RoleListItem>
      */
     public function searchPaginated(?string $q, int $page, int $perPage = 15): PaginatedResult
     {
         $qb = $this->createQueryBuilder('r')
-            ->leftJoin('r.permissions', 'p')
-            ->addSelect('p')
             ->orderBy('r.label', 'ASC')
             ->addOrderBy('r.id', 'ASC');
 
@@ -45,7 +36,30 @@ class RoleRepository extends ServiceEntityRepository implements RoleRepositoryIn
                 ->setParameter('q', '%'.strtolower(trim($q)).'%');
         }
 
-        return QueryPaginator::fromQueryBuilder($qb, Role::class, $page, $perPage, fetchJoinCollection: true);
+        $result = QueryPaginator::fromQueryBuilder($qb, Role::class, $page, $perPage);
+        if ([] === $result->items) {
+            return new PaginatedResult([], $result->total, $result->page, $result->perPage);
+        }
+
+        /** @var list<array{id: int, total: int|string}> $rows */
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.id AS id, COUNT(p.id) AS total')
+            ->leftJoin('r.permissions', 'p')
+            ->andWhere('r.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Role $role): int => (int) $role->getId(), $result->items))
+            ->groupBy('r.id')
+            ->getQuery()
+            ->getArrayResult();
+        $counts = array_column($rows, 'total', 'id');
+
+        $items = array_map(static fn (Role $role): RoleListItem => new RoleListItem(
+            (int) $role->getId(),
+            $role->getName(),
+            $role->getLabel(),
+            (int) ($counts[(int) $role->getId()] ?? 0),
+        ), $result->items);
+
+        return new PaginatedResult($items, $result->total, $result->page, $result->perPage);
     }
 
     public function findOneWithRelations(int $id): ?Role
@@ -69,12 +83,32 @@ class RoleRepository extends ServiceEntityRepository implements RoleRepositoryIn
 
     public function findByIds(array $ids): array
     {
-        return [] === $ids ? [] : $this->findBy(['id' => $ids]);
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('r')
+            ->leftJoin('r.permissions', 'p')
+            ->addSelect('p')
+            ->andWhere('r.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
     }
 
     public function findAllOrdered(): array
     {
         return $this->findBy([], ['label' => 'ASC']);
+    }
+
+    public function findAllWithPermissions(): array
+    {
+        return $this->createQueryBuilder('r')
+            ->leftJoin('r.permissions', 'p')
+            ->addSelect('p')
+            ->orderBy('r.label', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function hasUsers(Role $role): bool

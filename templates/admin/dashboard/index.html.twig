@@ -13,9 +13,10 @@
     <div class="stats">
         <twig:Ui:Data:Stat label="Usuários" :value="usersCount" icon="heroicons:users" />
         <twig:Ui:Data:Stat label="Papéis" :value="rolesCount" icon="heroicons:shield-check" />
-        <twig:Ui:Data:Stat label="Auditorias" :value="auditsCount" icon="heroicons:clipboard-document-list" />
+        {% if canViewAudits %}<twig:Ui:Data:Stat label="Auditorias" :value="auditsCount" icon="heroicons:clipboard-document-list" />{% endif %}
     </div>
 
+    {% if canViewAudits %}
     <twig:Ui:Layout:Panel title="Auditorias recentes" flush>
         <twig:block name="actions">
             {% if is_granted('audits.view') %}
@@ -42,4 +43,5 @@
             </twig:Ui:Data:Table>
         {% endif %}
     </twig:Ui:Layout:Panel>
+    {% endif %}
 {% endblock %}

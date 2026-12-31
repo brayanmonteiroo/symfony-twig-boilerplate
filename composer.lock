@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "310c97c44bf9fe502f7d1ecae6986e93",
+    "content-hash": "e047b6261b2591a66d8c969e8d83b95f",
     "packages": [
         {
             "name": "composer/semver",
@@ -2072,6 +2072,62 @@
             },
             "time": "2024-09-11T13:17:53+00:00",
             "published-time": "2024-09-11T13:21:14+00:00"
+        },
+        {
+            "name": "scheb/2fa-backup-code",
+            "version": "v8.11.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/scheb/2fa-backup-code.git",
+                "reference": "c2d255dff55382dddd73db7597d24257f295f5f8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/scheb/2fa-backup-code/zipball/c2d255dff55382dddd73db7597d24257f295f5f8",
+                "reference": "c2d255dff55382dddd73db7597d24257f295f5f8",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "scheb/2fa-bundle": "self.version"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Scheb\\TwoFactorBundle\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Christian Scheb",
+                    "email": "git@christianscheb.de"
+                }
+            ],
+            "description": "Extends scheb/2fa-bundle with backup codes support",
+            "homepage": "https://github.com/scheb/2fa",
+            "keywords": [
+                "2fa",
+                "Authentication",
+                "backup-codes",
+                "symfony",
+                "two-factor",
+                "two-step"
+            ],
+            "support": {
+                "source": "https://github.com/scheb/2fa-backup-code/tree/v8.11.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/scheb",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-15T20:01:34+00:00",
+            "published-time": "2026-12-20T16:10:49+00:00"
         },
         {
             "name": "scheb/2fa-bundle",

@@ -2,7 +2,5 @@
 {% set percent = max > 0 ? min(100, (value / max * 100)|round) : 0 %}
 <div {{ attributes.defaults({class: 'progress progress--' ~ size ~ ' tone-' ~ variant}) }}>
     {% if label %}<div class="progress__meta"><span>{{ label }}</span>{% if showValue %}<span class="muted">{{ percent }}%</span>{% endif %}</div>{% endif %}
-    <div class="progress__track" role="progressbar" aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="{{ max }}" aria-label="{{ label ?? 'Progresso' }}">
-        <div class="progress__bar" style="width: {{ percent }}%"></div>
-    </div>
+    <progress class="progress__bar" max="100" value="{{ percent }}" aria-label="{{ label ?? 'Progresso' }}">{{ percent }}%</progress>
 </div>

@@ -19,6 +19,16 @@ final class ChangePasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        if ($options['require_current']) {
+            $builder
+            ->add('currentPassword', PasswordType::class, [
+                'label' => 'Senha atual',
+                'mapped' => false,
+                'attr' => ['autocomplete' => 'current-password'],
+                'constraints' => [new NotBlank(message: 'Informe sua senha atual.')],
+            ]);
+        }
+
         $builder
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
@@ -46,6 +56,6 @@ final class ChangePasswordFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults(['require_current' => false]);
     }
 }

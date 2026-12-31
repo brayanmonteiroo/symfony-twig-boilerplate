@@ -1,2 +1,3 @@
-{% props shape = 'text', width = null %}
-<span {{ attributes.defaults({class: 'skeleton skeleton--' ~ shape, style: width ? 'width: ' ~ width : null, 'aria-hidden': 'true'}) }}></span>
+{# width: full|3/4|1/2|1/4 #}
+{% props shape = 'text', width = 'full' %}
+<span {{ attributes.defaults({class: 'skeleton skeleton--' ~ shape ~ ' skeleton--w' ~ width|replace({'/': '-'}), 'aria-hidden': 'true'}) }}></span>

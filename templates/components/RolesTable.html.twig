@@ -36,16 +36,16 @@
                         <tr>
                             <td data-label="Rótulo">{{ role.label }}</td>
                             <td data-label="Identificador"><code>{{ role.name }}</code></td>
-                            <td data-label="Permissões">{{ role.permissions|length }}</td>
+                            <td data-label="Permissões">{{ role.permissionCount }}</td>
                             <td class="table-actions" data-label="Ações">
                                 <div class="table-actions__group">
                                     {% if is_granted('roles.show') %}
                                         <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" :href="path('admin_roles_show', {id: role.id})" />
                                     {% endif %}
-                                    {% if is_granted('roles.update') %}
+                                    {% if is_granted('roles.update') and role.name != 'administrator' %}
                                         <twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" :href="path('admin_roles_edit', {id: role.id})" />
                                     {% endif %}
-                                    {% if is_granted('roles.delete') %}
+                                    {% if is_granted('roles.delete') and role.name != 'administrator' %}
                                         <form method="post" action="{{ path('admin_roles_delete', {id: role.id}) }}" data-controller="confirm">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_role_' ~ role.id) }}">
                                             <twig:Ui:Action:IconButton icon="heroicons:trash" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />

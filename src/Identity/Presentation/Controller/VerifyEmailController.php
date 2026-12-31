@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Presentation\Controller;
 
 use App\Identity\Application\UseCase\ConfirmEmail;
+use App\Identity\Application\UseCase\ConfirmEmailChange;
 use App\Identity\Domain\Exception\InvalidEmailVerification;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,5 +31,23 @@ final class VerifyEmailController extends AbstractController
         }
 
         return $this->redirectToRoute('app_login');
+    }
+
+    #[Route('/verify/email/change', name: 'app_confirm_email_change', methods: ['GET'])]
+    public function confirmEmailChange(Request $request, ConfirmEmailChange $confirm): Response
+    {
+        $id = $request->query->get('id');
+        if (!\is_string($id) || !ctype_digit($id) || \strlen($id) > 9) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        try {
+            $confirm((int) $id, $request->getUri());
+            $this->addFlash('success', 'E-mail alterado com sucesso.');
+        } catch (InvalidEmailVerification $e) {
+            $this->addFlash('danger', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('admin_profile');
     }
 }

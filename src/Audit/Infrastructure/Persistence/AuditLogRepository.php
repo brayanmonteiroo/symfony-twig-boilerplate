@@ -23,9 +23,14 @@ class AuditLogRepository extends ServiceEntityRepository
     /**
      * @return list<AuditLog>
      */
-    public function search(?string $q = null, ?string $action = null, int $limit = 100): array
+    public function findRecent(int $limit): array
     {
-        return $this->searchPaginated($q, $action, 1, $limit)->items;
+        return $this->createQueryBuilder('a')
+            ->orderBy('a.createdAt', 'DESC')
+            ->addOrderBy('a.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     /**
@@ -37,9 +42,10 @@ class AuditLogRepository extends ServiceEntityRepository
             ->orderBy('a.createdAt', 'DESC')
             ->addOrderBy('a.id', 'DESC');
 
-        if (null !== $q && '' !== trim($q)) {
-            $qb->andWhere('LOWER(a.actorEmail) LIKE :q OR LOWER(a.entityType) LIKE :q OR a.entityId LIKE :q')
-                ->setParameter('q', '%'.strtolower(trim($q)).'%');
+        $pattern = QueryPaginator::contains($q);
+        if (null !== $pattern) {
+            $qb->andWhere('LOWER(a.actorEmail) LIKE :q ESCAPE \'!\' OR LOWER(a.entityType) LIKE :q ESCAPE \'!\' OR LOWER(a.entityId) LIKE :q ESCAPE \'!\'')
+                ->setParameter('q', $pattern);
         }
 
         if (null !== $action && '' !== trim($action)) {

@@ -14,16 +14,12 @@ final class UserChecker implements UserCheckerInterface
 {
     public function checkPreAuth(UserInterface $user): void
     {
-        if (!$user instanceof User) {
-            return;
-        }
-
-        if (!$user->isActive()) {
-            throw new CustomUserMessageAccountStatusException('Esta conta está desativada.');
-        }
     }
 
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
+        if ($user instanceof User && !$user->isActive()) {
+            throw new CustomUserMessageAccountStatusException('Esta conta está desativada.');
+        }
     }
 }

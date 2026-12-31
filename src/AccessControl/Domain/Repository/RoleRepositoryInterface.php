@@ -20,6 +20,11 @@ interface RoleRepositoryInterface
     /**
      * @return list<Role>
      */
+    public function findAllWithPermissions(): array;
+
+    /**
+     * @return list<Role>
+     */
     public function findAllOrdered(): array;
 
     public function hasUsers(Role $role): bool;

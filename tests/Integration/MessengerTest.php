@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\AccessControl\Application\Dto\Actor;
+use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Application\RoleDirectory;
 use App\Audit\Application\AuditRecorder;
 use App\Identity\Application\Dto\UserInput;
@@ -119,6 +121,7 @@ final class MessengerTest extends AppTestCase
         $createUser = new CreateUser(
             $this->service(UserRepositoryInterface::class),
             $this->service(RoleDirectory::class),
+            $this->service(PrivilegeGuard::class),
             $this->service(UserPasswordHasherInterface::class),
             $this->service(EmailVerifier::class),
             $this->service(AuditRecorder::class),
@@ -126,14 +129,14 @@ final class MessengerTest extends AppTestCase
         );
 
         try {
-            $createUser($input);
+            $createUser($input, Actor::system());
             self::fail('A falha da transação deveria propagar.');
         } catch (\RuntimeException $e) {
             self::assertSame('rollback', $e->getMessage());
         }
         self::assertCount(0, $this->dispatched(SendVerificationEmailMessage::class));
 
-        $user = ($this->service(CreateUser::class))($input);
+        $user = ($this->service(CreateUser::class))($input, Actor::system());
         self::assertSame($user->getId(), $this->dispatched(SendVerificationEmailMessage::class)[0]->userId);
     }
 

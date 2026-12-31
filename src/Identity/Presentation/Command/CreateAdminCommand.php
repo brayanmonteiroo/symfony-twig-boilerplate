@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Command;
 
+use App\AccessControl\Application\Dto\Actor;
 use App\AccessControl\Application\RoleDirectory;
 use App\AccessControl\Domain\RoleName;
 use App\Identity\Application\Dto\UserInput;
@@ -55,7 +56,7 @@ final readonly class CreateAdminCommand
             return Command::FAILURE;
         }
 
-        $user = ($this->createUser)($input);
+        $user = ($this->createUser)($input, Actor::system());
         $io->success(\sprintf('Administrador %s criado.', $user->getEmail()));
 
         return Command::SUCCESS;

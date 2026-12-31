@@ -27,6 +27,29 @@
     .icons > span { display: grid; place-items: center; height: 2.75rem; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
     .icons svg { width: 1.25rem; height: 1.25rem; }
     .spacing-bar { height: 0.75rem; background: var(--ui-muted); border-radius: 2px; }
+    .swatch--canvas { background: var(--ui-canvas); }
+    .swatch--surface { background: var(--ui-surface); }
+    .swatch--soft { background: var(--ui-soft); }
+    .swatch--line { background: var(--ui-line); }
+    .swatch--line-strong { background: var(--ui-line-strong); }
+    .swatch--muted { background: var(--ui-muted); }
+    .swatch--ink { background: var(--ui-ink); }
+    .swatch--primary { background: var(--ui-primary); }
+    .swatch--danger { background: var(--ui-danger); }
+    .swatch--danger-soft { background: var(--ui-danger-soft); }
+    .swatch--success { background: var(--ui-success); }
+    .swatch--success-soft { background: var(--ui-success-soft); }
+    .swatch--warning { background: var(--ui-warning); }
+    .swatch--warning-soft { background: var(--ui-warning-soft); }
+    .swatch--info { background: var(--ui-info); }
+    .swatch--info-soft { background: var(--ui-info-soft); }
+    .spacing-bar--4 { width: 4px; }
+    .spacing-bar--8 { width: 8px; }
+    .spacing-bar--12 { width: 12px; }
+    .spacing-bar--16 { width: 16px; }
+    .spacing-bar--24 { width: 24px; }
+    .spacing-bar--32 { width: 32px; }
+    .spacing-bar--48 { width: 48px; }
 }
 @media (max-width: 640px) {
     .example__preview { padding: 1rem; }

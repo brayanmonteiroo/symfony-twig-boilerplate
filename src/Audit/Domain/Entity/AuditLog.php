@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: AuditLogRepository::class)]
 #[ORM\Table(name: 'audit_logs')]
 #[ORM\Index(name: 'idx_audit_created_at', columns: ['created_at'])]
+#[ORM\Index(name: 'idx_audit_action_created_at', columns: ['action', 'created_at'])]
 #[ORM\Index(name: 'idx_audit_entity', columns: ['entity_type', 'entity_id'])]
 class AuditLog
 {

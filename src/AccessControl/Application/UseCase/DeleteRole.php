@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Application\UseCase;
 
+use App\AccessControl\Application\Dto\Actor;
+use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\Exception\RoleInUse;
 use App\AccessControl\Domain\Repository\RoleRepositoryInterface;
@@ -14,16 +16,15 @@ final readonly class DeleteRole
 {
     public function __construct(
         private RoleRepositoryInterface $roles,
+        private PrivilegeGuard $guard,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
     ) {
     }
 
-    /**
-     * @throws RoleInUse
-     */
-    public function __invoke(Role $role): void
+    public function __invoke(Role $role, Actor $actor): void
     {
+        $this->guard->assertCanManageRole($actor, $role);
         if ($this->roles->hasUsers($role)) {
             throw new RoleInUse();
         }

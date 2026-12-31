@@ -18,6 +18,8 @@ framework:
                 adapter: cache.state
             cache.messenger_monitor:
                 adapter: cache.state
+            cache.two_factor:
+                adapter: cache.state
 
 when@test:
     framework:
@@ -26,3 +28,8 @@ when@test:
             pools:
                 cache.state:
                     adapter: cache.adapter.array
+                # Em arquivo para sobreviver entre requisições do mesmo teste.
+                cache.rate_limiter:
+                    adapter: cache.adapter.filesystem
+                cache.two_factor:
+                    adapter: cache.adapter.filesystem

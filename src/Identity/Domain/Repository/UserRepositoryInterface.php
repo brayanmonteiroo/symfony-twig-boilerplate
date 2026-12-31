@@ -15,4 +15,9 @@ interface UserRepositoryInterface
     public function save(User $user, bool $flush = true): void;
 
     public function remove(User $user, bool $flush = true): void;
+
+    /**
+     * Deve ser chamado dentro de uma transação.
+     */
+    public function countOtherActiveAdministrators(User $user): int;
 }

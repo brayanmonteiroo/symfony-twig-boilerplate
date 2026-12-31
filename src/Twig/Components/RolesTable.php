@@ -35,7 +35,7 @@ final class RolesTable
     }
 
     /**
-     * @return PaginatedResult<\App\AccessControl\Domain\Entity\Role>
+     * @return PaginatedResult<\App\AccessControl\Application\Dto\RoleListItem>
      */
     public function getResult(): PaginatedResult
     {

@@ -19,11 +19,14 @@ final class DashboardController extends AbstractController
     #[IsGranted(PermissionName::DashboardView->value)]
     public function __invoke(IdentitySummary $identity, AccessControlSummary $accessControl, AuditSummary $audit): Response
     {
+        $canViewAudits = $this->isGranted(PermissionName::AuditsView->value);
+
         return $this->render('admin/dashboard/index.html.twig', [
+            'canViewAudits' => $canViewAudits,
             'usersCount' => $identity->countUsers(),
             'rolesCount' => $accessControl->countRoles(),
-            'auditsCount' => $audit->countLogs(),
-            'recentAudits' => $audit->recent(),
+            'auditsCount' => $canViewAudits ? $audit->countLogs() : null,
+            'recentAudits' => $canViewAudits ? $audit->recent() : [],
         ]);
     }
 }

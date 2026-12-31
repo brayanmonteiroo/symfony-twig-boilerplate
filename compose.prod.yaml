@@ -16,6 +16,7 @@ x-app: &app
     TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?defina TOTP_ENCRYPTION_KEY}
     DEFAULT_URI: ${DEFAULT_URI:?defina DEFAULT_URI}
     SYMFONY_TRUSTED_PROXIES: ${SYMFONY_TRUSTED_PROXIES:-}
+    SYMFONY_TRUSTED_HOSTS: '^${APP_HOST:?defina APP_HOST}$$'
     DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: redis://:${REDIS_PASSWORD:?defina REDIS_PASSWORD}@redis:6379/messages?dbindex=0
     REDIS_SESSION_URL: "redis://:${REDIS_PASSWORD}@redis:6379/1?prefix=session:"
@@ -67,7 +68,7 @@ services:
       php-fpm:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null --header 'Host: ${APP_HOST}' http://127.0.0.1:8080/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3

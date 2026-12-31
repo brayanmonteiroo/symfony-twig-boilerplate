@@ -94,6 +94,7 @@ jobs:
       COMPOSE_FILE: compose.prod.yaml
       COMPOSE_PROJECT_NAME: smoke
       DEFAULT_URI: "http://localhost:8080"
+      APP_HOST: localhost
       MAILER_DSN: "null://null"
       MAILER_FROM: CI <ci@example.com>
 
@@ -114,9 +115,9 @@ jobs:
 
       - name: Smoke test
         run: |
-          curl -fsS http://127.0.0.1:8080/health
-          curl -fsS http://127.0.0.1:8080/health/workers
-          curl -fsS -o /dev/null http://127.0.0.1:8080/login
+          curl -fsS -H "Host: localhost" http://127.0.0.1:8080/health
+          curl -fsS -H "Host: localhost" http://127.0.0.1:8080/health/workers
+          curl -fsS -H "Host: localhost" -o /dev/null http://127.0.0.1:8080/login
 
       - name: Logs
         if: failure()

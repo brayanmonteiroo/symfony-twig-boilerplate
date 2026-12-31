@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Domain\Entity;
 
+use App\AccessControl\Domain\RoleName;
 use App\AccessControl\Infrastructure\Persistence\RoleRepository;
 use App\Identity\Domain\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -125,5 +126,18 @@ class Role
     public function getUsers(): Collection
     {
         return $this->users;
+    }
+
+    public function isAdministrator(): bool
+    {
+        return RoleName::Administrator->value === $this->name;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getPermissionNames(): array
+    {
+        return array_values(array_map(static fn (Permission $p): string => $p->getName(), $this->permissions->toArray()));
     }
 }

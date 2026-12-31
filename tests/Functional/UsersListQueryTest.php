@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\AccessControl\Domain\Entity\Permission;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\RoleName;
 use App\Identity\Domain\Entity\User;
@@ -89,6 +90,41 @@ final class UsersListQueryTest extends WebTestCase
             $fullPageQueries,
             'Listagem /admin/users com página cheia não deveria explodir queries.',
         );
+    }
+
+    public function testQueryCountDoesNotGrowWithRolesOfLoggedUser(): void
+    {
+        $client = static::createClient();
+        $client->enableProfiler();
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        /** @var UserPasswordHasherInterface $hasher */
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $admin = AdminUserFactory::ensure($em, $hasher);
+        $hash = $admin->getPassword();
+
+        $counts = [];
+        // A primeira volta aquece o cliente e é descartada.
+        foreach ([1, 1, 5] as $roleCount) {
+            /** @var EntityManagerInterface $em */
+            $em = static::getContainer()->get(EntityManagerInterface::class);
+            $permissions = $em->getRepository(Permission::class)->findAll();
+            $suffix = bin2hex(random_bytes(4));
+            $user = (new User())->setEmail("roles.$suffix@example.com")->setName('Roles')->setPassword($hash);
+            for ($i = 0; $i < $roleCount; ++$i) {
+                $role = (new Role("r{$suffix}_$i", 'R'))->syncPermissions($permissions);
+                $em->persist($role);
+                $user->addRole($role);
+            }
+            $em->persist($user);
+            $em->flush();
+
+            $em->clear();
+            $client->loginUser($user);
+            $counts[] = $this->countQueriesOnUsersIndex($client);
+        }
+
+        self::assertSame($counts[1], $counts[2]);
     }
 
     private function countQueriesOnUsersIndex(KernelBrowser $client): int

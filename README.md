@@ -68,6 +68,19 @@ Para remover o catálogo em um projeto derivado, apague:
 - o link em `templates/partials/sidebar.html.twig`
 - as permissões `template.*` em `PermissionName` e `PermissionCatalog`
 
+## Segurança
+
+- Ninguém concede papéis ou permissões que não possui, nem gerencia usuários com mais acesso. O papel `administrator` é protegido e o último administrador ativo não pode ser removido.
+- Desativar um usuário encerra as sessões dele na requisição seguinte.
+- Trocar senha, trocar e-mail e mexer no 2FA exigem a senha atual. Um novo e-mail só vale depois de confirmado.
+- O 2FA gera 10 códigos de recuperação de uso único e recusa códigos TOTP repetidos.
+- Pedidos de redefinição de senha e confirmações de senha têm limite em `config/packages/rate_limiter.yaml`.
+- `messenger.view` dá leitura no monitor e `messenger.manage` libera as ações.
+- Login, falhas de login, logout e alterações de acesso são auditados.
+- Em produção, as respostas levam `Content-Security-Policy` com nonce e a aplicação recusa segredos ausentes ou de desenvolvimento.
+
+Em um banco existente, rode `php bin/console doctrine:migrations:migrate` e `php bin/console app:permissions:sync`. A migration cria a extensão `pg_trgm` do Postgres.
+
 ## Módulos
 
 | Módulo | Responsabilidade |
@@ -125,7 +138,7 @@ A cada deploy, o serviço `migrate` aplica as migrations, sincroniza permissões
 - **Proxy HTTPS:** o nginx escuta em `127.0.0.1:8080` por padrão. Coloque um proxy com TLS na frente e defina `SYMFONY_TRUSTED_PROXIES` (`private_ranges` ou o IP do proxy) para que cookies seguros e o limite de login funcionem.
 - **Coolify:** crie o recurso como Docker Compose apontando para `/compose.prod.yaml`, defina as variáveis de `.env.prod.example` e aponte o domínio para o serviço `nginx` na porta `8080`.
 - **Escala:** `dc up -d --scale messenger-worker=3`. Mantenha um único `scheduler`.
-- **`DEFAULT_URI`:** precisa ser a URL pública, porque os links de e-mail são gerados no worker.
+- **`DEFAULT_URI` e `APP_HOST`:** precisam refletir o endereço público. Os links de e-mail usam `DEFAULT_URI`, e requisições para outro host são recusadas.
 - **`TOTP_ENCRYPTION_KEY`:** guarde fora do servidor. Perder a chave invalida o 2FA de todos os usuários.
 - **Backups:** faça backup dos volumes `postgres-data` e `redis-data`.
 

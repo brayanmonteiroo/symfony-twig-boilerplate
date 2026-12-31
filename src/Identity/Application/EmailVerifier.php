@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Application;
 
+use App\Identity\Application\Message\SendEmailChangeMessage;
 use App\Identity\Application\Message\SendVerificationEmailMessage;
 use App\Identity\Domain\Entity\User;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -56,5 +57,39 @@ final readonly class EmailVerifier
                 'expiresAtMessageKey' => $signature->getExpirationMessageKey(),
                 'expiresAtMessageData' => $signature->getExpirationMessageData(),
             ]));
+    }
+
+    public function queueEmailChange(User $user): void
+    {
+        $this->bus->dispatch(new SendEmailChangeMessage((int) $user->getId()));
+    }
+
+    public function validateEmailChange(string $signedUrl, User $user): void
+    {
+        $this->signature->validate($signedUrl, 'change:'.$user->getId(), (string) $user->getPendingEmail());
+    }
+
+    public function sendEmailChange(User $user): void
+    {
+        $email = (string) $user->getPendingEmail();
+        $signature = $this->verifyEmailHelper->generateSignature('app_confirm_email_change', 'change:'.$user->getId(), $email, ['id' => $user->getId()]);
+
+        $this->mailer->send((new TemplatedEmail())
+            ->to($email)
+            ->subject('Confirme seu novo e-mail')
+            ->htmlTemplate('email/confirmation_email.html.twig')
+            ->context([
+                'signedUrl' => $signature->getSignedUrl(),
+                'expiresAtMessageKey' => $signature->getExpirationMessageKey(),
+                'expiresAtMessageData' => $signature->getExpirationMessageData(),
+            ]));
+    }
+
+    public function notifyEmailChanged(string $previousEmail): void
+    {
+        $this->mailer->send((new TemplatedEmail())
+            ->to($previousEmail)
+            ->subject('O e-mail da sua conta foi alterado')
+            ->htmlTemplate('email/email_changed.html.twig'));
     }
 }

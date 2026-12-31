@@ -15,7 +15,7 @@
     <twig:Ui:Layout:PageHeader :title="role.label" :description="role.name ~ ' · ' ~ role.securityRole">
         <twig:block name="actions">
             <twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_roles_index')">Voltar</twig:Ui:Action:Button>
-            {% if is_granted('roles.update') %}
+            {% if is_granted('roles.update') and not role.administrator %}
                 <twig:Ui:Action:Button icon="heroicons:pencil-square" :href="path('admin_roles_edit', {id: role.id})">Editar</twig:Ui:Action:Button>
             {% endif %}
         </twig:block>

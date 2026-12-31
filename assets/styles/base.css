@@ -65,3 +65,6 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Estados de carregamento dos Live Components. */
+[data-loading=""],[data-loading=show],[data-loading*=\|show]{display:none}

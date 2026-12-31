@@ -7,6 +7,7 @@ namespace App\Identity\Presentation\Form;
 use App\Identity\Application\Dto\ProfileInput;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -20,7 +21,13 @@ final class ProfileFormType extends AbstractType
     {
         $builder
             ->add('name', TextType::class, ['label' => 'Nome', 'empty_data' => ''])
-            ->add('email', EmailType::class, ['label' => 'E-mail', 'empty_data' => '']);
+            ->add('email', EmailType::class, ['label' => 'E-mail', 'empty_data' => ''])
+            ->add('currentPassword', PasswordType::class, [
+                'label' => 'Senha atual',
+                'required' => false,
+                'help' => 'Necessária apenas para trocar o e-mail.',
+                'attr' => ['autocomplete' => 'current-password'],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

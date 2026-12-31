@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace App\AccessControl\Presentation\Controller\Admin;
 
 use App\AccessControl\Application\Dto\RoleInput;
+use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Application\UseCase\CreateRole;
 use App\AccessControl\Application\UseCase\DeleteRole;
 use App\AccessControl\Application\UseCase\UpdateRole;
 use App\AccessControl\Domain\Entity\Role;
-use App\AccessControl\Domain\Exception\RoleInUse;
 use App\AccessControl\Domain\PermissionName;
 use App\AccessControl\Presentation\Form\RoleFormType;
+use App\Identity\Application\ActorFactory;
+use App\Identity\Domain\Entity\User;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/roles')]
@@ -31,14 +34,20 @@ final class RoleController extends AbstractController
 
     #[Route('/new', name: 'admin_roles_new', methods: ['GET', 'POST'])]
     #[IsGranted(PermissionName::RolesCreate->value)]
-    public function new(Request $request, CreateRole $createRole): Response
+    public function new(Request $request, #[CurrentUser] User $current, CreateRole $createRole): Response
     {
         $input = new RoleInput();
-        $form = $this->createForm(RoleFormType::class, $input);
+        $form = $this->createForm(RoleFormType::class, $input, ['actor' => ActorFactory::fromUser($current)]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $createRole($input);
+            try {
+                $createRole($input, ActorFactory::fromUser($current));
+            } catch (\DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+
+                return $this->redirectToRoute('admin_roles_new');
+            }
             $this->addFlash('success', 'Papel criado.');
 
             return $this->redirectToRoute('admin_roles_index');
@@ -50,7 +59,7 @@ final class RoleController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'admin_roles_show', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[Route('/{id}', name: 'admin_roles_show', methods: ['GET'], requirements: ['id' => '\d{1,9}'])]
     #[IsGranted(PermissionName::RolesShow->value)]
     public function show(
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
@@ -61,20 +70,37 @@ final class RoleController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'admin_roles_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[Route('/{id}/edit', name: 'admin_roles_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d{1,9}'])]
     #[IsGranted(PermissionName::RolesUpdate->value)]
     public function edit(
         Request $request,
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         Role $role,
         UpdateRole $updateRole,
+        #[CurrentUser] User $current,
+        PrivilegeGuard $guard,
     ): Response {
+        $actor = ActorFactory::fromUser($current);
+        try {
+            $guard->assertCanManageRole($actor, $role);
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+
+            return $this->redirectToRoute('admin_roles_index');
+        }
+
         $input = RoleInput::fromRole($role);
-        $form = $this->createForm(RoleFormType::class, $input);
+        $form = $this->createForm(RoleFormType::class, $input, ['actor' => $actor]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $updateRole($role, $input);
+            try {
+                $updateRole($role, $input, $actor);
+            } catch (\DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+
+                return $this->redirectToRoute('admin_roles_index');
+            }
             $this->addFlash('success', 'Papel atualizado.');
 
             return $this->redirectToRoute('admin_roles_index');
@@ -86,18 +112,18 @@ final class RoleController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'admin_roles_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[Route('/{id}', name: 'admin_roles_delete', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     #[IsGranted(PermissionName::RolesDelete->value)]
-    public function delete(Request $request, Role $role, DeleteRole $deleteRole): Response
+    public function delete(Request $request, Role $role, #[CurrentUser] User $current, DeleteRole $deleteRole): Response
     {
         if (!$this->isCsrfTokenValid('delete_role_'.$role->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
         try {
-            $deleteRole($role);
+            $deleteRole($role, ActorFactory::fromUser($current));
             $this->addFlash('success', 'Papel excluído.');
-        } catch (RoleInUse $e) {
+        } catch (\DomainException $e) {
             $this->addFlash('danger', $e->getMessage());
         }
 

@@ -61,9 +61,9 @@ Evite:
 - Mapeamento por módulo em [`config/packages/doctrine.yaml`](config/packages/doctrine.yaml) (`dir` apontando para o `Domain` do módulo).
 - Novo módulo com entidades: **adicione um mapping** Doctrine. Entidades em `Domain/Entity/` já são excluídas dos serviços em [`config/services.yaml`](config/services.yaml).
 - Migrations em `migrations/` — uma evolução de schema versionada; não editar migration já aplicada em ambientes compartilhados.
-- **Anti-N+1 (obrigatório em listagens):** se o template/UI acessa associação (ex.: `user.userRoles`, `role.permissions`), o repositório deve fazer `leftJoin` + `addSelect` e paginar com [`QueryPaginator`](src/Shared/Infrastructure/Persistence/QueryPaginator.php) (`QueryPaginator::fromQueryBuilder($qb, User::class, $page, $perPage, fetchJoinCollection: true)`). Não use `setMaxResults` direto em query com join to-many.
+- **Anti-N+1 (obrigatório em listagens):** se o template/UI acessa associação (ex.: `user.userRoles`, `role.permissions`), o repositório deve fazer `leftJoin` + `addSelect` e paginar com [`QueryPaginator`](src/Shared/Infrastructure/Persistence/QueryPaginator.php) (`QueryPaginator::fromQueryBuilder($qb, User::class, $page, $perPage, fetchJoinCollection: true)`). Buscas usam `QueryPaginator::contains()` com `ESCAPE '!'`. Não use `setMaxResults` direto em query com join to-many.
 - Detalhe/edição: preferir `findOneWithRelations()` + `#[MapEntity(expr: 'repository.findOneWithRelations(id)')]` em vez de lazy no Twig.
-- Usuário autenticado: `UserRepository` implementa `UserLoaderInterface` e já hidrata roles + permissions (evita N+1 no `PermissionVoter`).
+- Usuário autenticado: `UserRepository` implementa `UserProviderInterface` e hidrata roles + permissions no login e a cada requisição. `refreshUser()` também derruba sessões de contas inativas.
 
 ## Como evoluir: novo módulo / feature
 
@@ -89,7 +89,9 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - Formulários de escrita usam DTOs em `Application/Dto/`, com as constraints de validação. A entidade só muda dentro do caso de uso.
 - Gravação + auditoria dentro de `TransactionRunnerInterface::run()`. Despache mensagens **depois** que `run()` retornar.
 - Casos de uso dependem de interfaces em `Domain/Repository/`. Listagens e `#[MapEntity]` podem usar o repositório Doctrine.
-- Regras violadas viram exceções em `Domain/Exception/`, lançadas antes da transação; o controller converte em flash.
+- Regras violadas viram exceções em `Domain/Exception/` (`\DomainException`), lançadas antes de alterar entidades; o controller converte em flash.
+- Casos de uso que mexem em usuários, papéis ou permissões recebem um `Actor` e consultam o `PrivilegeGuard`. `Actor::system()` só em comandos de console.
+- Ações sensíveis da própria conta passam por `PasswordConfirmation`.
 - Outros módulos acessam dados por serviços de leitura em `Application/` (ex.: `RoleDirectory`, `AuditSummary`).
 - Controller: HTTP, formulário, CSRF, flash e redirect.
 
@@ -126,9 +128,12 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - Feedback de ações: `addFlash('success'|'danger'|'warning'|'info')` → toast centro-bottom. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
 - Auditoria via `AuditRecorder` nos CRUDs relevantes.
-- Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view`.
+- Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view` para leitura e `messenger.manage` para ações.
 - Redis: uma instância persistente com `noeviction` (DB 0 fila, DB 1 sessões, DB 2 estado, DB 3 cache). O cache expira em 1 hora por padrão; pools próprios devem definir `default_lifetime`. Estado que não pode sumir com `cache:pool:clear` usa um pool filho de `cache.state`.
-- Segredo TOTP fica cifrado em `User`; só o `DecryptingTotpAuthenticator` e `TotpSecretCipherInterface` lidam com o valor em claro.
+- Códigos de recuperação do 2FA ficam em hash (`RecoveryCodes`). Segredo TOTP fica cifrado em `User`; só o `DecryptingTotpAuthenticator` e `TotpSecretCipherInterface` lidam com o valor em claro.
+- Rotas novas exigem login por padrão. Rotas públicas precisam de entrada em `access_control`. IDs em rotas usam `\d{1,9}`.
+- CSP ativa fora de dev: nada de `style=""`, `onclick` ou `<script>` sem `nonce="{{ csp_nonce() }}"`.
+- Segredos de desenvolvimento ficam em `.env.dev` e `.env.test`; não os declare em `.env`.
 - Health: `/health` (banco e Redis) e `/health/workers` (fila, falhas, worker e scheduler). Novas checagens implementam `HealthCheckInterface`.
 
 ## Docker

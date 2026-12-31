@@ -37,7 +37,11 @@ final class ResetPasswordController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var string $email */
             $email = $form->get('email')->getData();
-            $this->passwordReset->request($email);
+            if (!$this->passwordReset->request($email, $request->getClientIp() ?? 'unknown')) {
+                $this->addFlash('warning', 'Muitos pedidos de redefinição. Aguarde alguns minutos e tente de novo.');
+
+                return $this->redirectToRoute('app_forgot_password_request');
+            }
 
             return $this->redirectToRoute('app_check_email');
         }

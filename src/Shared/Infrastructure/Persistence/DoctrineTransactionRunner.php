@@ -16,6 +16,27 @@ final readonly class DoctrineTransactionRunner implements TransactionRunnerInter
 
     public function run(callable $operation): mixed
     {
-        return $this->entityManager->wrapInTransaction(static fn (): mixed => $operation());
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+
+        try {
+            $result = $operation();
+            $this->entityManager->flush();
+            $connection->commit();
+
+            return $result;
+        } catch (\DomainException $e) {
+            // Regras de negócio são verificadas antes de alterar entidades.
+            $connection->rollBack();
+
+            throw $e;
+        } catch (\Throwable $e) {
+            $this->entityManager->close();
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $e;
+        }
     }
 }

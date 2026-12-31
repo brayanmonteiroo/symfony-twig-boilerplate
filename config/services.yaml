@@ -2,8 +2,11 @@
 
 parameters:
     env(WORKER_HEARTBEAT_FILE): ''
+    env(APP_SECRET): ''
+    env(TOTP_ENCRYPTION_KEY): ''
     app.worker_heartbeat_file: '%env(WORKER_HEARTBEAT_FILE)%'
     app.health.workers_required: true
+    app.csp_enabled: true
 
 services:
     _defaults:
@@ -53,6 +56,8 @@ services:
         arguments: { $name: 'scheduler', $transport: 'scheduler_default', $required: '%app.health.workers_required%' }
 
 when@dev:
+    parameters:
+        app.csp_enabled: false
     services:
         _defaults: { autowire: true, autoconfigure: true }
         App\DataFixtures\:

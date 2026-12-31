@@ -27,6 +27,7 @@ enum PermissionName: string
     case AuditsSidebar = 'audits.sidebar';
 
     case MessengerView = 'messenger.view';
+    case MessengerManage = 'messenger.manage';
     case MessengerSidebar = 'messenger.sidebar';
 
     case TemplateView = 'template.view';
@@ -52,6 +53,7 @@ enum PermissionName: string
             self::AuditsView => 'Listar auditorias',
             self::AuditsSidebar => 'Menu auditorias',
             self::MessengerView => 'Ver messenger',
+            self::MessengerManage => 'Gerenciar messenger',
             self::MessengerSidebar => 'Menu messenger',
             self::TemplateView => 'Ver template',
             self::TemplateSidebar => 'Menu template',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Application\UseCase;
 
 use App\Audit\Application\AuditRecorder;
+use App\Identity\Application\PasswordConfirmation;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Repository\UserRepositoryInterface;
 use App\Shared\Application\TransactionRunnerInterface;
@@ -14,14 +15,16 @@ final readonly class ChangePassword
 {
     public function __construct(
         private UserRepositoryInterface $users,
+        private PasswordConfirmation $confirmation,
         private UserPasswordHasherInterface $passwordHasher,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
     ) {
     }
 
-    public function __invoke(User $user, #[\SensitiveParameter] string $plainPassword): void
+    public function __invoke(User $user, #[\SensitiveParameter] string $currentPassword, #[\SensitiveParameter] string $plainPassword): void
     {
+        $this->confirmation->confirm($user, $currentPassword);
         $hash = $this->passwordHasher->hashPassword($user, $plainPassword);
 
         $this->transaction->run(function () use ($user, $hash): void {

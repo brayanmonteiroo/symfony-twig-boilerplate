@@ -1,0 +1,18 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Códigos de recuperação · {{ app_name }}{% endblock %}
+
+{% block page_breadcrumb %}
+    <twig:Ui:Navigation:Breadcrumb :items="[{ label: 'Painel', href: path('admin_dashboard') }, { label: 'Meu perfil', href: path('admin_profile') }, { label: 'Códigos de recuperação' }]" />
+{% endblock %}
+
+{% block stylesheets %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
+
+{% block admin_content %}    {% set joined = codes|join("\n") %}
+    <twig:Ui:Layout:PageHeader title="Códigos de recuperação" />
+    <twig:Ui:Layout:Panel class="stack">
+        <twig:Ui:Feedback:Alert variant="warning" title="Guarde estes códigos agora">Eles não serão exibidos de novo. Cada código funciona uma única vez, caso você perca acesso ao aplicativo autenticador.</twig:Ui:Feedback:Alert>
+        <twig:Ui:Data:CodeBlock title="Códigos de recuperação" :code="joined" />
+        <div><twig:Ui:Action:Button :href="path('admin_profile_2fa')">Já guardei os códigos</twig:Ui:Action:Button></div>
+    </twig:Ui:Layout:Panel>
+{% endblock %}

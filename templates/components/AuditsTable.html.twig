@@ -5,7 +5,7 @@
         <div class="select">
             <select class="input" data-model="on(change)|actionFilter" aria-label="Ação">
                 <option value="">Todas as ações</option>
-                {% for option in ['create', 'update', 'delete'] %}
+                {% for option in ['create', 'update', 'delete', 'login', 'login_failed', 'logout', 'recovery_code'] %}
                     <option value="{{ option }}" {{ actionFilter == option ? 'selected' : '' }}>{{ option }}</option>
                 {% endfor %}
             </select>

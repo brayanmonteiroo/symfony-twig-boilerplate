@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Form;
 
+use App\AccessControl\Application\Dto\Actor;
 use App\AccessControl\Application\RoleDirectory;
 use App\Identity\Application\Dto\UserInput;
 use Symfony\Component\Form\AbstractType;
@@ -31,16 +32,16 @@ final class UserFormType extends AbstractType
 
         $builder
             ->add('name', TextType::class, ['label' => 'Nome', 'empty_data' => ''])
-            ->add('email', EmailType::class, ['label' => 'E-mail', 'empty_data' => ''])
+            ->add('email', EmailType::class, ['label' => 'E-mail', 'empty_data' => '', 'attr' => $isEdit ? ['data-reset-verified-target' => 'email', 'data-action' => 'reset-verified#update'] : []])
             ->add('plainPassword', PasswordType::class, [
                 'label' => $isEdit ? 'Nova senha (opcional)' : 'Senha',
                 'required' => !$isEdit,
             ])
             ->add('isActive', CheckboxType::class, ['label' => 'Ativo', 'required' => false])
-            ->add('isVerified', CheckboxType::class, ['label' => 'E-mail verificado', 'required' => false])
+            ->add('isVerified', CheckboxType::class, ['label' => 'E-mail verificado', 'required' => false, 'attr' => ['data-reset-verified-target' => 'verified'], 'help' => $isEdit ? 'Ao trocar o e-mail, marque de novo apenas se o novo endereço já foi confirmado.' : ''])
             ->add('sendVerification', CheckboxType::class, ['label' => 'Enviar e-mail de verificação', 'required' => false])
             ->add('userRoles', ChoiceType::class, [
-                'choices' => $this->roles->choices(),
+                'choices' => $this->roles->choices($options['actor']),
                 'multiple' => true,
                 'expanded' => true,
                 'label' => 'Papéis',
@@ -53,8 +54,10 @@ final class UserFormType extends AbstractType
         $resolver->setDefaults([
             'data_class' => UserInput::class,
             'is_edit' => false,
+            'actor' => null,
         ]);
 
         $resolver->setAllowedTypes('is_edit', 'bool');
+        $resolver->setAllowedTypes('actor', Actor::class);
     }
 }

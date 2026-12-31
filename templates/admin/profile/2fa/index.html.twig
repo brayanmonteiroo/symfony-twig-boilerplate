@@ -19,11 +19,22 @@
     <twig:Ui:Layout:Panel class="stack">
         {% if user.totpEnabled %}
             <twig:Ui:Feedback:Alert variant="success" title="2FA ativado">Sua conta pede um código do aplicativo autenticador a cada login.</twig:Ui:Feedback:Alert>
-            <form method="post" action="{{ path('admin_profile_2fa_disable') }}" data-controller="confirm">
-                <input type="hidden" name="_token" value="{{ csrf_token('disable_2fa') }}">
+            <p>Códigos de recuperação restantes: <strong>{{ user.recoveryCodes|length }}</strong></p>
+        <div class="form__grid">
+            {{ form_start(regenerateForm) }}
+                <h2>Gerar novos códigos</h2>
+                <p class="muted text-sm">Os códigos anteriores deixam de funcionar.</p>
+                {{ form_row(regenerateForm.currentPassword) }}
+                <twig:Ui:Action:Button type="submit" variant="secondary">Gerar novos códigos</twig:Ui:Action:Button>
+            {{ form_end(regenerateForm) }}
+            {{ form_start(disableForm, {attr: {'data-controller': 'confirm'}}) }}
+                <h2>Desativar 2FA</h2>
+                <p class="muted text-sm">Sua conta voltará a ser protegida apenas pela senha.</p>
+                {{ form_row(disableForm.currentPassword) }}
                 <twig:Ui:Action:Button variant="danger" type="submit" data-action="confirm#open">Desativar 2FA</twig:Ui:Action:Button>
-                <twig:Ui:Overlay:ConfirmDialog id="disable-2fa" title="Desativar 2FA" message="A autenticação em dois fatores será desligada nesta conta. Você poderá ativá-la de novo depois." confirmLabel="Desativar" variant="warning" />
-            </form>
+                <twig:Ui:Overlay:ConfirmDialog id="disable-2fa" title="Desativar 2FA" message="A autenticação em dois fatores será desligada nesta conta." confirmLabel="Desativar" variant="warning" />
+            {{ form_end(disableForm) }}
+        </div>
         {% else %}
             <p>Adicione esta conta no aplicativo autenticador e confirme com um código de 6 dígitos.</p>
             {% if qrCodeUri %}

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\AccessControl\Domain\Entity\Permission;
 use App\AccessControl\Domain\Entity\Role;
+use App\AccessControl\Domain\PermissionName;
+use App\AccessControl\Domain\RoleName;
+use App\Audit\Domain\Entity\AuditLog;
 use App\Identity\Domain\Entity\User;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -19,6 +24,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 use Symfony\Component\Messenger\Worker;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 abstract class AppTestCase extends WebTestCase
@@ -30,6 +36,11 @@ abstract class AppTestCase extends WebTestCase
         $this->client = static::createClient();
         $this->client->disableReboot();
         $this->service(Connection::class)->executeStatement('DELETE FROM messenger_messages');
+        foreach (['cache.rate_limiter', 'cache.two_factor'] as $id) {
+            $pool = static::getContainer()->get($id);
+            self::assertInstanceOf(CacheItemPoolInterface::class, $pool);
+            $pool->clear();
+        }
     }
 
     /**
@@ -187,5 +198,46 @@ abstract class AppTestCase extends WebTestCase
         $token = $crawler->filter(\sprintf('form[action="%s"] input[name="_token"]', $action))->attr('value');
         $this->client->request('POST', $action, ['_token' => $token]);
         self::assertResponseRedirects();
+    }
+
+    protected function roleWith(PermissionName ...$permissions): Role
+    {
+        $this->admin();
+        $role = $this->createRole();
+        foreach ($permissions as $permission) {
+            $entity = $this->em()->getRepository(Permission::class)->findOneBy(['name' => $permission->value]);
+            self::assertNotNull($entity);
+            $role->addPermission($entity);
+        }
+        $this->em()->flush();
+
+        return $role;
+    }
+
+    protected function adminRole(): Role
+    {
+        $this->admin();
+        $role = $this->em()->getRepository(Role::class)->findOneBy(['name' => RoleName::Administrator->value]);
+        self::assertNotNull($role);
+
+        return $role;
+    }
+
+    protected function lastAudit(string $action): AuditLog
+    {
+        $log = $this->em()->getRepository(AuditLog::class)->findOneBy(['action' => $action], ['id' => 'DESC']);
+        self::assertNotNull($log);
+
+        return $log;
+    }
+
+    protected function linkFromQueuedEmail(): string
+    {
+        $this->consume();
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame(1, preg_match('/href="([^"]+)"/', (string) $email->getHtmlBody(), $matches));
+
+        return html_entity_decode($matches[1] ?? '');
     }
 }

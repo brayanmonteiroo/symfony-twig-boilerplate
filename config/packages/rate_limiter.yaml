@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        limiters:
+            password_reset:
+                policy: 'sliding_window'
+                limit: 5
+                interval: '15 minutes'
+            password_confirmation:
+                policy: 'fixed_window'
+                limit: 5
+                interval: '15 minutes'
+            email_change:
+                policy: 'fixed_window'
+                limit: 5
+                interval: '1 hour'

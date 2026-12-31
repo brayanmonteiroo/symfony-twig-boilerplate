@@ -19,7 +19,7 @@
     </twig:Ui:Layout:PageHeader>
 
     <twig:Ui:Layout:Panel>
-        {{ form_start(form) }}
+        {{ form_start(form, {attr: {'data-controller': form.vars.data.id ? 'reset-verified' : ''}}) }}
             <div class="form__grid">
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}

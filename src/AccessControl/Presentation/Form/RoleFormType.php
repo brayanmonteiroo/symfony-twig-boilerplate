@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Presentation\Form;
 
+use App\AccessControl\Application\Dto\Actor;
 use App\AccessControl\Application\Dto\RoleInput;
 use App\AccessControl\Application\PermissionDirectory;
 use Symfony\Component\Form\AbstractType;
@@ -32,7 +33,7 @@ final class RoleFormType extends AbstractType
             ])
             ->add('label', TextType::class, ['label' => 'Rótulo', 'empty_data' => ''])
             ->add('permissions', ChoiceType::class, [
-                'choices' => $this->permissions->groupedChoices(),
+                'choices' => $this->permissions->groupedChoices($options['actor']),
                 'multiple' => true,
                 'expanded' => true,
                 'label' => 'Permissões',
@@ -42,6 +43,7 @@ final class RoleFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => RoleInput::class]);
+        $resolver->setDefaults(['data_class' => RoleInput::class, 'actor' => null]);
+        $resolver->setAllowedTypes('actor', Actor::class);
     }
 }
