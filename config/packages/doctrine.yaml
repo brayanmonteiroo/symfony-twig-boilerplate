@@ -27,6 +27,11 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Audit/Domain'
                 prefix: 'App\Audit\Domain'
                 alias: Audit
+            Realtime:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Realtime/Domain'
+                prefix: 'App\Realtime\Domain'
             Shared:
                 type: attribute
                 is_bundle: false

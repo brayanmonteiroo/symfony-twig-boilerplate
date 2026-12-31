@@ -33,6 +33,8 @@ services:
         XDEBUG_LOG_LEVEL: 0
     env_file:
       - .env
+    environment:
+      REALTIME_ENABLED: "1"
     user: "${UID:-1000}:${GID:-1000}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -64,6 +66,8 @@ services:
     stdin_open: true
     env_file:
       - .env
+    environment:
+      REALTIME_ENABLED: "1"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -108,6 +112,24 @@ services:
       timeout: 3s
       retries: 10
 
+  mercure:
+    container_name: stb-mercure
+    image: dunglas/mercure:v1.1.10
+    env_file:
+      - .env
+      - .env.dev
+    volumes:
+      - ./docker/development/mercure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - mercure-data:/data
+    networks:
+      - symfony-development
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/mercure/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
   messenger-worker:
     container_name: stb-messenger-worker
     build:
@@ -122,6 +144,8 @@ services:
     command: php bin/console messenger:consume async --time-limit=3600 --memory-limit=256M -vv
     env_file:
       - .env
+    environment:
+      REALTIME_ENABLED: "1"
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - ./:/var/www
@@ -148,6 +172,8 @@ services:
     command: php bin/console messenger:consume scheduler_default --time-limit=3600 --memory-limit=128M -vv
     env_file:
       - .env
+    environment:
+      REALTIME_ENABLED: "1"
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - ./:/var/www
@@ -176,3 +202,4 @@ networks:
 volumes:
   postgres-data:
   redis-data:
+  mercure-data:

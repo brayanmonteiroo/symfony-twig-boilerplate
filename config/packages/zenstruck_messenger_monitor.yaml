@@ -1,5 +1,7 @@
 zenstruck_messenger_monitor:
     storage:
+        exclude:
+            - App\Realtime\Application\Message\RelayRealtimeOutboxMessage
         orm:
             entity_class: App\Shared\Infrastructure\Doctrine\ProcessedMessage
     cache:

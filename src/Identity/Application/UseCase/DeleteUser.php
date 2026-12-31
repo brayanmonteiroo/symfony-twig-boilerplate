@@ -12,6 +12,7 @@ use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Exception\AccountRuleViolation;
 use App\Identity\Domain\Exception\CannotDeleteOwnAccount;
 use App\Identity\Domain\Repository\UserRepositoryInterface;
+use App\Realtime\Application\RealtimeSessions;
 use App\Shared\Application\TransactionRunnerInterface;
 
 final readonly class DeleteUser
@@ -21,6 +22,7 @@ final readonly class DeleteUser
         private PrivilegeGuard $guard,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
+        private RealtimeSessions $sessions,
     ) {
     }
 
@@ -38,6 +40,7 @@ final readonly class DeleteUser
 
             $id = $user->getId();
             $roles = $user->getRoleNames();
+            $this->sessions->refresh((int) $id);
             $this->users->remove($user);
             $this->audit->record('delete', 'User', $id, ['email' => $user->getEmail(), 'roles' => $roles]);
         });

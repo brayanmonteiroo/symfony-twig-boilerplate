@@ -15,6 +15,10 @@ use App\Identity\Application\EmailVerifier;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Exception\AccountRuleViolation;
 use App\Identity\Domain\Repository\UserRepositoryInterface;
+use App\Realtime\Application\Dto\RealtimeEvent;
+use App\Realtime\Application\RealtimePublisherInterface;
+use App\Realtime\Application\RealtimeSessions;
+use App\Realtime\Domain\Topic;
 use App\Shared\Application\TransactionRunnerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -28,6 +32,8 @@ final readonly class UpdateUser
         private EmailVerifier $emailVerifier,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
+        private RealtimeSessions $sessions,
+        private RealtimePublisherInterface $realtime,
     ) {
     }
 
@@ -88,6 +94,15 @@ final readonly class UpdateUser
 
             $this->users->save($user);
             $this->audit->record('update', 'User', $user->getId(), $payload);
+
+            if ($rolesBefore !== $rolesAfter) {
+                $this->realtime->publish(Topic::user((int) $user->getId()), new RealtimeEvent('identity.roles_changed', [
+                    'notice' => 'Suas permissões de acesso foram alteradas.',
+                ]));
+            }
+            if ($rolesBefore !== $rolesAfter || isset($payload['active']) || null !== $hash) {
+                $this->sessions->refresh((int) $user->getId());
+            }
         });
 
         if ($input->sendVerification) {

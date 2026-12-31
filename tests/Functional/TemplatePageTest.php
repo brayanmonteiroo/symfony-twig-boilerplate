@@ -15,7 +15,7 @@ final class TemplatePageTest extends AppTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('aside a[href="/admin/template"][aria-current="page"]');
-        self::assertCount(8, $crawler->filter('.showcase__section'));
+        self::assertCount(9, $crawler->filter('.showcase__section'));
         self::assertCount(\count($crawler->filter('.example')), $crawler->filter('.example__code code'));
     }
 

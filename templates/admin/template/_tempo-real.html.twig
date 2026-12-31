@@ -1,0 +1,11 @@
+<section class="showcase__section" id="tempo-real">
+    <header>
+        <h2>Tempo real</h2>
+        <p>Eventos, presença e Turbo Streams via Mercure. Abra esta página em outra aba para testar.</p>
+    </header>
+    {% if realtime_config() %}
+        {% include 'admin/template/_example.html.twig' with {example: 'tempo-real-1', title: 'Sala compartilhada', description: 'A entrega passa pelo worker. Veja docs/realtime.md.', layout: 'stack'} %}
+    {% else %}
+        <twig:Ui:Feedback:Alert variant="info" title="Tempo real desligado">Defina REALTIME_ENABLED=1 e suba o hub Mercure.</twig:Ui:Feedback:Alert>
+    {% endif %}
+</section>

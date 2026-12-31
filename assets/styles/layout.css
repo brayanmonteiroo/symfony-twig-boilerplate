@@ -87,6 +87,10 @@
     }
     .admin-header__left, .admin-header__right { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
     .admin-header__heading { min-width: 0; }
+    .realtime-status { width: 0.5rem; height: 0.5rem; margin-inline: 0.25rem; flex-shrink: 0; border-radius: 50%; background: var(--ui-line-strong); }
+    .realtime-status[data-status="connected"] { background: var(--ui-success); }
+    .realtime-status[data-status="reconnecting"] { background: var(--ui-warning); }
+    .realtime-status[data-status="offline"] { background: var(--ui-danger); }
     .admin-content { flex: 1; padding: 1.5rem; width: 100%; }
 
     .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
@@ -122,6 +126,10 @@
     .sidebar .sidebar__close { display: inline-flex; }
     body.sidebar-open { overflow: hidden; }
     .admin-header { padding-inline: 0.75rem; }
+    .realtime-status { width: 0.5rem; height: 0.5rem; margin-inline: 0.25rem; flex-shrink: 0; border-radius: 50%; background: var(--ui-line-strong); }
+    .realtime-status[data-status="connected"] { background: var(--ui-success); }
+    .realtime-status[data-status="reconnecting"] { background: var(--ui-warning); }
+    .realtime-status[data-status="offline"] { background: var(--ui-danger); }
     .admin-content { padding: 1rem; }
 }
 

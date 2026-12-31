@@ -4,12 +4,19 @@
         <div class="admin-header__heading">{{ page_breadcrumb|default('') }}</div>
     </div>
     <div class="admin-header__right">
+        {% set realtime = realtime_config() %}
+        {% if realtime %}
+            <span class="realtime-status" role="status" data-realtime-root
+                data-controller="realtime realtime-status"
+                data-realtime-config-value="{{ realtime|json_encode }}"
+                data-action="realtime:message->realtime-status#notify"></span>
+        {% endif %}
         <twig:Ui:Action:ThemeToggle />
         {% if app.user %}
             <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" icon="heroicons:user-circle">
                 <twig:Ui:Overlay:DropdownItem :href="path('admin_profile')" icon="heroicons:user-circle">Meu perfil</twig:Ui:Overlay:DropdownItem>
                 <twig:Ui:Overlay:DropdownSeparator />
-                <form action="{{ path('app_logout') }}" method="post" data-turbo="false">
+                <form action="{{ path('app_logout') }}" method="post" data-turbo="false" data-realtime-logout>
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <twig:Ui:Overlay:DropdownItem type="submit" variant="danger" icon="heroicons:arrow-right-on-rectangle">Sair</twig:Ui:Overlay:DropdownItem>
                 </form>

@@ -28,7 +28,7 @@ final class HealthTest extends AppTestCase
 
     public function testWorkersEndpoint(): void
     {
-        self::assertSame(['queue' => 'ok', 'failed' => 'ok', 'worker' => 'ok', 'scheduler' => 'ok'], $this->checks('/health/workers'));
+        self::assertSame(['realtime' => 'ok', 'queue' => 'ok', 'failed' => 'ok', 'worker' => 'ok', 'scheduler' => 'ok'], $this->checks('/health/workers'));
     }
 
     public function testTooManyFailedMessagesDegradesWithoutLeakingDetails(): void

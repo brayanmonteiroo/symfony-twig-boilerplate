@@ -22,6 +22,8 @@ services:
             - '../src/Shared/Infrastructure/Health/{Redis,Queue,Worker}HealthCheck.php'
             - '../src/Identity/Infrastructure/Security/DecryptedTotpUser.php'
             - '../src/DataFixtures/'
+            - '../src/Realtime/Domain/Topic.php'
+            - '../src/Realtime/Infrastructure/Mercure/RecordingHub.php'
             - '../src/Kernel.php'
 
     # O Redis é compartilhado com a fila e não descarta chaves, então o cache expira em 1 hora.
@@ -70,3 +72,15 @@ when@test:
         _defaults: { autowire: true, autoconfigure: true }
         App\DataFixtures\:
             resource: '../src/DataFixtures/'
+
+        App\Realtime\Infrastructure\Mercure\RecordingHub: ~
+        app.realtime.mock_hub:
+            class: Symfony\Component\Mercure\HubInterface
+            decorates: mercure.hub.default
+            decoration_inner_name: app.realtime.mock_hub.inner
+            decoration_on_invalid: exception
+            factory: ['@App\Realtime\Infrastructure\Mercure\RecordingHub', 'create']
+            arguments: ['@app.realtime.mock_hub.inner']
+        mercure.client:
+            class: Symfony\Contracts\HttpClient\HttpClientInterface
+            factory: ['@App\Realtime\Infrastructure\Mercure\RecordingHub', 'client']

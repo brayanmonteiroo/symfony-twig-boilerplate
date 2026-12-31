@@ -12,6 +12,7 @@ use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\Repository\PermissionRepositoryInterface;
 use App\AccessControl\Domain\Repository\RoleRepositoryInterface;
 use App\Audit\Application\AuditRecorder;
+use App\Realtime\Application\RealtimeSessions;
 use App\Shared\Application\TransactionRunnerInterface;
 
 final readonly class UpdateRole
@@ -22,6 +23,7 @@ final readonly class UpdateRole
         private PrivilegeGuard $guard,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
+        private RealtimeSessions $sessions,
     ) {
     }
 
@@ -36,6 +38,9 @@ final readonly class UpdateRole
             $before = $role->getPermissionNames();
             $role->setName($input->name)->setLabel($input->label)->syncPermissions($permissions);
             $this->roles->save($role);
+            if ([] !== array_diff($before, $names) || [] !== array_diff($names, $before)) {
+                $this->sessions->refresh(...$this->roles->findUserIds($role));
+            }
             $this->audit->record('update', 'Role', $role->getId(), [
                 'name' => $role->getName(),
                 'permissions' => $names,

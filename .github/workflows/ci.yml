@@ -85,6 +85,19 @@ jobs:
           php bin/console doctrine:schema:validate --env=test
           php bin/console doctrine:fixtures:load --no-interaction --env=test
 
+      - name: Start Mercure hub
+        run: |
+          docker run -d --name mercure -p 3000:80 \
+            -v "$PWD/docker/development/mercure/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e MERCURE_JWT_ISSUER=http://localhost:8080 \
+            -e MERCURE_PUBLIC_URL=http://localhost:8080/.well-known/mercure \
+            -e MERCURE_COOKIE_NAME=mercure_access_token \
+            -e MERCURE_PUBLISHER_JWT_KEY="$(grep '^MERCURE_PUBLISHER_JWT_KEY=' .env.dev | cut -d= -f2)" \
+            -e MERCURE_SUBSCRIBER_JWT_KEY="$(grep '^MERCURE_SUBSCRIBER_JWT_KEY=' .env.dev | cut -d= -f2)" \
+            dunglas/mercure:v1.1.10
+          echo "MERCURE_TEST_URL=http://127.0.0.1:3000/.well-known/mercure" >> "$GITHUB_ENV"
+          for i in $(seq 1 20); do docker exec mercure wget -q -O /dev/null http://127.0.0.1:2019/mercure/health/ready && break; sleep 1; done
+
       - name: Tests
         run: composer test
 

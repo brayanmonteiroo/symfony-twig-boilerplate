@@ -137,4 +137,9 @@ class RoleRepository extends ServiceEntityRepository implements RoleRepositoryIn
             $this->getEntityManager()->flush();
         }
     }
+
+    public function findUserIds(Role $role): array
+    {
+        return array_map(intval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn('SELECT user_id FROM user_roles WHERE role_id = ?', [$role->getId()]));
+    }
 }

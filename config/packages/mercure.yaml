@@ -1,0 +1,42 @@
+parameters:
+    env(REALTIME_ENABLED): '0'
+    env(MERCURE_PUBLISHER_JWT_KEY): ''
+    env(MERCURE_SUBSCRIBER_JWT_KEY): ''
+    app.realtime.enabled: '%env(bool:REALTIME_ENABLED)%'
+
+framework:
+    http_client:
+        scoped_clients:
+            mercure.client:
+                scope: '.*'
+                timeout: 3
+                max_duration: 5
+
+mercure:
+    default_cookie_lifetime: 300
+    hubs:
+        default:
+            url: '%env(MERCURE_URL)%'
+            public_url: '%env(MERCURE_PUBLIC_URL)%'
+            protocol_version: '1.0'
+            cookie_name: '%env(MERCURE_COOKIE_NAME)%'
+            http_client: mercure.client
+            publisher:
+                secret: '%env(MERCURE_PUBLISHER_JWT_KEY)%'
+                topics: ['*']
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    aud: '%env(MERCURE_PUBLIC_URL)%'
+                    sub: app
+                    client_id: app
+            subscriber:
+                secret: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    aud: '%env(MERCURE_PUBLIC_URL)%'
+                    sub: app
+                    client_id: app
+
+when@test:
+    parameters:
+        app.realtime.enabled: true

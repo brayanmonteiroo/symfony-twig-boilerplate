@@ -41,7 +41,7 @@ final class SchedulerTest extends AppTestCase
 
         self::assertSame([], iterator_to_array($second->getMessages(), false));
         $messages = iterator_to_array($first->getMessages(), false);
-        self::assertCount(2, $messages);
+        self::assertCount(3, $messages);
         self::assertContainsOnlyInstancesOf(RedispatchMessage::class, $messages);
 
         $first->getSchedule()->getLock()?->release();

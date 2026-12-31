@@ -32,4 +32,9 @@ interface RoleRepositoryInterface
     public function save(Role $role, bool $flush = true): void;
 
     public function remove(Role $role, bool $flush = true): void;
+
+    /**
+     * @return list<int>
+     */
+    public function findUserIds(Role $role): array;
 }

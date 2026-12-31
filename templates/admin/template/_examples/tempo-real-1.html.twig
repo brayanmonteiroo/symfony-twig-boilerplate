@@ -1,0 +1,11 @@
+<div class="stack" data-controller="realtime realtime-demo" data-realtime-topic-value="template/demo" data-realtime-presence-value="true"
+    data-action="realtime:message->realtime-demo#received realtime:presence->realtime-demo#presence">
+    <div class="cluster"><span class="muted text-sm">Online agora:</span><span class="cluster" data-realtime-demo-target="members"></span></div>
+    <form class="cluster" data-action="realtime-demo#send">
+        <input class="input flex-1" maxlength="200" required placeholder="Mensagem para todas as abas" aria-label="Mensagem" data-realtime-demo-target="input" data-action="input->realtime-demo#typing">
+        <twig:Ui:Action:Button type="submit">Enviar</twig:Ui:Action:Button>
+    </form>
+    <p class="muted text-sm" data-realtime-demo-target="typing" aria-live="polite"></p>
+    <ul class="list" id="realtime-demo-feed"></ul>
+    <div class="code"><pre data-realtime-demo-target="log">Nenhum evento recebido.</pre></div>
+</div>

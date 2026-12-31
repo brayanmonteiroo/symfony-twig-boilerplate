@@ -22,6 +22,7 @@ src/
   Identity/        # User, auth, reset password, perfil, 2FA
   AccessControl/   # Role, Permission, PermissionName, PermissionCatalog, PermissionVoter
   Audit/           # AuditLog + AuditRecorder
+  Realtime/        # tempo real com Mercure: outbox, tópicos, presença
   AdminShell/      # Dashboard, MessengerMonitorController e catálogo Template (casca do admin)
   Twig/            # Twig Components / Live Components reutilizáveis (UI)
   DataFixtures/    # seeds (fora dos módulos de domínio)
@@ -105,6 +106,16 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - E-mails não definem `from`; o remetente vem de `MAILER_FROM`. Links gerados no worker usam `DEFAULT_URI`.
 - Testes: transporte `in-memory://?serialize=true`; use `dispatched()` e `consume()` de `AppTestCase`.
 
+## Tempo real
+
+Guia completo em [`docs/realtime.md`](docs/realtime.md).
+
+- Publique com `RealtimePublisherInterface` ou `TurboStreamPublisher`. Só o módulo `Realtime` conhece o Mercure.
+- `publish()` pode ser chamado dentro da transação: o outbox entrega depois do commit.
+- Cada tópico precisa de um `TopicAuthorizerInterface` em `Infrastructure/Realtime/` do módulo dono. Ações do navegador implementam `RealtimeActionInterface`.
+- No Twig, use `data-controller="realtime"` com `data-realtime-topic-value`.
+- Mudanças de acesso de um usuário chamam `RealtimeSessions::refresh()`.
+
 ## Camadas — o que vai onde
 
 | Camada | Coloque | Não coloque |
@@ -144,9 +155,9 @@ docker compose -f compose.dev.yaml up -d --build
 docker compose -f compose.dev.yaml exec workspace bash
 ```
 
-Serviços: `nginx`, `php-fpm`, `workspace`, `postgres`, `redis`, `messenger-worker`, `scheduler`, `mailpit`. Depois de alterar `.env`, rode `docker compose -f compose.dev.yaml up -d`. Depois de alterar handlers, `docker compose -f compose.dev.yaml restart messenger-worker scheduler`.
+Serviços: `nginx`, `php-fpm`, `workspace`, `postgres`, `redis`, `mercure`, `messenger-worker`, `scheduler`, `mailpit`. Depois de alterar `.env`, rode `docker compose -f compose.dev.yaml up -d`. Depois de alterar handlers, `docker compose -f compose.dev.yaml restart messenger-worker scheduler`.
 
-Produção: [`compose.prod.yaml`](compose.prod.yaml) e `docker/production/`. Variável de ambiente nova e obrigatória deve entrar em `.env`, `.env.example`, `compose.prod.yaml` e `.env.prod.example`.
+Produção: [`compose.prod.yaml`](compose.prod.yaml) e `docker/production/`. Variável de ambiente nova e obrigatória deve entrar em `.env`, `.env.example`, `compose.prod.yaml` e `.env.prod.example`. O tempo real ainda existe só no ambiente de desenvolvimento.
 
 ## Comandos
 

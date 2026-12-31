@@ -63,10 +63,14 @@ Para remover o catálogo em um projeto derivado, apague:
 - `src/AdminShell/Presentation/Template/`
 - `templates/admin/template/`
 - `assets/styles/components/showcase.css` e o `@import` em `assets/styles/app.css`
-- `assets/controllers/scrollspy_controller.js`
+- `assets/controllers/scrollspy_controller.js` e `realtime_demo_controller.js`
 - `tests/Functional/TemplatePageTest.php`
 - o link em `templates/partials/sidebar.html.twig`
 - as permissões `template.*` em `PermissionName` e `PermissionCatalog`
+
+## Tempo real
+
+O ambiente de desenvolvimento sobe um hub Mercure. Os eventos saem por um outbox transacional e chegam ao navegador por SSE. Veja o [guia de tempo real](docs/realtime.md) e o exemplo na página Template. O `compose.prod.yaml` ainda não inclui o hub.
 
 ## Segurança
 
@@ -88,6 +92,7 @@ Em um banco existente, rode `php bin/console doctrine:migrations:migrate` e `php
 | `Identity` | Usuário, login, reset password, perfil, 2FA |
 | `AccessControl` | Papéis, permissões, voter, catálogo |
 | `Audit` | Log de auditoria |
+| `Realtime` | Eventos em tempo real, presença e outbox |
 | `AdminShell` | Dashboard, Messenger Monitor e catálogo de componentes |
 | `Shared` | Health, home, transações, scheduler e infraestrutura do Messenger |
 
