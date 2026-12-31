@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Audit\Infrastructure\Persistence;
 
 use App\Audit\Domain\Entity\AuditLog;
+use App\Audit\Domain\Repository\AuditLogRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
 use App\Shared\Infrastructure\Persistence\ListSort;
 use App\Shared\Infrastructure\Persistence\QueryPaginator;
@@ -14,7 +15,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<AuditLog>
  */
-class AuditLogRepository extends ServiceEntityRepository
+class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepositoryInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -99,5 +100,34 @@ class AuditLogRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    public function deleteOlderThan(\DateTimeImmutable $limit): int
+    {
+        $removed = 0;
+
+        do {
+            /** @var list<int> $ids */
+            $ids = $this->createQueryBuilder('a')
+                ->select('a.id')
+                ->andWhere('a.createdAt < :limit')
+                ->setParameter('limit', $limit)
+                ->setMaxResults(500)
+                ->getQuery()
+                ->getSingleColumnResult();
+
+            if ([] === $ids) {
+                break;
+            }
+
+            $removed += (int) $this->createQueryBuilder('a')
+                ->delete()
+                ->andWhere('a.id IN (:ids)')
+                ->setParameter('ids', $ids)
+                ->getQuery()
+                ->execute();
+        } while (500 === \count($ids));
+
+        return $removed;
     }
 }

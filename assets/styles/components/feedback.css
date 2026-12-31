@@ -47,6 +47,10 @@
     .empty-state__description { max-width: 26rem; font-size: 0.875rem; color: var(--ui-muted); }
     .empty-state__actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
     .empty-state__actions:empty { display: none; }
+
+    .error-page { display: grid; justify-items: center; width: 100%; }
+    .error-page__code { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ui-muted); letter-spacing: 0.08em; }
+    .error-page .empty-state { padding-top: 1rem; }
 }
 @keyframes ui-spin { to { rotate: 360deg; } }
 @keyframes ui-pulse { 50% { opacity: 0.45; } }

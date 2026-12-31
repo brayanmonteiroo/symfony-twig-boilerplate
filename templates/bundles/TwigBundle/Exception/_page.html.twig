@@ -1,0 +1,47 @@
+{% set path = app.request.pathInfo|default('') %}
+{% set authenticated = app.user is not null %}
+{% set is_admin = path starts with '/admin' and authenticated %}
+{% set is_guest = path starts with '/login' or path starts with '/reset-password' or path starts with '/2fa' or path starts with '/verify' %}
+{% set is_minimal = status_code == 500 %}
+{% set error_layout = is_minimal ? 'layouts/base.html.twig' : (is_admin ? 'layouts/admin.html.twig' : (is_guest ? 'layouts/guest.html.twig' : 'layouts/public.html.twig')) %}
+
+{% extends error_layout %}
+
+{% block title %}{{ status_code }} · {{ title }} · {{ app_name }}{% endblock %}
+
+{% block page_breadcrumb %}
+    <twig:Ui:Navigation:Breadcrumb :items="[{ label: 'Painel', href: path('admin_dashboard') }, { label: title }]" />
+{% endblock %}
+
+{% block admin_content %}
+    {% include 'bundles/TwigBundle/Exception/_content.html.twig' %}
+{% endblock %}
+
+{% block guest_content %}
+    {% include 'bundles/TwigBundle/Exception/_content.html.twig' %}
+{% endblock %}
+
+{% block main %}
+    {% include 'bundles/TwigBundle/Exception/_content.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    {% if is_minimal %}
+        <div class="public-shell">
+            <header class="public-header">
+                <div class="public-container public-header__inner">
+                    <a class="brand" href="{{ path('app_home') }}">
+                        {% include 'partials/brand_logo.html.twig' %}
+                        <span class="brand__text">{{ app_name }}</span>
+                    </a>
+                    <twig:Ui:Action:ThemeToggle />
+                </div>
+            </header>
+            <main class="public-main">
+                {% include 'bundles/TwigBundle/Exception/_content.html.twig' %}
+            </main>
+        </div>
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

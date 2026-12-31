@@ -21,7 +21,7 @@ src/
   Shared/          # transversal: health, home, transações, scheduler, storage, infra do Messenger
   Identity/        # User, auth, reset password, perfil, 2FA
   AccessControl/   # Role, Permission, PermissionName, PermissionCatalog, PermissionVoter
-  Audit/           # AuditLog + AuditRecorder
+  Audit/           # AuditLog, AuditRecorder e purge por AUDIT_RETENTION_DAYS
   Realtime/        # tempo real com Mercure: outbox, tópicos, presença
   AdminShell/      # Dashboard, MessengerMonitorController e catálogo Template (casca do admin)
   Twig/            # infraestrutura de UI reutilizável (extensões e traits)
@@ -106,6 +106,7 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - Handler em `Application/MessageHandler/` com `#[AsMessageHandler]`. Deve tolerar reexecução e registro inexistente.
 - Para evitar duplicatas na fila, despache com `DeduplicateStamp`.
 - Agendamentos: implemente `ScheduledTasksProviderInterface` em `Infrastructure/Scheduler/` e use `RecurringMessage::cron()` (UTC). O `ScheduleProvider` central aplica lock e encaminha tudo para `async`.
+- Logs da aplicação: `LOG_CHANNEL` (`single` \| `daily` \| `stderr`), `LOG_LEVEL` e `LOG_MAX_FILES`. Auditoria no banco: `AUDIT_RETENTION_DAYS` (`0` desliga o purge). O job do módulo Audit roda às 03:15 UTC.
 - E-mails não definem `from`; o remetente vem de `MAILER_FROM`. Links gerados no worker usam `DEFAULT_URI`.
 - Testes: transporte `in-memory://?serialize=true`; use `dispatched()` e `consume()` de `AppTestCase`.
 
@@ -142,7 +143,8 @@ Guia completo em [`docs/realtime.md`](docs/realtime.md).
 - Stimulus em `assets/controllers/`: `theme`, `sidebar`, `confirm`, `dialog`, `dropdown`, `toast`, `toaster`, `tabs`, `combobox` e outros. Abra modais com `data-dialog-open="id"`.
 - Feedback de ações: injete `App\Shared\Presentation\Toast\Toaster` e chame `success()`, `danger()`, `warning()` ou `info()`. Em Live Components use `dispatchBrowserEvent('toast', ['variant' => 'success', 'message' => '...'])`; no JS, `toast()` de `assets/ui/toast.js` ou `data-action="toaster#show"`; em tempo real, `RealtimeEvent::notice()`. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
-- Auditoria via `AuditRecorder` nos CRUDs relevantes.
+- Auditoria via `AuditRecorder` nos CRUDs relevantes. A retenção fica em `AUDIT_RETENTION_DAYS`; o purge não grava nova linha de auditoria.
+- Páginas de erro em `templates/bundles/TwigBundle/Exception/`: layout admin em `/admin` autenticado, guest nas telas de autenticação, público no restante. 500 usa casca mínima.
 - Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view` para leitura e `messenger.manage` para ações.
 - Redis: instância persistente com `noeviction` (DB 0 fila, DB 1 sessões, DB 2 estado). O cache usa o DB 3 em dev e a instância `redis-cache` em produção. O cache expira em 1 hora por padrão; pools próprios devem definir `default_lifetime`. Estado que não pode sumir com `cache:pool:clear` usa um pool filho de `cache.state`.
 - Códigos de recuperação do 2FA ficam em hash (`RecoveryCodes`). Segredo TOTP fica cifrado em `User`; só o `DecryptingTotpAuthenticator` e `TotpSecretCipherInterface` lidam com o valor em claro.

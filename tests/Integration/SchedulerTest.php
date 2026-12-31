@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Audit\Application\Message\PurgeAuditLogsMessage;
 use App\Identity\Application\Message\CleanupResetPasswordRequestMessage;
 use App\Shared\Application\Message\PurgeMessengerHistoryMessage;
 use App\Shared\Infrastructure\Scheduler\ScheduleProvider;
@@ -25,6 +26,7 @@ final class SchedulerTest extends AppTestCase
         $this->consume(new SchedulerTransport($generator), name: 'scheduler_default');
 
         self::assertCount(1, $this->dispatched(CleanupResetPasswordRequestMessage::class));
+        self::assertCount(1, $this->dispatched(PurgeAuditLogsMessage::class));
         self::assertCount(1, $this->dispatched(PurgeMessengerHistoryMessage::class));
     }
 
@@ -41,7 +43,7 @@ final class SchedulerTest extends AppTestCase
 
         self::assertSame([], iterator_to_array($second->getMessages(), false));
         $messages = iterator_to_array($first->getMessages(), false);
-        self::assertCount(3, $messages);
+        self::assertCount(4, $messages);
         self::assertContainsOnlyInstancesOf(RedispatchMessage::class, $messages);
 
         $first->getSchedule()->getLock()?->release();

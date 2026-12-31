@@ -73,6 +73,14 @@ Para remover o catálogo em um projeto derivado, apague:
 
 Arquivos ficam no Flysystem (`default.storage`), em disco privado `var/storage`. O perfil permite enviar um avatar JPEG, PNG ou WebP, ajustar o recorte circular e ampliar a foto; a imagem sai por rota autenticada. Detalhes em [`docs/storage.md`](docs/storage.md).
 
+## Logs e auditoria
+
+O Monolog lê `LOG_CHANNEL` (`single`, `daily` ou `stderr`), `LOG_LEVEL` e `LOG_MAX_FILES` (dias no canal `daily`). Em desenvolvimento o padrão é `daily` com 14 arquivos em `var/log`. Em produção o Compose usa `stderr` e JSON, para o coletor do container.
+
+A tabela `audit_logs` é independente desse arquivo. `AUDIT_RETENTION_DAYS=365` apaga registros mais antigos todo dia às 03:15 UTC. Use `0` para guardar para sempre.
+
+As páginas de erro (403, 404, 500 e as demais mais comuns) usam o visual do admin quando a URL é `/admin` e há sessão, e o visual externo nas rotas públicas e de autenticação. Em `dev` com debug ligado o Symfony continua mostrando o stack trace.
+
 ## Tempo real
 
 Os dois ambientes sobem um hub Mercure. Os eventos saem por um outbox transacional e chegam ao navegador por SSE. Veja o [guia de tempo real](docs/realtime.md) e o exemplo na página Template.
@@ -96,7 +104,7 @@ Em um banco existente, rode `php bin/console doctrine:migrations:migrate` e `php
 |--------|------------------|
 | `Identity` | Usuário, login, reset password, perfil, 2FA |
 | `AccessControl` | Papéis, permissões, voter, catálogo |
-| `Audit` | Log de auditoria |
+| `Audit` | Log de auditoria e retenção (`AUDIT_RETENTION_DAYS`) |
 | `Realtime` | Eventos em tempo real, presença e outbox |
 | `AdminShell` | Dashboard, Messenger Monitor e catálogo de componentes |
 | `Shared` | Health, home, transações, scheduler, storage e infraestrutura do Messenger |

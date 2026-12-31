@@ -4,9 +4,14 @@ parameters:
     env(WORKER_HEARTBEAT_FILE): ''
     env(APP_SECRET): ''
     env(TOTP_ENCRYPTION_KEY): ''
+    env(LOG_CHANNEL): daily
+    env(LOG_LEVEL): debug
+    env(LOG_MAX_FILES): '14'
+    env(AUDIT_RETENTION_DAYS): '365'
     app.worker_heartbeat_file: '%env(WORKER_HEARTBEAT_FILE)%'
     app.health.workers_required: true
     app.csp_enabled: true
+    app.audit.retention_days: '%env(int:AUDIT_RETENTION_DAYS)%'
 
 services:
     _defaults:
@@ -64,6 +69,10 @@ services:
     app.health.scheduler:
         class: App\Shared\Infrastructure\Health\WorkerHealthCheck
         arguments: { $name: 'scheduler', $transport: 'scheduler_default', $required: '%app.health.workers_required%' }
+
+    app.monolog.main_handler:
+        class: Monolog\Handler\HandlerInterface
+        factory: ['@App\Shared\Infrastructure\Monolog\ConfigurableLogHandlerFactory', 'create']
 
 when@dev:
     parameters:
