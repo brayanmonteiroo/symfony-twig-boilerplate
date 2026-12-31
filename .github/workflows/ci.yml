@@ -37,13 +37,13 @@ jobs:
     env:
       APP_ENV: test
       APP_SECRET: ci_secret_for_tests_only
-      DATABASE_URL: postgresql://symfony:secret@127.0.0.1:5432/symfony_twig_testing?serverVersion=18&charset=utf8
+      DATABASE_URL: "postgresql://symfony:secret@127.0.0.1:5432/symfony_twig_testing?serverVersion=18&charset=utf8"
       MESSENGER_TRANSPORT_DSN: "in-memory://?serialize=true"
-      MAILER_DSN: null://null
-      REDIS_CACHE_URL: redis://127.0.0.1:6379/3
-      REDIS_SESSION_URL: redis://127.0.0.1:6379/1?prefix=session:
-      REDIS_STATE_URL: redis://127.0.0.1:6379/2
-      DEFAULT_URI: http://localhost
+      MAILER_DSN: "null://null"
+      REDIS_CACHE_URL: "redis://127.0.0.1:6379/3"
+      REDIS_SESSION_URL: "redis://127.0.0.1:6379/1?prefix=session:"
+      REDIS_STATE_URL: "redis://127.0.0.1:6379/2"
+      DEFAULT_URI: "http://localhost"
 
     steps:
       - uses: actions/checkout@v4
@@ -93,8 +93,8 @@ jobs:
     env:
       COMPOSE_FILE: compose.prod.yaml
       COMPOSE_PROJECT_NAME: smoke
-      DEFAULT_URI: http://localhost:8080
-      MAILER_DSN: null://null
+      DEFAULT_URI: "http://localhost:8080"
+      MAILER_DSN: "null://null"
       MAILER_FROM: CI <ci@example.com>
 
     steps:
