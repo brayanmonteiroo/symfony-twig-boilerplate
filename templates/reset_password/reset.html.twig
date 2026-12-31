@@ -7,6 +7,6 @@
     <p>Use pelo menos 8 caracteres.</p>
     {{ form_start(resetForm) }}
         {{ form_row(resetForm.plainPassword) }}
-        <twig:Ui:Action:Button type="submit" block>Salvar senha</twig:Ui:Action:Button>
+        <twig:Ui:Action:SaveButton block label="Salvar senha" />
     {{ form_end(resetForm) }}
 {% endblock %}

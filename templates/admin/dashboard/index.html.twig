@@ -26,7 +26,7 @@
         {% if recentAudits is empty %}
             <twig:Ui:Feedback:EmptyState title="Nenhuma auditoria ainda" description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui." icon="heroicons:clipboard-document-list" />
         {% else %}
-            <twig:Ui:Data:Table>
+            <twig:Ui:Data:Table columns="dashboard">
                 <twig:block name="headers">
                     <th>Quando</th><th>Ação</th><th>Entidade</th><th>Ator</th>
                 </twig:block>

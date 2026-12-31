@@ -1,8 +1,9 @@
 {# Use data-label em cada <td> para a versão empilhada no celular.
-   Títulos ordenáveis: <twig:Ui:Data:SortHeader label="Nome" column="name" :sort="currentSort" :direction="currentDirection" />. #}
-{% props variant = null, stack = true, caption = null %}
+   Títulos ordenáveis: <twig:Ui:Data:SortHeader label="Nome" column="name" :sort="currentSort" :direction="currentDirection" />.
+   columns distribui a largura das colunas (users, roles, audits, dashboard). #}
+{% props variant = null, stack = true, caption = null, columns = null %}
 <div {{ attributes.defaults({class: 'table-wrap'}) }}>
-    <table class="table{{ stack ? ' table--stack' }}{{ variant ? ' table--' ~ variant }}">
+    <table class="table{{ stack ? ' table--stack' }}{{ variant ? ' table--' ~ variant }}{{ columns ? ' table--cols-' ~ columns }}">
         {% if caption %}<caption class="sr-only">{{ caption }}</caption>{% endif %}
         <thead><tr>{% block headers %}{% endblock %}</tr></thead>
         <tbody>{% block body %}{% endblock %}</tbody>

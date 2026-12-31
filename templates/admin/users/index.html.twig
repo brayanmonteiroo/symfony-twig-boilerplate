@@ -14,7 +14,7 @@
     <twig:Ui:Layout:PageHeader title="Usuários">
         <twig:block name="actions">
             {% if is_granted('users.create') %}
-                <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_users_new')">Novo usuário</twig:Ui:Action:Button>
+                <twig:Ui:Action:CreateButton :href="path('admin_users_new')" label="Novo usuário" />
             {% endif %}
         </twig:block>
     </twig:Ui:Layout:PageHeader>

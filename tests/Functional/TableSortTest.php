@@ -34,8 +34,12 @@ final class TableSortTest extends AppTestCase
 
         $this->client->request('GET', '/admin/users');
         self::assertSelectorExists('button.table-sort[data-live-column-param="name"]');
-        self::assertSelectorExists('th[aria-sort="ascending"]');
+        self::assertSelectorExists('th[aria-sort="ascending"] .table-sort__icons.is-asc');
+        self::assertSelectorExists('.table--cols-users');
         self::assertSelectorTextNotContains('.filters', 'Limpar');
+
+        $this->client->request('GET', '/admin/users?sort=email&direction=desc');
+        self::assertSelectorExists('th[aria-sort="descending"] .table-sort__icons.is-desc');
 
         $sorted = $this->client->request('GET', '/admin/users?sort=email&direction=desc');
         self::assertResponseIsSuccessful();

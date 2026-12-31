@@ -14,9 +14,9 @@
 {% block admin_content %}
     <twig:Ui:Layout:PageHeader title="{{ title }}">
         <twig:block name="actions">
-            <twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_roles_index')">Voltar</twig:Ui:Action:Button>
+            <twig:Ui:Action:BackButton :href="path('admin_roles_index')" />
             {% if editUrl %}
-                <twig:Ui:Action:Button icon="heroicons:pencil-square" :href="editUrl">Editar</twig:Ui:Action:Button>
+                <twig:Ui:Action:EditButton :href="editUrl" />
             {% endif %}
         </twig:block>
     </twig:Ui:Layout:PageHeader>
@@ -28,7 +28,7 @@
                 {{ form_row(form.label) }}
             </div>
             {{ form_row(form.permissions) }}
-            {% if not readonly %}<twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>{% endif %}
+            {% if not readonly %}<twig:Ui:Action:SaveButton />{% endif %}
         {{ form_end(form) }}
     </twig:Ui:Layout:Panel>
 {% endblock %}

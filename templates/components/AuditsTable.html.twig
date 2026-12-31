@@ -22,15 +22,16 @@
             </select>
             {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
-        <twig:Ui:Action:Button variant="secondary" icon="heroicons:funnel" type="submit">Filtrar</twig:Ui:Action:Button>
+        <twig:Ui:Action:FilterButton />
         {% if filtered %}
-            <twig:Ui:Action:Button variant="ghost" icon="heroicons:x-mark" data-action="live#action" data-live-action-param="clearFilters">Limpar</twig:Ui:Action:Button>
+            <twig:Ui:Action:ClearButton data-action="live#action" data-live-action-param="clearFilters" />
         {% endif %}
     </twig:Ui:Data:FilterBar>
 
     {% set result = this.result %}
     {% set tableSort = this.currentSort %}
     {% set tableDirection = this.currentDirection %}
+    {% set payloadJsonFlags = constant('JSON_PRETTY_PRINT') + constant('JSON_UNESCAPED_UNICODE') + constant('JSON_UNESCAPED_SLASHES') %}
 
     <twig:Ui:Layout:Panel flush>
         {% if result.isEmpty %}
@@ -40,7 +41,7 @@
                 icon="heroicons:clipboard-document-list"
             />
         {% else %}
-            <twig:Ui:Data:Table>
+            <twig:Ui:Data:Table columns="audits">
                 <twig:block name="headers">
                     <twig:Ui:Data:SortHeader label="Quando" column="createdAt" :sort="tableSort" :direction="tableDirection" initial="desc" />
                     <twig:Ui:Data:SortHeader label="Ação" column="action" :sort="tableSort" :direction="tableDirection" />
@@ -55,11 +56,34 @@
                             <td data-label="Ação"><twig:Ui:Feedback:Badge>{{ audit.action }}</twig:Ui:Feedback:Badge></td>
                             <td data-label="Entidade">{{ audit.entityType }}{% if audit.entityId %} #{{ audit.entityId }}{% endif %}</td>
                             <td data-label="Ator">{{ audit.actorEmail ?? '—' }}</td>
-                            <td data-label="Payload"><code class="payload">{{ audit.payload ? audit.payload|json_encode : '—' }}</code></td>
+                            <td data-label="Payload">
+                                {% if audit.payload %}
+                                    <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver payload" data-dialog-open="audit-payload-{{ audit.id }}" />
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </twig:block>
             </twig:Ui:Data:Table>
+
+            {% for audit in result.items %}
+                {% if audit.payload %}
+                    {% set payloadDescription = audit.action ~ ' · ' ~ audit.entityType ~ (audit.entityId ? ' #' ~ audit.entityId : '') %}
+                    <twig:Ui:Overlay:Modal
+                        id="audit-payload-{{ audit.id }}"
+                        title="Payload"
+                        :description="payloadDescription"
+                        size="lg"
+                    >
+                        <twig:Ui:Data:CodeBlock title="JSON" :code="audit.payload|json_encode(payloadJsonFlags)" />
+                        <twig:block name="footer">
+                            <twig:Ui:Action:Button variant="secondary" data-dialog-close>Fechar</twig:Ui:Action:Button>
+                        </twig:block>
+                    </twig:Ui:Overlay:Modal>
+                {% endif %}
+            {% endfor %}
 
             <twig:Ui:Navigation:Pagination
                 :page="result.page"

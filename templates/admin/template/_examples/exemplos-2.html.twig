@@ -11,7 +11,7 @@
     </div>
     {{ form_rest(form) }}
     <div class="form__actions">
-        <twig:Ui:Action:Button type="reset" variant="secondary">Limpar</twig:Ui:Action:Button>
-        <twig:Ui:Action:Button type="submit">Salvar projeto</twig:Ui:Action:Button>
+        <twig:Ui:Action:ClearButton type="reset" variant="secondary" />
+        <twig:Ui:Action:SaveButton label="Salvar projeto" />
     </div>
 {{ form_end(form) }}

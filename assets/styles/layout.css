@@ -136,6 +136,8 @@
     .realtime-status[data-status="reconnecting"] { background: var(--ui-warning); }
     .realtime-status[data-status="offline"] { background: var(--ui-danger); }
     .admin-content { padding: 1rem; }
+    .profile-identity { align-items: flex-start; }
+    .profile-identity__hint { overflow-wrap: anywhere; }
 }
 
 @media (max-width: 480px) {

@@ -3,7 +3,6 @@
 {% set active = sort == column %}
 {% set ascending = direction != 'desc' %}
 {% set next = (active ? ascending : initial == 'desc') ? 'decrescente' : 'crescente' %}
-{% set icon = active ? (ascending ? 'heroicons:chevron-up' : 'heroicons:chevron-down') : 'heroicons:chevron-up-down' %}
 <th scope="col" aria-sort="{{ active ? (ascending ? 'ascending' : 'descending') : 'none' }}">
     {% if live %}
         <button
@@ -15,12 +14,18 @@
             aria-label="Ordenar por {{ label }}, {{ next }}"
         >
             {{ label }}
-            {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
+            <span class="table-sort__icons{{ active ? (ascending ? ' is-asc' : ' is-desc') }}" aria-hidden="true">
+                {{ ux_icon('heroicons:chevron-up') }}
+                {{ ux_icon('heroicons:chevron-down') }}
+            </span>
         </button>
     {% else %}
         <span class="table-sort{{ active ? ' is-active' }}">
             {{ label }}
-            {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
+            <span class="table-sort__icons{{ active ? (ascending ? ' is-asc' : ' is-desc') }}" aria-hidden="true">
+                {{ ux_icon('heroicons:chevron-up') }}
+                {{ ux_icon('heroicons:chevron-down') }}
+            </span>
         </span>
     {% endif %}
 </th>

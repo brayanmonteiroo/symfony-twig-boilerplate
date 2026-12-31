@@ -14,7 +14,7 @@
     <twig:Ui:Layout:PageHeader title="Papéis">
         <twig:block name="actions">
             {% if is_granted('roles.create') %}
-                <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_roles_new')">Novo papel</twig:Ui:Action:Button>
+                <twig:Ui:Action:CreateButton :href="path('admin_roles_new')" label="Novo papel" />
             {% endif %}
         </twig:block>
     </twig:Ui:Layout:PageHeader>

@@ -80,6 +80,24 @@ final class TableFilterTest extends AppTestCase
         self::assertSelectorExists('input[placeholder="Ator"]');
     }
 
+    public function testAuditPayloadOpensInModalWithPrettyJson(): void
+    {
+        $this->client->loginUser($this->admin());
+        $prefix = $this->unique('filp');
+        $log = new AuditLog('update', $prefix.'User', '9', $prefix.'@example.com', ['scope' => 'profile', 'avatar' => 'updated']);
+        $this->em()->persist($log);
+        $this->em()->flush();
+
+        $page = $this->client->request('GET', '/admin/audits?q='.$prefix);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-dialog-open="audit-payload-'.$log->getId().'"]');
+        self::assertSelectorExists('#audit-payload-'.$log->getId().' .code');
+        self::assertStringContainsString('"scope": "profile"', $page->filter('#audit-payload-'.$log->getId().' code')->text());
+        self::assertStringContainsString('"avatar": "updated"', $page->filter('#audit-payload-'.$log->getId().' code')->text());
+        self::assertStringContainsString('update · '.$prefix.'User #9', $page->filter('#audit-payload-'.$log->getId().' .dialog__description')->text());
+        self::assertStringNotContainsString('{"scope":"profile"', $page->filter('td[data-label="Payload"]')->text());
+    }
+
     /**
      * @return list<string>
      */

@@ -13,9 +13,9 @@
             </select>
             {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
-        <twig:Ui:Action:Button variant="secondary" icon="heroicons:funnel" type="submit">Filtrar</twig:Ui:Action:Button>
+        <twig:Ui:Action:FilterButton />
         {% if filtered %}
-            <twig:Ui:Action:Button variant="ghost" icon="heroicons:x-mark" data-action="live#action" data-live-action-param="clearFilters">Limpar</twig:Ui:Action:Button>
+            <twig:Ui:Action:ClearButton data-action="live#action" data-live-action-param="clearFilters" />
         {% endif %}
     </twig:Ui:Data:FilterBar>
 
@@ -32,12 +32,12 @@
             >
                 <twig:block name="actions">
                     {% if is_granted('roles.create') %}
-                        <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_roles_new')">Novo papel</twig:Ui:Action:Button>
+                        <twig:Ui:Action:CreateButton :href="path('admin_roles_new')" label="Novo papel" />
                     {% endif %}
                 </twig:block>
             </twig:Ui:Feedback:EmptyState>
         {% else %}
-            <twig:Ui:Data:Table>
+            <twig:Ui:Data:Table columns="roles">
                 <twig:block name="headers">
                     <twig:Ui:Data:SortHeader label="Rótulo" column="label" :sort="tableSort" :direction="tableDirection" />
                     <twig:Ui:Data:SortHeader label="Identificador" column="name" :sort="tableSort" :direction="tableDirection" />

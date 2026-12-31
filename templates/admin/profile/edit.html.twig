@@ -15,8 +15,8 @@
 
     <twig:Ui:Layout:PageHeader title="Meu perfil">
         <twig:block name="actions">
-            <twig:Ui:Action:Button variant="secondary" :href="path('admin_profile_password')">Senha</twig:Ui:Action:Button>
-            <twig:Ui:Action:Button variant="secondary" :href="path('admin_profile_2fa')">2FA</twig:Ui:Action:Button>
+            <twig:Ui:Action:Button variant="secondary" icon="heroicons:key" :href="path('admin_profile_password')">Senha</twig:Ui:Action:Button>
+            <twig:Ui:Action:Button variant="secondary" icon="heroicons:shield-check" :href="path('admin_profile_2fa')">2FA</twig:Ui:Action:Button>
         </twig:block>
     </twig:Ui:Layout:PageHeader>
 
@@ -56,7 +56,7 @@
             {{ form_row(form.name) }}
             {{ form_row(form.email) }}
             {{ form_row(form.currentPassword) }}
-            <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
+            <twig:Ui:Action:SaveButton />
         {{ form_end(form) }}
 
         <twig:Ui:Overlay:Modal id="avatar-crop" title="Ajustar foto" description="Arraste a foto para enquadrar. O círculo fica fixo e pode chegar até a borda da imagem. Depois de usar a foto, salve o perfil." size="lg" data-avatar-crop-target="cropDialog">

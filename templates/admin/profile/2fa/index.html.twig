@@ -13,7 +13,7 @@
 
 {% block admin_content %}
     <twig:Ui:Layout:PageHeader title="Autenticação em dois fatores">
-        <twig:block name="actions"><twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_profile')">Voltar</twig:Ui:Action:Button></twig:block>
+        <twig:block name="actions"><twig:Ui:Action:BackButton :href="path('admin_profile')" /></twig:block>
     </twig:Ui:Layout:PageHeader>
 
     <twig:Ui:Layout:Panel class="stack">
@@ -25,13 +25,13 @@
                 <h2>Gerar novos códigos</h2>
                 <p class="muted text-sm">Os códigos anteriores deixam de funcionar.</p>
                 {{ form_row(regenerateForm.currentPassword) }}
-                <twig:Ui:Action:Button type="submit" variant="secondary">Gerar novos códigos</twig:Ui:Action:Button>
+                <twig:Ui:Action:Button type="submit" variant="secondary" icon="heroicons:arrow-path">Gerar novos códigos</twig:Ui:Action:Button>
             {{ form_end(regenerateForm) }}
             {{ form_start(disableForm, {attr: {'data-controller': 'confirm'}}) }}
                 <h2>Desativar 2FA</h2>
                 <p class="muted text-sm">Sua conta voltará a ser protegida apenas pela senha.</p>
                 {{ form_row(disableForm.currentPassword) }}
-                <twig:Ui:Action:Button variant="danger" type="submit" data-action="confirm#open">Desativar 2FA</twig:Ui:Action:Button>
+                <twig:Ui:Action:Button variant="danger" type="submit" icon="heroicons:shield-exclamation" data-action="confirm#open">Desativar 2FA</twig:Ui:Action:Button>
                 <twig:Ui:Overlay:ConfirmDialog id="disable-2fa" title="Desativar 2FA" message="A autenticação em dois fatores será desligada nesta conta." confirmLabel="Desativar" variant="warning" />
             {{ form_end(disableForm) }}
         </div>
@@ -43,7 +43,7 @@
             {% endif %}
             {{ form_start(form) }}
                 {{ form_row(form.code, {attr: {class: 'input--code'}}) }}
-                <twig:Ui:Action:Button type="submit">Ativar 2FA</twig:Ui:Action:Button>
+                <twig:Ui:Action:Button type="submit" icon="heroicons:shield-check">Ativar 2FA</twig:Ui:Action:Button>
             {{ form_end(form) }}
         {% endif %}
     </twig:Ui:Layout:Panel>

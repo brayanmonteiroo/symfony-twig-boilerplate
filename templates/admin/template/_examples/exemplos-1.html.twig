@@ -4,7 +4,7 @@
         <select class="input" aria-label="Status"><option>Todos os status</option><option>Ativo</option></select>
         {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron'}) }}
     </div>
-    <twig:Ui:Action:Button type="submit" variant="secondary" icon="heroicons:funnel">Filtrar</twig:Ui:Action:Button>
+    <twig:Ui:Action:FilterButton />
 </twig:Ui:Data:FilterBar>
 <twig:Ui:Layout:Panel flush>
     <twig:Ui:Data:Table>

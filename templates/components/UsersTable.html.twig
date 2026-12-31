@@ -28,9 +28,9 @@
             </select>
             {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
-        <twig:Ui:Action:Button variant="secondary" icon="heroicons:funnel" type="submit">Filtrar</twig:Ui:Action:Button>
+        <twig:Ui:Action:FilterButton />
         {% if filtered %}
-            <twig:Ui:Action:Button variant="ghost" icon="heroicons:x-mark" data-action="live#action" data-live-action-param="clearFilters">Limpar</twig:Ui:Action:Button>
+            <twig:Ui:Action:ClearButton data-action="live#action" data-live-action-param="clearFilters" />
         {% endif %}
     </twig:Ui:Data:FilterBar>
 
@@ -47,12 +47,12 @@
             >
                 <twig:block name="actions">
                     {% if is_granted('users.create') %}
-                        <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_users_new')">Novo usuário</twig:Ui:Action:Button>
+                        <twig:Ui:Action:CreateButton :href="path('admin_users_new')" label="Novo usuário" />
                     {% endif %}
                 </twig:block>
             </twig:Ui:Feedback:EmptyState>
         {% else %}
-            <twig:Ui:Data:Table>
+            <twig:Ui:Data:Table columns="users">
                 <twig:block name="headers">
                     <twig:Ui:Data:SortHeader label="Nome" column="name" :sort="tableSort" :direction="tableDirection" />
                     <twig:Ui:Data:SortHeader label="E-mail" column="email" :sort="tableSort" :direction="tableDirection" />
