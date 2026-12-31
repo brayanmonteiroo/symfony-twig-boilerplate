@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus";
 import { realtime } from "../realtime/client.js";
+import { toast } from "../ui/toast.js";
 
 const LABELS = {
     idle: "Tempo real inativo",
@@ -13,6 +14,18 @@ const LABELS = {
 export default class extends Controller {
     connect() {
         this.off = realtime.onStatus((status) => {
+            if (status === "reconnecting" && !realtime.outageTimer && !realtime.outageShown) {
+                realtime.outageTimer = setTimeout(() => {
+                    realtime.outageTimer = null;
+                    realtime.outageShown = true;
+                    toast("Atualizações em tempo real interrompidas. Tentando reconectar...", "warning");
+                }, 10000);
+            } else if (status !== "reconnecting" && status !== "connecting") {
+                clearTimeout(realtime.outageTimer);
+                realtime.outageTimer = null;
+                if (realtime.outageShown && status === "connected") toast("Atualizações em tempo real restabelecidas.", "success");
+                realtime.outageShown = false;
+            }
             this.element.dataset.status = status;
             this.element.title = LABELS[status];
             this.element.setAttribute("aria-label", LABELS[status]);
@@ -23,11 +36,7 @@ export default class extends Controller {
 
     // Eventos com data.notice aparecem como toast em qualquer página.
     notify({ detail }) {
-        const message = detail.data?.notice;
-        const template = document.getElementById("toast-template-info");
-        if (!message || !template) return;
-        const toast = template.content.firstElementChild.cloneNode(true);
-        toast.querySelector(".toast__message").textContent = message;
-        document.getElementById("toasts")?.append(toast);
+        const { notice, noticeVariant } = detail.data ?? {};
+        if (notice) toast(notice, noticeVariant ?? "info");
     }
 }

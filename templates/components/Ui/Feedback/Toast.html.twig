@@ -1,5 +1,5 @@
-{% props variant = 'info', delay = 4000 %}
-<div {{ attributes.defaults({class: 'toast tone-' ~ variant, role: 'status', 'data-controller': 'toast', 'data-toast-delay-value': delay, 'data-action': 'mouseenter->toast#pause mouseleave->toast#resume'}) }}>
+{% props variant = 'info', delay = null %}
+<div {{ attributes.defaults({class: 'toast tone-' ~ variant, role: variant == 'danger' ? 'alert' : 'status', 'data-variant': variant, 'data-controller': 'toast', 'data-toast-delay-value': delay ?? (variant == 'danger' ? 7000 : 4000), 'data-action': 'mouseenter->toast#pause mouseleave->toast#resume'}) }}>
     {{ ux_icon(ui_tone_icon(variant), {'aria-hidden': 'true'}) }}
     <p class="toast__message">{% block content %}{% endblock %}</p>
     <button type="button" class="toast__close" data-action="toast#dismiss" aria-label="Fechar notificação">{{ ux_icon('heroicons:x-mark', {'aria-hidden': 'true'}) }}</button>

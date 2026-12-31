@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\AdminShell\Presentation\Template;
 
 use App\AccessControl\Domain\PermissionName;
+use App\Shared\Presentation\Toast\Toaster;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 final class TemplateController extends AbstractController
 {
+    public function __construct(
+        private readonly Toaster $toaster,
+    ) {
+    }
+
     #[Route('/admin/template', name: 'admin_template', methods: ['GET', 'POST'])]
     #[IsGranted(PermissionName::TemplateView->value)]
     public function __invoke(Request $request): Response
@@ -24,7 +30,7 @@ final class TemplateController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->addFlash('success', 'Formulário de demonstração enviado.');
+            $this->toaster->success('Formulário de demonstração enviado.');
 
             return $this->redirectToRoute('admin_template', ['_fragment' => 'exemplos']);
         }

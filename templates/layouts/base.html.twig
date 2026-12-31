@@ -20,7 +20,7 @@
         {% block importmap %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
     {% endblock %}
 </head>
-<body class="antialiased">
+<body class="antialiased" data-controller="toaster">
 {% block body %}{% endblock %}
 {% include 'partials/flashes.html.twig' %}
 </body>

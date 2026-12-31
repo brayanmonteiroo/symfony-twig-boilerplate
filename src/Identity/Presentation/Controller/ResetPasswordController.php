@@ -9,6 +9,7 @@ use App\Identity\Application\UseCase\ResetPassword;
 use App\Identity\Domain\Exception\InvalidPasswordReset;
 use App\Identity\Presentation\Form\ChangePasswordFormType;
 use App\Identity\Presentation\Form\ResetPasswordRequestFormType;
+use App\Shared\Presentation\Toast\Toaster;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,7 @@ final class ResetPasswordController extends AbstractController
     use ResetPasswordControllerTrait;
 
     public function __construct(
+        private readonly Toaster $toaster,
         private readonly PasswordReset $passwordReset,
         private readonly TranslatorInterface $translator,
     ) {
@@ -38,7 +40,7 @@ final class ResetPasswordController extends AbstractController
             /** @var string $email */
             $email = $form->get('email')->getData();
             if (!$this->passwordReset->request($email, $request->getClientIp() ?? 'unknown')) {
-                $this->addFlash('warning', 'Muitos pedidos de redefinição. Aguarde alguns minutos e tente de novo.');
+                $this->toaster->warning('Muitos pedidos de redefinição. Aguarde alguns minutos e tente de novo.');
 
                 return $this->redirectToRoute('app_forgot_password_request');
             }
@@ -84,12 +86,12 @@ final class ResetPasswordController extends AbstractController
                 $plainPassword = $form->get('plainPassword')->getData();
                 $resetPassword($token, $plainPassword);
                 $this->cleanSessionAfterReset();
-                $this->addFlash('success', 'Senha redefinida com sucesso. Faça login.');
+                $this->toaster->success('Senha redefinida com sucesso. Faça login.');
 
                 return $this->redirectToRoute('app_login');
             }
         } catch (InvalidPasswordReset $e) {
-            $this->addFlash('danger', \sprintf(
+            $this->toaster->danger(\sprintf(
                 '%s - %s',
                 $this->translator->trans(ResetPasswordExceptionInterface::MESSAGE_PROBLEM_VALIDATE, [], 'ResetPasswordBundle'),
                 $this->translator->trans($e->getMessage(), [], 'ResetPasswordBundle'),

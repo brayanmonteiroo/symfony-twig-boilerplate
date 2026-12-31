@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Controller;
 
+use App\Shared\Presentation\Toast\Toaster;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,6 +13,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class SecurityController extends AbstractController
 {
+    public function __construct(
+        private readonly Toaster $toaster,
+    ) {
+    }
+
     #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
     public function login(AuthenticationUtils $authenticationUtils, TranslatorInterface $translator): Response
     {
@@ -21,9 +27,7 @@ final class SecurityController extends AbstractController
 
         $error = $authenticationUtils->getLastAuthenticationError();
         if (null !== $error) {
-            $this->addFlash(
-                'danger',
-                $translator->trans($error->getMessageKey(), $error->getMessageData(), 'security'),
+            $this->toaster->danger($translator->trans($error->getMessageKey(), $error->getMessageData(), 'security'),
             );
         }
 

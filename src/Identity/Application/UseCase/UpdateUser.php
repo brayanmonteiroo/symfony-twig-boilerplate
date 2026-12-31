@@ -96,9 +96,7 @@ final readonly class UpdateUser
             $this->audit->record('update', 'User', $user->getId(), $payload);
 
             if ($rolesBefore !== $rolesAfter) {
-                $this->realtime->publish(Topic::user((int) $user->getId()), new RealtimeEvent('identity.roles_changed', [
-                    'notice' => 'Suas permissões de acesso foram alteradas.',
-                ]));
+                $this->realtime->publish(Topic::user((int) $user->getId()), RealtimeEvent::notice('identity.roles_changed', 'Suas permissões de acesso foram alteradas.', 'warning'));
             }
             if ($rolesBefore !== $rolesAfter || isset($payload['active']) || null !== $hash) {
                 $this->sessions->refresh((int) $user->getId());

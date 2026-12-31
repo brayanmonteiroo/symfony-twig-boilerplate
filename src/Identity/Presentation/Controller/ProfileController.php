@@ -19,6 +19,7 @@ use App\Identity\Presentation\Form\ChangePasswordFormType;
 use App\Identity\Presentation\Form\ConfirmPasswordFormType;
 use App\Identity\Presentation\Form\ProfileFormType;
 use App\Identity\Presentation\Form\TotpEnableFormType;
+use App\Shared\Presentation\Toast\Toaster;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -32,6 +33,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class ProfileController extends AbstractController
 {
+    public function __construct(
+        private readonly Toaster $toaster,
+    ) {
+    }
+
     private const string CODES_KEY = 'identity.recovery_codes';
 
     #[Route('', name: 'admin_profile', methods: ['GET', 'POST'])]
@@ -44,7 +50,7 @@ final class ProfileController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $pending = $updateProfile($user, $input);
-                $this->addFlash('success', $pending ? 'Enviamos um link de confirmação para o novo e-mail.' : 'Perfil atualizado.');
+                $this->toaster->success($pending ? 'Enviamos um link de confirmação para o novo e-mail.' : 'Perfil atualizado.');
 
                 return $this->redirectToRoute('admin_profile');
             } catch (\DomainException $e) {
@@ -63,7 +69,7 @@ final class ProfileController extends AbstractController
         }
 
         $cancel($user);
-        $this->addFlash('success', 'Troca de e-mail cancelada.');
+        $this->toaster->success('Troca de e-mail cancelada.');
 
         return $this->redirectToRoute('admin_profile');
     }
@@ -77,7 +83,7 @@ final class ProfileController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $changePassword($user, $this->field($form, 'currentPassword'), $this->field($form, 'plainPassword'));
-                $this->addFlash('success', 'Senha alterada.');
+                $this->toaster->success('Senha alterada.');
 
                 return $this->redirectToRoute('admin_profile_password');
             } catch (InvalidCurrentPassword $e) {
@@ -100,11 +106,11 @@ final class ProfileController extends AbstractController
             if ($form->isSubmitted() && $form->isValid()) {
                 try {
                     $codes = $enableTotp($user, $this->field($form, 'code'));
-                    $this->addFlash('success', 'Autenticação em dois fatores ativada.');
+                    $this->toaster->success('Autenticação em dois fatores ativada.');
 
                     return $this->showRecoveryCodes($request, $codes);
                 } catch (InvalidTotpCode $e) {
-                    $this->addFlash('danger', $e->getMessage());
+                    $this->toaster->danger($e->getMessage());
                 }
             }
         }
@@ -126,9 +132,9 @@ final class ProfileController extends AbstractController
             if ($form->isSubmitted() && $form->isValid()) {
                 return $this->showRecoveryCodes($request, $regenerate($user, $this->field($form, 'currentPassword')));
             }
-            $this->addFlash('danger', 'Informe sua senha atual.');
+            $this->toaster->danger('Informe sua senha atual.');
         } catch (\DomainException $e) {
-            $this->addFlash('danger', $e->getMessage());
+            $this->toaster->danger($e->getMessage());
         }
 
         return $this->redirectToRoute('admin_profile_2fa');
@@ -141,12 +147,12 @@ final class ProfileController extends AbstractController
         try {
             if ($form->isSubmitted() && $form->isValid()) {
                 $disableTotp($user, $this->field($form, 'currentPassword'));
-                $this->addFlash('success', 'Autenticação em dois fatores desativada.');
+                $this->toaster->success('Autenticação em dois fatores desativada.');
             } else {
-                $this->addFlash('danger', 'Informe sua senha atual.');
+                $this->toaster->danger('Informe sua senha atual.');
             }
         } catch (InvalidCurrentPassword $e) {
-            $this->addFlash('danger', $e->getMessage());
+            $this->toaster->danger($e->getMessage());
         }
 
         return $this->redirectToRoute('admin_profile_2fa');

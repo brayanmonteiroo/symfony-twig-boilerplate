@@ -47,7 +47,7 @@ $this->transaction->run(function () use ($order): void {
 
 - `publishEphemeral()` entrega na hora, sem garantia. Use para sinais como "digitando".
 - `TurboStreamPublisher::publish($topic, 'prepend', 'alvo', 'sales/_item.html.twig', [...])` atualiza um trecho da página.
-- Um evento no tópico `users/{id}` com `data.notice` aparece como toast em qualquer página.
+- `RealtimeEvent::notice($type, $mensagem, 'success')` publicado em `users/{id}` aparece como toast em qualquer página.
 - `RealtimeSessions::refresh($userId)` força o navegador a pedir nova autorização.
 
 Envie apenas o necessário. Quem assina o tópico vê o conteúdo inteiro, inclusive os nomes dos outros tópicos do mesmo evento.

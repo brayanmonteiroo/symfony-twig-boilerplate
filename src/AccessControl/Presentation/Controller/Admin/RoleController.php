@@ -13,6 +13,7 @@ use App\AccessControl\Application\UseCase\UpdateRole;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\PermissionName;
 use App\AccessControl\Presentation\Form\RoleFormType;
+use App\Shared\Presentation\Toast\Toaster;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,8 +24,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/admin/roles')]
 final class RoleController extends AbstractController
 {
-    public function __construct(private readonly ActorProviderInterface $actors)
-    {
+    public function __construct(
+        private readonly Toaster $toaster,
+        private readonly ActorProviderInterface $actors,
+    ) {
     }
 
     #[Route('', name: 'admin_roles_index', methods: ['GET'])]
@@ -46,11 +49,11 @@ final class RoleController extends AbstractController
             try {
                 $createRole($input, $this->actors->current());
             } catch (\DomainException $e) {
-                $this->addFlash('danger', $e->getMessage());
+                $this->toaster->danger($e->getMessage());
 
                 return $this->redirectToRoute('admin_roles_new');
             }
-            $this->addFlash('success', 'Papel criado.');
+            $this->toaster->success('Papel criado.');
 
             return $this->redirectToRoute('admin_roles_index');
         }
@@ -93,7 +96,7 @@ final class RoleController extends AbstractController
         try {
             $guard->assertCanManageRole($actor, $role);
         } catch (\DomainException $e) {
-            $this->addFlash('danger', $e->getMessage());
+            $this->toaster->danger($e->getMessage());
 
             return $this->redirectToRoute('admin_roles_index');
         }
@@ -106,11 +109,11 @@ final class RoleController extends AbstractController
             try {
                 $updateRole($role, $input, $actor);
             } catch (\DomainException $e) {
-                $this->addFlash('danger', $e->getMessage());
+                $this->toaster->danger($e->getMessage());
 
                 return $this->redirectToRoute('admin_roles_index');
             }
-            $this->addFlash('success', 'Papel atualizado.');
+            $this->toaster->success('Papel atualizado.');
 
             return $this->redirectToRoute('admin_roles_index');
         }
@@ -133,9 +136,9 @@ final class RoleController extends AbstractController
 
         try {
             $deleteRole($role, $this->actors->current());
-            $this->addFlash('success', 'Papel excluído.');
+            $this->toaster->success('Papel excluído.');
         } catch (\DomainException $e) {
-            $this->addFlash('danger', $e->getMessage());
+            $this->toaster->danger($e->getMessage());
         }
 
         return $this->redirectToRoute('admin_roles_index');

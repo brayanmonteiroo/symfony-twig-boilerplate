@@ -79,7 +79,7 @@ Checklist obrigatório ao adicionar uma capacidade (ex.: `Cms`, `Billing`, `Cata
 5. **UI** — templates em `templates/admin/{recurso}/`; indexes com Live Component quando houver filtro/paginação; reutilizar os componentes de `templates/components/Ui/` (catálogo em `/admin/template`).
    Visualização, criação e edição de um CRUD usam o mesmo FormType e o mesmo `form.html.twig`; a visualização passa `'readonly' => true`.
 6. **Sidebar** — link em [`templates/partials/sidebar.html.twig`](templates/partials/sidebar.html.twig) guardado por `is_granted('….sidebar')`.
-7. **Formulários** — Form types no módulo; theme global em `templates/form/theme.html.twig`; feedback global só via `addFlash` → toast.
+7. **Formulários** — Form types no módulo; theme global em `templates/form/theme.html.twig`; feedback global só via `Toaster`.
 8. **Auditoria** — `AuditRecorder` em create/update/delete relevantes.
 9. **Doctrine mapping** se houver entidades novas. `src/*/Domain/{Entity,Exception}/` e `src/*/Application/Dto/` já ficam fora dos serviços.
 10. **Testes** — pelo menos caminho feliz de acesso/listagem quando a feature for admin, e um teste por handler assíncrono; use [`AppTestCase`](tests/Support/AppTestCase.php). DB de teste `symfony_twig_testing`.
@@ -140,7 +140,7 @@ Guia completo em [`docs/realtime.md`](docs/realtime.md).
 - Componente novo: crie o template na categoria certa, o estilo em `assets/styles/components/` e um exemplo em `templates/admin/template/`.
 - Ícones: `symfony/ux-icons` (Heroicons; SVGs em `assets/icons/`).
 - Stimulus em `assets/controllers/`: `theme`, `sidebar`, `confirm`, `dialog`, `dropdown`, `toast`, `toaster`, `tabs`, `combobox` e outros. Abra modais com `data-dialog-open="id"`.
-- Feedback de ações: `addFlash('success'|'danger'|'warning'|'info')` → toast centro-bottom. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
+- Feedback de ações: injete `App\Shared\Presentation\Toast\Toaster` e chame `success()`, `danger()`, `warning()` ou `info()`. Em Live Components use `dispatchBrowserEvent('toast', ['variant' => 'success', 'message' => '...'])`; no JS, `toast()` de `assets/ui/toast.js` ou `data-action="toaster#show"`; em tempo real, `RealtimeEvent::notice()`. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
 - Auditoria via `AuditRecorder` nos CRUDs relevantes.
 - Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view` para leitura e `messenger.manage` para ações.

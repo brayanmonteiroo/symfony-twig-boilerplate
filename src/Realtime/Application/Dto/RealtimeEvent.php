@@ -18,4 +18,14 @@ final readonly class RealtimeEvent
         public int $version = 1,
     ) {
     }
+
+    /**
+     * Evento que aparece como toast em qualquer página do usuário.
+     *
+     * @param 'success'|'danger'|'warning'|'info' $variant
+     */
+    public static function notice(string $type, string $message, string $variant = 'info'): self
+    {
+        return new self($type, ['notice' => $message, 'noticeVariant' => $variant]);
+    }
 }

@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus";
 import { realtime } from "../realtime/client.js";
+import { toast } from "../ui/toast.js";
 
 export default class extends Controller {
     static targets = ["input", "members", "log", "typing"];
@@ -11,7 +12,7 @@ export default class extends Controller {
             await realtime.send("template.send", { text: this.inputTarget.value });
             this.inputTarget.value = "";
         } catch (error) {
-            this.typingTarget.textContent = error.message;
+            toast(error.message, "danger");
         }
     }
 

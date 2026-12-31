@@ -54,6 +54,8 @@ final class AccountTest extends AppTestCase
 
         $this->client->request('GET', preg_replace('/expires=\d+/', 'expires=9999999999', $link) ?? '');
         self::assertResponseRedirects('/login');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('#toasts [data-variant="danger"]', 'Este link é inválido.');
         self::assertFalse($this->reloadUser($user)->isVerified());
 
         $this->client->request('GET', $link);
