@@ -1,0 +1,8 @@
+{% props label, icon = null, iconOnly = false, align = 'right', variant = 'secondary', size = 'md' %}
+<div {{ attributes.defaults({class: 'dropdown', 'data-controller': 'dropdown', 'data-action': 'keydown->dropdown#keydown'}) }}>
+    <button type="button" class="btn btn--{{ variant }} btn--{{ size }}{{ iconOnly ? ' btn--icon' }}" data-dropdown-target="button" data-action="dropdown#toggle" aria-expanded="false" aria-haspopup="menu"{% if iconOnly %} aria-label="{{ label }}"{% endif %}>
+        {% if icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}
+        {% if not iconOnly %}<span class="dropdown__label">{{ label }}</span>{{ ux_icon('heroicons:chevron-down', {class: 'dropdown__chevron', 'aria-hidden': 'true'}) }}{% endif %}
+    </button>
+    <div class="dropdown__menu dropdown__menu--{{ align }}" data-dropdown-target="menu" role="menu" hidden>{% block content %}{% endblock %}</div>
+</div>

@@ -42,6 +42,10 @@ final class PermissionCatalog
                 PermissionName::MessengerView,
                 PermissionName::MessengerSidebar,
             ],
+            'Template' => [
+                PermissionName::TemplateView,
+                PermissionName::TemplateSidebar,
+            ],
         ];
     }
 

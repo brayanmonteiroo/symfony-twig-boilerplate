@@ -1,0 +1,2 @@
+{% props name, src = null, size = 'md' %}
+<span {{ attributes.defaults({class: 'avatar avatar--' ~ size, title: name, role: 'img', 'aria-label': name}) }}>{% if src %}<img src="{{ src }}" alt="">{% else %}{{ ui_initials(name) }}{% endif %}</span>

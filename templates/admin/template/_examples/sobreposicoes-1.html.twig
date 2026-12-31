@@ -1,0 +1,17 @@
+<twig:Ui:Action:Button variant="secondary" data-dialog-open="demo-modal">Abrir modal</twig:Ui:Action:Button>
+<twig:Ui:Overlay:Modal id="demo-modal" title="Convidar pessoa" description="Ela receberá um convite por e-mail.">
+    <div class="form">
+        <twig:Ui:Form:Input name="convite" type="email" label="E-mail" />
+        <twig:Ui:Form:Select name="papel" label="Papel" :options="{leitor: 'Leitor', editor: 'Editor'}" />
+    </div>
+    <twig:block name="footer">
+        <twig:Ui:Action:Button variant="secondary" data-dialog-close>Cancelar</twig:Ui:Action:Button>
+        <twig:Ui:Action:Button data-dialog-close data-action="toaster#show" data-toaster-variant-param="success" data-toaster-message-param="Convite enviado.">Enviar convite</twig:Ui:Action:Button>
+    </twig:block>
+</twig:Ui:Overlay:Modal>
+
+<twig:Ui:Action:Button variant="secondary" data-dialog-open="demo-drawer">Abrir drawer</twig:Ui:Action:Button>
+<twig:Ui:Overlay:Drawer id="demo-drawer" title="Detalhes do pedido">
+    <twig:Ui:Data:DescriptionList layout="rows" :items="{Pedido: '#4821', Cliente: 'Ana Lima', Total: 'R$ 320,00'}" />
+    <twig:block name="footer"><twig:Ui:Action:Button data-dialog-close>Fechar</twig:Ui:Action:Button></twig:block>
+</twig:Ui:Overlay:Drawer>

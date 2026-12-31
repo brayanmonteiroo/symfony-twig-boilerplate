@@ -1,0 +1,3 @@
+{% props name %}
+{% set tabs = inject('tabs') %}
+<div {{ attributes.defaults({class: 'tabs__panel', role: 'tabpanel', id: tabs.id ~ '-' ~ name ~ '-panel', 'aria-labelledby': tabs.id ~ '-' ~ name, tabindex: 0, hidden: name != tabs.active, 'data-tabs-target': 'panel'}) }}>{% block content %}{% endblock %}</div>

@@ -1,0 +1,12 @@
+{% props variant = 'primary', size = 'md', href = null, type = 'button', icon = null, iconRight = null, loading = false, disabled = false, block = false %}
+{% set classes = 'btn btn--' ~ variant ~ ' btn--' ~ size ~ (block ? ' btn--block') %}
+{% set inner %}
+    {% if loading %}<span class="spinner spinner--sm" aria-hidden="true"></span>{% elseif icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}
+    {% block content %}{% endblock %}
+    {% if iconRight %}{{ ux_icon(iconRight, {'aria-hidden': 'true'}) }}{% endif %}
+{% endset %}
+{% if href %}
+    <a {{ attributes.defaults({class: classes, href: disabled ? null : href, 'aria-disabled': disabled ? 'true' : null, role: disabled ? 'link' : null}) }}>{{ inner }}</a>
+{% else %}
+    <button {{ attributes.defaults({class: classes, type: type, disabled: disabled or loading, 'aria-busy': loading ? 'true' : null}) }}>{{ inner }}</button>
+{% endif %}

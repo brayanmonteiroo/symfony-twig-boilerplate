@@ -1,0 +1,11 @@
+{% props label, title = null, icon = null, align = 'left', variant = 'secondary' %}
+{% set id = ui_id('popover') %}
+<div {{ attributes.defaults({class: 'popover', 'data-controller': 'dropdown', 'data-action': 'keydown->dropdown#keydown'}) }}>
+    <button type="button" class="btn btn--{{ variant }}" data-dropdown-target="button" data-action="dropdown#toggle" aria-expanded="false" aria-controls="{{ id }}">
+        {% if icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}{{ label }}
+    </button>
+    <div class="popover__panel popover__panel--{{ align }}" id="{{ id }}" role="dialog" aria-label="{{ title ?? label }}" data-dropdown-target="menu" hidden>
+        {% if title %}<p class="popover__title">{{ title }}</p>{% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</div>

@@ -1,0 +1,9 @@
+{% props items, current = 1 %}
+<ol {{ attributes.defaults({class: 'steps'}) }}>
+    {% for item in items %}
+        <li class="steps__item{{ loop.index < current ? ' is-done' : (loop.index == current ? ' is-current') }}"{% if loop.index == current %} aria-current="step"{% endif %}>
+            <span class="steps__marker">{% if loop.index < current %}{{ ux_icon('heroicons:check', {'aria-label': 'Concluída'}) }}{% else %}{{ loop.index }}{% endif %}</span>
+            <span class="steps__label">{{ item }}</span>
+        </li>
+    {% endfor %}
+</ol>

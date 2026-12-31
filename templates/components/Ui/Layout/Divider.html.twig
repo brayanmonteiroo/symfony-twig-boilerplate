@@ -1,0 +1,3 @@
+{% props label = null %}
+{% if label %}<div {{ attributes.defaults({class: 'divider--label', role: 'separator'}) }}>{{ label }}</div>
+{% else %}<hr {{ attributes.defaults({class: 'divider'}) }}>{% endif %}

@@ -1,0 +1,2 @@
+{% props variant = 'neutral', solid = false, dot = false, icon = null %}
+<span {{ attributes.defaults({class: 'badge tone-' ~ variant ~ (solid ? ' badge--solid') ~ (dot ? ' badge--dot')}) }}>{% if icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}{% block content %}{% endblock %}</span>

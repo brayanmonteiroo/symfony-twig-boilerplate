@@ -1,6 +1,0 @@
-{% props flush = false %}
-
-{% set extraClass = attributes.render('class') %}
-<section {{ attributes.without('class') }} class="panel{{ flush ? ' panel-flush' : '' }}{{ extraClass ? ' ' ~ extraClass : '' }}">
-    {% block content %}{% endblock %}
-</section>

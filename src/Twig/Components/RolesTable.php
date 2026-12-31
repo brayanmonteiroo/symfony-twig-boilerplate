@@ -7,6 +7,7 @@ namespace App\Twig\Components;
 use App\AccessControl\Domain\PermissionName;
 use App\AccessControl\Infrastructure\Persistence\RoleRepository;
 use App\Shared\Application\PaginatedResult;
+use App\Twig\Live\PaginatesTrait;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -18,6 +19,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 final class RolesTable
 {
     use DefaultActionTrait;
+    use PaginatesTrait;
 
     private const int PER_PAGE = 15;
 
@@ -65,18 +67,6 @@ final class RolesTable
     {
         $this->q = '';
         $this->page = 1;
-    }
-
-    #[LiveAction]
-    public function previousPage(): void
-    {
-        $this->page = max(1, $this->page - 1);
-    }
-
-    #[LiveAction]
-    public function nextPage(): void
-    {
-        $this->page = min($this->getResult()->totalPages(), $this->page + 1);
     }
 
     private function normalizedQuery(): ?string

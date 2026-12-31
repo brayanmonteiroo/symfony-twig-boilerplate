@@ -25,6 +25,7 @@ final class AdminUserFactory
     ): User {
         $existing = $em->getRepository(User::class)->findOneBy(['email' => $email]);
         if ($existing instanceof User) {
+            self::syncPermissions($em);
             if (!$existing->isActive()) {
                 $existing->setIsActive(true);
                 $em->flush();
@@ -61,5 +62,22 @@ final class AdminUserFactory
         $em->flush();
 
         return $user;
+    }
+
+    private static function syncPermissions(EntityManagerInterface $em): void
+    {
+        $role = $em->getRepository(Role::class)->findOneBy(['name' => RoleName::Administrator->value]);
+        if (!$role instanceof Role) {
+            return;
+        }
+        foreach (PermissionName::cases() as $permissionName) {
+            $permission = $em->getRepository(Permission::class)->findOneBy(['name' => $permissionName->value]);
+            if (!$permission instanceof Permission) {
+                $permission = new Permission($permissionName->value, $permissionName->label());
+                $em->persist($permission);
+            }
+            $role->addPermission($permission);
+        }
+        $em->flush();
     }
 }

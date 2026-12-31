@@ -1,0 +1,15 @@
+{% props title = null, description = null, flush = false %}
+{% set footer %}{% block footer %}{% endblock %}{% endset %}
+<section {{ attributes.defaults({class: 'panel' ~ (flush ? ' panel--flush')}) }}>
+    {% if title %}
+        <header class="panel__header">
+            <div>
+                <h2 class="panel__title">{{ title }}</h2>
+                {% if description %}<p class="panel__description">{{ description }}</p>{% endif %}
+            </div>
+            {% block actions %}{% endblock %}
+        </header>
+    {% endif %}
+    {% block content %}{% endblock %}
+    {% if footer|trim %}<footer class="panel__footer">{{ footer }}</footer>{% endif %}
+</section>

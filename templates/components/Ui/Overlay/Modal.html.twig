@@ -1,0 +1,13 @@
+{% props id, title, description = null, size = 'md' %}
+{# Abra com data-dialog-open="id" e feche com data-dialog-close. #}
+<dialog {{ attributes.defaults({class: 'dialog dialog--' ~ size, id: id, 'aria-labelledby': id ~ '-title', 'data-controller': 'dialog', 'data-action': 'click->dialog#backdrop'}) }}>
+    <header class="dialog__header">
+        <div>
+            <h2 class="dialog__title" id="{{ id }}-title">{{ title }}</h2>
+            {% if description %}<p class="dialog__description">{{ description }}</p>{% endif %}
+        </div>
+        <twig:Ui:Action:IconButton icon="heroicons:x-mark" label="Fechar" data-action="dialog#close" />
+    </header>
+    <div class="dialog__body">{% block content %}{% endblock %}</div>
+    <footer class="dialog__footer">{% block footer %}{% endblock %}</footer>
+</dialog>

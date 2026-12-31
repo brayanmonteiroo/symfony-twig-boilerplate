@@ -4,8 +4,9 @@
 
 {% block guest_content %}
     <h1>Definir nova senha</h1>
-    {{ form_start(resetForm, {attr: {class: 'form-grid'}}) }}
+    <p>Use pelo menos 8 caracteres.</p>
+    {{ form_start(resetForm) }}
         {{ form_row(resetForm.plainPassword) }}
-        <button class="btn" type="submit">Salvar senha</button>
+        <twig:Ui:Action:Button type="submit" block>Salvar senha</twig:Ui:Action:Button>
     {{ form_end(resetForm) }}
 {% endblock %}

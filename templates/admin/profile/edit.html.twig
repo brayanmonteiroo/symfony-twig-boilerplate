@@ -7,22 +7,22 @@
         { label: 'Painel', href: path('admin_dashboard') },
         { label: 'Meu perfil' },
     ] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="Meu perfil">
+    <twig:Ui:Layout:PageHeader title="Meu perfil">
         <twig:block name="actions">
-            <a class="btn btn-secondary" href="{{ path('admin_profile_password') }}">Senha</a>
-            <a class="btn btn-secondary" href="{{ path('admin_profile_2fa') }}">2FA</a>
+            <twig:Ui:Action:Button variant="secondary" :href="path('admin_profile_password')">Senha</twig:Ui:Action:Button>
+            <twig:Ui:Action:Button variant="secondary" :href="path('admin_profile_2fa')">2FA</twig:Ui:Action:Button>
         </twig:block>
-    </twig:PageHeader>
+    </twig:Ui:Layout:PageHeader>
 
-    <twig:Panel class="form-panel">
-        {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+    <twig:Ui:Layout:Panel>
+        {{ form_start(form) }}
             {{ form_row(form.name) }}
             {{ form_row(form.email) }}
-            <button class="btn" type="submit">Salvar</button>
+            <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
         {{ form_end(form) }}
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 {% endblock %}

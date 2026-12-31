@@ -1,0 +1,15 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, length = 6 %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <div class="otp" role="group" aria-label="{{ label ?? 'Código de verificação' }}" data-controller="otp">
+        <input type="hidden" name="{{ name }}" data-otp-target="input">
+        {% for i in 1..length %}
+            <input {{ attributes.defaults({class: 'input', type: 'text', inputmode: 'numeric', maxlength: 1, autocomplete: i == 1 ? 'one-time-code' : 'off', id: i == 1 ? id : null, disabled: disabled, 'aria-label': 'Dígito ' ~ i, 'aria-invalid': attrs['aria-invalid'], 'aria-describedby': describedby, 'data-otp-target': 'digit', 'data-action': 'input->otp#input keydown->otp#keydown paste->otp#paste focus->otp#focus'}) }}>
+        {% endfor %}
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

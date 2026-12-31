@@ -22,7 +22,7 @@ src/
   Identity/        # User, auth, reset password, perfil, 2FA
   AccessControl/   # Role, Permission, PermissionName, PermissionCatalog, PermissionVoter
   Audit/           # AuditLog + AuditRecorder
-  AdminShell/      # Dashboard + MessengerMonitorController (casca do admin)
+  AdminShell/      # Dashboard, MessengerMonitorController e catálogo Template (casca do admin)
   Twig/            # Twig Components / Live Components reutilizáveis (UI)
   DataFixtures/    # seeds (fora dos módulos de domínio)
   Kernel.php       # permanece na raiz
@@ -73,7 +73,7 @@ Checklist obrigatório ao adicionar uma capacidade (ex.: `Cms`, `Billing`, `Cata
 2. **Permissões** em [`PermissionName`](src/AccessControl/Domain/PermissionName.php) (`recurso.acao`, inclua `*.sidebar` se entrar no menu) + grupo em [`PermissionCatalog`](src/AccessControl/Application/PermissionCatalog.php) + labels.
 3. **Sincronização** — `app:permissions:sync` ([`SyncPermissions`](src/AccessControl/Application/UseCase/SyncPermissions.php)) lê o catálogo e mantém o papel Administrator completo. Roda no deploy e nas fixtures; não há passo manual.
 4. **Casos de uso e controllers** — escrita em `Application/UseCase/`; controllers finos em `Presentation/Controller/Admin/` com `#[Route]` + `#[IsGranted(PermissionName::...->value)]`.
-5. **UI** — templates em `templates/admin/{recurso}/`; indexes com Live Component quando houver filtro/paginação; reutilizar Twig Components (`PageHeader`, `Panel`, `DataTable`, …).
+5. **UI** — templates em `templates/admin/{recurso}/`; indexes com Live Component quando houver filtro/paginação; reutilizar os componentes de `templates/components/Ui/` (catálogo em `/admin/template`).
 6. **Sidebar** — link em [`templates/partials/sidebar.html.twig`](templates/partials/sidebar.html.twig) guardado por `is_granted('….sidebar')`.
 7. **Formulários** — Form types no módulo; theme global em `templates/form/theme.html.twig`; feedback global só via `addFlash` → toast.
 8. **Auditoria** — `AuditRecorder` em create/update/delete relevantes.
@@ -117,12 +117,13 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - Controllers finos com `#[Route]` e `#[IsGranted('permission.slug')]` (preferir `PermissionName::X->value`).
 - Autorização por **permissões** (slugs), não só `ROLE_*`. O voter é `PermissionVoter`.
 - UI em **português (pt_BR)**. Locale padrão: `pt_BR`.
-- CSS: Tailwind v4 em [`assets/styles/app.css`](assets/styles/app.css) (`@import "tailwindcss"` + `@theme` + `@layer components`). Tokens light/dark via `data-theme` / classe `dark`. Binary pinado em [`config/packages/symfonycasts_tailwind.yaml`](config/packages/symfonycasts_tailwind.yaml).
+- CSS: Tailwind v4. [`assets/styles/app.css`](assets/styles/app.css) só importa `tokens.css`, `base.css`, `layout.css` e `components/*.css`. Cores e medidas ficam em `tokens.css` (variáveis `--ui-*`), com tema claro e escuro via `data-theme`. Binary pinado em [`config/packages/symfonycasts_tailwind.yaml`](config/packages/symfonycasts_tailwind.yaml).
 - Dev: `php bin/console tailwind:build --watch` (workspace Docker). Prod/CI: `php bin/console tailwind:build --minify` (ou `composer assets:build`).
-- UI admin via Twig Components (`PageHeader`, `Breadcrumb`, `Panel`, `EmptyState`, `DataTable`, `Pagination`, `ConfirmDialog`) + Live Components nas indexes. Breadcrumb no header via `{% block page_breadcrumb %}`. Preferir utilitários Tailwind e classes de `@layer components` existentes; skill do projeto: `.cursor/skills/tailwind-twig-admin`.
+- UI via Twig Components em `templates/components/Ui/{Action,Form,Feedback,Overlay,Navigation,Layout,Data}/`, usados como `<twig:Ui:Action:Button variant="secondary">`. Props comuns: `variant`, `size`, `disabled`. Visual sóbrio, sem gradientes. Breadcrumb no header via `{% block page_breadcrumb %}`. Guia: `.cursor/skills/tailwind-twig-admin`.
+- Componente novo: crie o template na categoria certa, o estilo em `assets/styles/components/` e um exemplo em `templates/admin/template/`.
 - Ícones: `symfony/ux-icons` (Heroicons; SVGs em `assets/icons/`).
-- Stimulus: `theme`, `confirm`, `toast`, `sidebar`, `dropdown`, `password-visibility`.
-- Feedback ao usuário: `addFlash('success'|'danger'|'warning'|'info')` → toast centro-bottom (nunca alerta inline na página). Erros de campo no form.
+- Stimulus em `assets/controllers/`: `theme`, `sidebar`, `confirm`, `dialog`, `dropdown`, `toast`, `toaster`, `tabs`, `combobox` e outros. Abra modais com `data-dialog-open="id"`.
+- Feedback de ações: `addFlash('success'|'danger'|'warning'|'info')` → toast centro-bottom. `Ui:Feedback:Alert` só para avisos fixos de contexto. Erros de campo no form.
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
 - Auditoria via `AuditRecorder` nos CRUDs relevantes.
 - Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view`.

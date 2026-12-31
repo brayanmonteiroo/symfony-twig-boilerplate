@@ -1,0 +1,17 @@
+{{ form_start(form, {action: path('admin_template', {_fragment: 'exemplos'}), attr: {novalidate: 'novalidate'}}) }}
+    <div class="form__grid">
+        {{ form_row(form.name) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.password) }}
+        {{ form_row(form.team) }}
+        {{ form_row(form.start) }}
+        {{ form_row(form.seats) }}
+        {{ form_row(form.budget) }}
+        {{ form_row(form.volume) }}
+    </div>
+    {{ form_rest(form) }}
+    <div class="form__actions">
+        <twig:Ui:Action:Button type="reset" variant="secondary">Limpar</twig:Ui:Action:Button>
+        <twig:Ui:Action:Button type="submit">Salvar projeto</twig:Ui:Action:Button>
+    </div>
+{{ form_end(form) }}

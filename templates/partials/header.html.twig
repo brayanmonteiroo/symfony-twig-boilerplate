@@ -1,61 +1,19 @@
 <header class="admin-header">
-    <div class="admin-header__left cluster">
-        <button
-            type="button"
-            class="btn-icon sidebar-toggle"
-            data-sidebar-target="toggle"
-            data-action="sidebar#toggle"
-            aria-controls="admin-sidebar"
-            aria-expanded="true"
-            aria-label="Recolher menu"
-        >
-            {{ ux_icon('heroicons:bars-3') }}
-        </button>
-        <div class="admin-header__heading min-w-0">
-            {{ page_breadcrumb|default('') }}
-        </div>
+    <div class="admin-header__left">
+        <twig:Ui:Action:IconButton icon="heroicons:bars-3" label="Recolher menu" data-sidebar-target="toggle" data-action="sidebar#toggle" aria-controls="admin-sidebar" aria-expanded="true" />
+        <div class="admin-header__heading">{{ page_breadcrumb|default('') }}</div>
     </div>
-    <div class="admin-header__right cluster">
-        <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">
-            <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">{{ ux_icon('heroicons:moon') }}</span>
-            <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
-        </button>
+    <div class="admin-header__right">
+        <twig:Ui:Action:ThemeToggle />
         {% if app.user %}
-            <div class="dropdown" data-controller="dropdown">
-                <button
-                    type="button"
-                    class="dropdown__trigger"
-                    data-dropdown-target="button"
-                    data-action="dropdown#toggle"
-                    aria-expanded="false"
-                    aria-haspopup="menu"
-                >
-                    <span class="dropdown__name">{{ app.user.name }}</span>
-                    {{ ux_icon('heroicons:chevron-down', {class: 'dropdown__chevron'}) }}
-                </button>
-                <div class="dropdown__menu" data-dropdown-target="menu" role="menu" hidden>
-                    <a class="dropdown__item" role="menuitem" href="{{ path('admin_profile') }}">
-                        {{ ux_icon('heroicons:user-circle') }}
-                        Meu perfil
-                    </a>
-                    <form
-                        class="contents"
-                        action="{{ path('app_logout') }}"
-                        method="post"
-                        data-turbo="false"
-                    >
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
-                        <button
-                            type="submit"
-                            class="dropdown__item dropdown__item--danger w-full text-left"
-                            role="menuitem"
-                        >
-                            {{ ux_icon('heroicons:arrow-right-on-rectangle') }}
-                            Sair
-                        </button>
-                    </form>
-                </div>
-            </div>
+            <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" icon="heroicons:user-circle">
+                <twig:Ui:Overlay:DropdownItem :href="path('admin_profile')" icon="heroicons:user-circle">Meu perfil</twig:Ui:Overlay:DropdownItem>
+                <twig:Ui:Overlay:DropdownSeparator />
+                <form action="{{ path('app_logout') }}" method="post" data-turbo="false">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                    <twig:Ui:Overlay:DropdownItem type="submit" variant="danger" icon="heroicons:arrow-right-on-rectangle">Sair</twig:Ui:Overlay:DropdownItem>
+                </form>
+            </twig:Ui:Overlay:Dropdown>
         {% endif %}
     </div>
 </header>

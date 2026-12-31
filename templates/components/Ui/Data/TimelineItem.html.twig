@@ -1,0 +1,6 @@
+{% props title, meta = null, variant = null %}
+<li {{ attributes.defaults({class: 'timeline__item' ~ (variant ? ' tone-' ~ variant)}) }}>
+    <p class="timeline__title">{{ title }}</p>
+    {% if meta %}<p class="timeline__meta">{{ meta }}</p>{% endif %}
+    {% block content %}{% endblock %}
+</li>

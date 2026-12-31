@@ -63,13 +63,13 @@ final class AdminCrudTest extends AppTestCase
 
         $this->submit('/admin/users/'.$user->getId().'/edit', 'Salvar', ['user_form[name]' => 'Outro', 'user_form[email]' => 'ADMIN@example.com']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form.form-grid', 'Este e-mail já está em uso.');
+        self::assertSelectorTextContains('form.form', 'Este e-mail já está em uso.');
         self::assertSame($original, $this->reloadUser($user)->getName());
 
         $this->submit('/admin/users/new', 'Salvar', ['user_form[name]' => '', 'user_form[email]' => '']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form.form-grid', 'Informe a senha.');
-        self::assertSelectorTextContains('form.form-grid', 'Informe o nome.');
+        self::assertSelectorTextContains('form.form', 'Informe a senha.');
+        self::assertSelectorTextContains('form.form', 'Informe o nome.');
     }
 
     public function testCannotDeleteOwnAccount(): void
@@ -102,7 +102,7 @@ final class AdminCrudTest extends AppTestCase
 
         $this->submit('/admin/roles/new', 'Salvar', ['role_form[name]' => $name, 'role_form[label]' => 'Duplicado']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form.form-grid', 'Este identificador já está em uso.');
+        self::assertSelectorTextContains('form.form', 'Este identificador já está em uso.');
 
         $this->submit("/admin/roles/$id/edit", 'Salvar', ['role_form[label]' => $name.' editado']);
         self::assertResponseRedirects('/admin/roles');
@@ -120,6 +120,17 @@ final class AdminCrudTest extends AppTestCase
         $this->submitDelete('/admin/roles?q='.$name, "/admin/roles/$id");
         self::assertNull($this->findRole($name));
         $this->assertAudited('delete', 'Role', $id);
+    }
+
+    public function testDetailAndFilteredPagesRender(): void
+    {
+        $role = $this->createRole();
+        $user = $this->createUser($role);
+
+        foreach (['/admin/users/'.$user->getId(), '/admin/roles/'.$role->getId(), '/admin/users?q=inexistente-xyz', '/admin/roles?q=inexistente-xyz', '/admin/audits?q=inexistente-xyz'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+        }
     }
 
     public function testUserWithoutPermissionIsForbidden(): void

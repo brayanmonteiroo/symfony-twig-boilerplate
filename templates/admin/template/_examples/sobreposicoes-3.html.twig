@@ -1,0 +1,17 @@
+<twig:Ui:Overlay:Dropdown label="Ações" align="left">
+    <twig:Ui:Overlay:DropdownItem icon="heroicons:pencil-square">Editar</twig:Ui:Overlay:DropdownItem>
+    <twig:Ui:Overlay:DropdownItem icon="heroicons:document-duplicate">Duplicar</twig:Ui:Overlay:DropdownItem>
+    <twig:Ui:Overlay:DropdownItem icon="heroicons:lock-closed" disabled>Bloquear</twig:Ui:Overlay:DropdownItem>
+    <twig:Ui:Overlay:DropdownSeparator />
+    <twig:Ui:Overlay:DropdownItem icon="heroicons:trash" variant="danger">Excluir</twig:Ui:Overlay:DropdownItem>
+</twig:Ui:Overlay:Dropdown>
+<twig:Ui:Overlay:Dropdown label="Mais ações" icon="heroicons:ellipsis-vertical" iconOnly align="left">
+    <twig:Ui:Overlay:DropdownItem>Exportar</twig:Ui:Overlay:DropdownItem>
+    <twig:Ui:Overlay:DropdownItem>Imprimir</twig:Ui:Overlay:DropdownItem>
+</twig:Ui:Overlay:Dropdown>
+<twig:Ui:Overlay:Popover label="Popover" title="Como calculamos" icon="heroicons:information-circle">
+    <p class="muted">A média considera os últimos 30 dias de atividade.</p>
+</twig:Ui:Overlay:Popover>
+<twig:Ui:Overlay:Tooltip text="Baixar relatório em PDF">
+    <twig:Ui:Action:IconButton icon="heroicons:arrow-down-tray" label="Baixar" variant="secondary" size="md" />
+</twig:Ui:Overlay:Tooltip>

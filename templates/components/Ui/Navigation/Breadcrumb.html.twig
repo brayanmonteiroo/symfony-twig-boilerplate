@@ -1,0 +1,17 @@
+{% props items = [] %}
+{% if items is not empty %}
+<nav {{ attributes.defaults({class: 'breadcrumb', 'aria-label': 'Trilha de navegação'}) }}>
+    <ol class="breadcrumb__list">
+        {% for item in items %}
+            <li class="breadcrumb__item">
+                {% if not loop.last and item.href ?? null %}
+                    <a class="breadcrumb__link" href="{{ item.href }}">{{ item.label }}</a>
+                {% else %}
+                    <span class="breadcrumb__current"{% if loop.last %} aria-current="page"{% endif %}>{{ item.label }}</span>
+                {% endif %}
+                {% if not loop.last %}{{ ux_icon('heroicons:chevron-right', {'aria-hidden': 'true'}) }}{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>
+{% endif %}

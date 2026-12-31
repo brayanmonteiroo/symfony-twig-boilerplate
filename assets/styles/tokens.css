@@ -1,0 +1,159 @@
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Para retematizar o sistema, altere apenas os valores --ui-* abaixo. */
+:root,
+[data-theme="light"] {
+    color-scheme: light;
+    --ui-canvas: #ecebe8;
+    --ui-surface: #f5f4f1;
+    --ui-soft: #e3e2de;
+    --ui-ink: #232325;
+    --ui-muted: #5c5c58;
+    --ui-line: #d3d2cd;
+    --ui-line-strong: #85857f;
+    --ui-focus: #3a5a7c;
+    --ui-primary: #26262a;
+    --ui-primary-hover: #3d3d42;
+    --ui-primary-soft: #e3e2de;
+    --ui-on-primary: #f5f4f1;
+    --ui-danger: #a33a32;
+    --ui-danger-hover: #8a2f28;
+    --ui-danger-soft: #f0dedb;
+    --ui-on-danger: #f5f4f1;
+    --ui-success: #35663f;
+    --ui-success-hover: #2a5333;
+    --ui-success-soft: #dfe8df;
+    --ui-on-success: #f5f4f1;
+    --ui-warning: #85561a;
+    --ui-warning-hover: #6e4614;
+    --ui-warning-soft: #efe4d2;
+    --ui-on-warning: #f5f4f1;
+    --ui-info: #3a5a7c;
+    --ui-info-hover: #2e4a68;
+    --ui-info-soft: #dde5ed;
+    --ui-on-info: #f5f4f1;
+    --ui-overlay: rgb(35 35 37 / 0.45);
+    --ui-shadow: 0 4px 16px rgb(35 35 37 / 0.12);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --ui-canvas: #1a1a1c;
+    --ui-surface: #222224;
+    --ui-soft: #2c2c2f;
+    --ui-ink: #e6e5e1;
+    --ui-muted: #a3a3a0;
+    --ui-line: #38383b;
+    --ui-line-strong: #77777a;
+    --ui-focus: #93b1d1;
+    --ui-primary: #e4e3df;
+    --ui-primary-hover: #cfcec9;
+    --ui-primary-soft: #2c2c2f;
+    --ui-on-primary: #1a1a1c;
+    --ui-danger: #e08a82;
+    --ui-danger-hover: #eaa198;
+    --ui-danger-soft: #3a2624;
+    --ui-on-danger: #1a1a1c;
+    --ui-success: #8dbb95;
+    --ui-success-hover: #a3c9a9;
+    --ui-success-soft: #243026;
+    --ui-on-success: #1a1a1c;
+    --ui-warning: #d6ad72;
+    --ui-warning-hover: #e0bd8a;
+    --ui-warning-soft: #362d20;
+    --ui-on-warning: #1a1a1c;
+    --ui-info: #93b1d1;
+    --ui-info-hover: #a9c1dc;
+    --ui-info-soft: #252e38;
+    --ui-on-info: #1a1a1c;
+    --ui-overlay: rgb(0 0 0 / 0.6);
+    --ui-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+}
+
+:root {
+    --ui-radius-sm: 4px;
+    --ui-radius: 6px;
+    --ui-radius-lg: 8px;
+    --ui-control-sm: 2rem;
+    --ui-control: 2.375rem;
+    --ui-control-lg: 2.75rem;
+    --ui-sidebar: 240px;
+    --ui-sidebar-collapsed: 64px;
+    --ui-header: 56px;
+    --ui-ease: 120ms ease;
+}
+
+@theme inline {
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --color-canvas: var(--ui-canvas);
+    --color-surface: var(--ui-surface);
+    --color-soft: var(--ui-soft);
+    --color-ink: var(--ui-ink);
+    --color-muted: var(--ui-muted);
+    --color-line: var(--ui-line);
+    --color-line-strong: var(--ui-line-strong);
+    --color-focus: var(--ui-focus);
+    --color-primary: var(--ui-primary);
+    --color-primary-hover: var(--ui-primary-hover);
+    --color-primary-soft: var(--ui-primary-soft);
+    --color-on-primary: var(--ui-on-primary);
+    --color-danger: var(--ui-danger);
+    --color-danger-hover: var(--ui-danger-hover);
+    --color-danger-soft: var(--ui-danger-soft);
+    --color-on-danger: var(--ui-on-danger);
+    --color-success: var(--ui-success);
+    --color-success-hover: var(--ui-success-hover);
+    --color-success-soft: var(--ui-success-soft);
+    --color-on-success: var(--ui-on-success);
+    --color-warning: var(--ui-warning);
+    --color-warning-hover: var(--ui-warning-hover);
+    --color-warning-soft: var(--ui-warning-soft);
+    --color-on-warning: var(--ui-on-warning);
+    --color-info: var(--ui-info);
+    --color-info-hover: var(--ui-info-hover);
+    --color-info-soft: var(--ui-info-soft);
+    --color-on-info: var(--ui-on-info);
+    --radius-sm: var(--ui-radius-sm);
+    --radius-md: var(--ui-radius);
+    --radius-lg: var(--ui-radius-lg);
+}
+
+@layer components {
+    .tone-neutral {
+        --tone: var(--ui-muted);
+        --tone-hover: var(--ui-ink);
+        --tone-soft: var(--ui-soft);
+        --on-tone: var(--ui-surface);
+    }
+    .tone-primary {
+        --tone: var(--ui-primary);
+        --tone-hover: var(--ui-primary-hover);
+        --tone-soft: var(--ui-primary-soft);
+        --on-tone: var(--ui-on-primary);
+    }
+    .tone-danger {
+        --tone: var(--ui-danger);
+        --tone-hover: var(--ui-danger-hover);
+        --tone-soft: var(--ui-danger-soft);
+        --on-tone: var(--ui-on-danger);
+    }
+    .tone-success {
+        --tone: var(--ui-success);
+        --tone-hover: var(--ui-success-hover);
+        --tone-soft: var(--ui-success-soft);
+        --on-tone: var(--ui-on-success);
+    }
+    .tone-warning {
+        --tone: var(--ui-warning);
+        --tone-hover: var(--ui-warning-hover);
+        --tone-soft: var(--ui-warning-soft);
+        --on-tone: var(--ui-on-warning);
+    }
+    .tone-info {
+        --tone: var(--ui-info);
+        --tone-hover: var(--ui-info-hover);
+        --tone-soft: var(--ui-info-soft);
+        --on-tone: var(--ui-on-info);
+    }
+}

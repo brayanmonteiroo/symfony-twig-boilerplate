@@ -1,0 +1,27 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, options = {}, value = [], placeholder = 'Selecione', searchPlaceholder = 'Buscar...' %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <div class="combobox" data-controller="combobox" data-combobox-multiple-value="true" data-combobox-placeholder-value="{{ placeholder }}">
+        <button {{ attributes.defaults({class: 'input combobox__trigger', id: id, type: 'button', disabled: disabled, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id ~ '-list', 'aria-invalid': attrs['aria-invalid'], 'aria-describedby': describedby, 'data-combobox-target': 'trigger', 'data-action': 'combobox#toggle'}) }}>
+            <span class="combobox__value" data-combobox-target="value"></span>
+            {{ ux_icon('heroicons:chevron-up-down', {'aria-hidden': 'true'}) }}
+        </button>
+        <div class="combobox__menu" data-combobox-target="menu" hidden>
+            <input type="text" class="combobox__search" placeholder="{{ searchPlaceholder }}" aria-label="{{ searchPlaceholder }}" role="combobox" aria-expanded="true" aria-controls="{{ id }}-list" autocomplete="off" data-combobox-target="search" data-action="input->combobox#filter keydown->combobox#keydown">
+            <div class="combobox__list" id="{{ id }}-list" role="listbox" aria-multiselectable="true">
+                {% for key, text in options %}
+                    <label class="combobox__option" id="{{ id }}-o{{ loop.index }}" role="option" aria-selected="false" data-label="{{ text }}" data-combobox-target="option">
+                        <input type="checkbox" class="checkbox" tabindex="-1" name="{{ name }}[]" value="{{ key }}"{{ key in value ? ' checked' }} data-action="combobox#render">
+                        <span>{{ text }}</span>
+                    </label>
+                {% endfor %}
+                <p class="combobox__empty" data-combobox-target="empty" hidden>Nenhum resultado</p>
+            </div>
+        </div>
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

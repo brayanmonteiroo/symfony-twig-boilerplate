@@ -1,0 +1,9 @@
+{% props title, description = null %}
+<li {{ attributes.defaults({class: 'list__item'}) }}>
+    {% block leading %}{% endblock %}
+    <div class="list__body">
+        <p class="list__title">{{ title }}</p>
+        {% if description %}<p class="list__description">{{ description }}</p>{% endif %}
+    </div>
+    {% block content %}{% endblock %}
+</li>

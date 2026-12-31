@@ -8,33 +8,30 @@
         { label: 'Usuários', href: path('admin_users_index') },
         { label: title },
     ] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="{{ title }}">
+    <twig:Ui:Layout:PageHeader title="{{ title }}">
         <twig:block name="actions">
-            <a class="btn btn-secondary" href="{{ path('admin_users_index') }}">
-                {{ ux_icon('heroicons:arrow-left') }}
-                Voltar
-            </a>
+            <twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_users_index')">Voltar</twig:Ui:Action:Button>
         </twig:block>
-    </twig:PageHeader>
+    </twig:Ui:Layout:PageHeader>
 
-    <twig:Panel class="form-panel">
-        {{ form_start(form, {attr: {class: 'form-grid'}}) }}
-            <div class="form-grid__pair">
+    <twig:Ui:Layout:Panel>
+        {{ form_start(form) }}
+            <div class="form__grid">
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}
             </div>
             {{ form_row(form.plainPassword) }}
-            <div class="grid gap-3">
+            <div class="stack">
                 {{ form_row(form.isActive) }}
                 {{ form_row(form.isVerified) }}
                 {{ form_row(form.sendVerification) }}
             </div>
             {{ form_row(form.userRoles) }}
-            <button class="btn" type="submit">Salvar</button>
+            <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
         {{ form_end(form) }}
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 {% endblock %}

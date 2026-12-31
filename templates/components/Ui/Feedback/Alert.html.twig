@@ -1,0 +1,9 @@
+{% props variant = 'info', title = null, icon = null, dismissible = false %}
+<div {{ attributes.defaults({class: 'alert tone-' ~ variant, role: variant == 'danger' ? 'alert' : 'status', 'data-controller': dismissible ? 'dismiss' : null}) }}>
+    {{ ux_icon(icon ?? ui_tone_icon(variant), {'aria-hidden': 'true'}) }}
+    <div class="alert__body">
+        {% if title %}<p class="alert__title">{{ title }}</p>{% endif %}
+        {% block content %}{% endblock %}
+    </div>
+    {% if dismissible %}<button type="button" class="alert__close" data-action="dismiss#dismiss" aria-label="Fechar aviso">{{ ux_icon('heroicons:x-mark', {'aria-hidden': 'true'}) }}</button>{% endif %}
+</div>

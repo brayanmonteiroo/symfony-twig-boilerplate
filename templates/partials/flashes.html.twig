@@ -1,23 +1,20 @@
 {% set toastItems = [] %}
-
 {% for type, messages in app.flashes %}
     {% for message in messages %}
-        {% set toastItems = toastItems|merge([{type: type, message: message}]) %}
+        {% set toastItems = toastItems|merge([{type: type in ['success', 'warning', 'info'] ? type : 'danger', message: message}]) %}
     {% endfor %}
 {% endfor %}
 
-{# Erros da tela 2FA (Scheb) — mesma porta do toast, sem markup inline no formulário. #}
+{# Erros da tela 2FA (Scheb) também aparecem como toast. #}
 {% if authenticationError is defined and authenticationError %}
-    {% set toastItems = toastItems|merge([{
-        type: 'danger',
-        message: authenticationError|trans(authenticationErrorData|default({}), 'SchebTwoFactorBundle'),
-    }]) %}
+    {% set toastItems = toastItems|merge([{type: 'danger', message: authenticationError|trans(authenticationErrorData|default({}), 'SchebTwoFactorBundle')}]) %}
 {% endif %}
 
-{% if toastItems is not empty %}
-    <div class="toasts" aria-live="polite" aria-relevant="additions">
-        {% for item in toastItems %}
-            {% include 'partials/toast_item.html.twig' with {type: item.type, message: item.message} only %}
-        {% endfor %}
-    </div>
-{% endif %}
+<div class="toasts" id="toasts" aria-live="polite">
+    {% for item in toastItems %}
+        <twig:Ui:Feedback:Toast :variant="item.type">{{ item.message }}</twig:Ui:Feedback:Toast>
+    {% endfor %}
+</div>
+{% for variant in ['success', 'danger', 'warning', 'info'] %}
+    <template id="toast-template-{{ variant }}"><twig:Ui:Feedback:Toast :variant="variant" /></template>
+{% endfor %}

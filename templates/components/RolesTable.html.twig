@@ -1,52 +1,30 @@
 <div {{ attributes }}>
-    <form class="filters" data-action="live#action:prevent" data-live-action-param="filter">
-        <label class="filters__field">
-            <span class="visually-hidden">Buscar</span>
-            {{ ux_icon('heroicons:magnifying-glass', {class: 'filters__icon'}) }}
-            <input
-                type="search"
-                data-model="on(change)|q"
-                value="{{ q }}"
-                placeholder="Buscar papel"
-            >
-        </label>
-        <button class="btn btn-secondary btn-sm" type="submit">
-            {{ ux_icon('heroicons:funnel') }}
-            Filtrar
-        </button>
-        {% if this.filtered %}
-            <button
-                class="btn btn-secondary btn-sm"
-                type="button"
-                data-action="live#action"
-                data-live-action-param="clearFilters"
-            >
-                {{ ux_icon('heroicons:x-circle') }}
-                Limpar
-            </button>
+    {% set filtered = this.filtered %}
+    <twig:Ui:Data:FilterBar data-action="live#action:prevent" data-live-action-param="filter">
+        <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Buscar papel" />
+        <twig:Ui:Action:Button variant="secondary" icon="heroicons:funnel" type="submit">Filtrar</twig:Ui:Action:Button>
+        {% if filtered %}
+            <twig:Ui:Action:Button variant="ghost" icon="heroicons:x-mark" data-action="live#action" data-live-action-param="clearFilters">Limpar</twig:Ui:Action:Button>
         {% endif %}
-    </form>
+    </twig:Ui:Data:FilterBar>
 
     {% set result = this.result %}
 
-    <twig:Panel flush>
+    <twig:Ui:Layout:Panel flush>
         {% if result.isEmpty %}
-            <twig:EmptyState
+            <twig:Ui:Feedback:EmptyState
                 title="Nenhum papel encontrado"
                 description="Ajuste a busca ou crie um novo papel de acesso."
                 icon="heroicons:shield-check"
             >
                 <twig:block name="actions">
                     {% if is_granted('roles.create') %}
-                        <a class="btn" href="{{ path('admin_roles_new') }}">
-                            {{ ux_icon('heroicons:plus') }}
-                            Novo papel
-                        </a>
+                        <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_roles_new')">Novo papel</twig:Ui:Action:Button>
                     {% endif %}
                 </twig:block>
-            </twig:EmptyState>
+            </twig:Ui:Feedback:EmptyState>
         {% else %}
-            <twig:DataTable>
+            <twig:Ui:Data:Table>
                 <twig:block name="headers">
                     <th>Rótulo</th>
                     <th>Identificador</th>
@@ -62,22 +40,16 @@
                             <td class="table-actions" data-label="Ações">
                                 <div class="table-actions__group">
                                     {% if is_granted('roles.show') %}
-                                        <a class="btn-icon" href="{{ path('admin_roles_show', {id: role.id}) }}" title="Ver" aria-label="Ver">
-                                            {{ ux_icon('heroicons:eye') }}
-                                        </a>
+                                        <twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" :href="path('admin_roles_show', {id: role.id})" />
                                     {% endif %}
                                     {% if is_granted('roles.update') %}
-                                        <a class="btn-icon" href="{{ path('admin_roles_edit', {id: role.id}) }}" title="Editar" aria-label="Editar">
-                                            {{ ux_icon('heroicons:pencil-square') }}
-                                        </a>
+                                        <twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" :href="path('admin_roles_edit', {id: role.id})" />
                                     {% endif %}
                                     {% if is_granted('roles.delete') %}
-                                        <form method="post" action="{{ path('admin_roles_delete', {id: role.id}) }}" data-controller="confirm" data-confirm-message-value="Excluir este papel?">
+                                        <form method="post" action="{{ path('admin_roles_delete', {id: role.id}) }}" data-controller="confirm">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_role_' ~ role.id) }}">
-                                            <button class="btn-icon btn-icon--danger" type="submit" data-action="confirm#open" title="Excluir" aria-label="Excluir">
-                                                {{ ux_icon('heroicons:trash') }}
-                                            </button>
-                                            <twig:ConfirmDialog
+                                            <twig:Ui:Action:IconButton icon="heroicons:trash" variant="danger" label="Excluir" type="submit" data-action="confirm#open" />
+                                            <twig:Ui:Overlay:ConfirmDialog
                                                 id="delete-role-{{ role.id }}"
                                                 title="Excluir papel"
                                                 message="Esta ação remove o papel permanentemente. Só funciona se não houver usuários vinculados."
@@ -91,14 +63,14 @@
                         </tr>
                     {% endfor %}
                 </twig:block>
-            </twig:DataTable>
+            </twig:Ui:Data:Table>
 
-            <twig:Pagination
+            <twig:Ui:Navigation:Pagination
                 :page="result.page"
                 :totalPages="result.totalPages"
                 :total="result.total"
                 :live="true"
             />
         {% endif %}
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 </div>

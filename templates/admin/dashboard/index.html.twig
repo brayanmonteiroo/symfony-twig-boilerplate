@@ -4,60 +4,42 @@
 
 {% block page_breadcrumb %}
     {% set breadcrumb_items = [{ label: 'Painel' }] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="Painel" />
+    <twig:Ui:Layout:PageHeader title="Painel" />
 
     <div class="stats">
-        <div class="stat-card">
-            <span class="muted">Usuários</span>
-            <strong>{{ usersCount }}</strong>
-        </div>
-        <div class="stat-card">
-            <span class="muted">Papéis</span>
-            <strong>{{ rolesCount }}</strong>
-        </div>
-        <div class="stat-card">
-            <span class="muted">Auditorias</span>
-            <strong>{{ auditsCount }}</strong>
-        </div>
+        <twig:Ui:Data:Stat label="Usuários" :value="usersCount" icon="heroicons:users" />
+        <twig:Ui:Data:Stat label="Papéis" :value="rolesCount" icon="heroicons:shield-check" />
+        <twig:Ui:Data:Stat label="Auditorias" :value="auditsCount" icon="heroicons:clipboard-document-list" />
     </div>
 
-    <twig:Panel>
-        <div class="panel-header panel-header--compact">
-            <h2>Auditorias recentes</h2>
+    <twig:Ui:Layout:Panel title="Auditorias recentes" flush>
+        <twig:block name="actions">
             {% if is_granted('audits.view') %}
-                <a class="btn btn-secondary btn-sm" href="{{ path('admin_audits_index') }}">Ver todas</a>
+                <twig:Ui:Action:Button variant="secondary" size="sm" :href="path('admin_audits_index')">Ver todas</twig:Ui:Action:Button>
             {% endif %}
-        </div>
-
+        </twig:block>
         {% if recentAudits is empty %}
-            <twig:EmptyState
-                title="Nenhuma auditoria ainda"
-                description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui."
-                icon="heroicons:clipboard-document-list"
-            />
+            <twig:Ui:Feedback:EmptyState title="Nenhuma auditoria ainda" description="Assim que houver alterações em usuários ou papéis, o histórico aparece aqui." icon="heroicons:clipboard-document-list" />
         {% else %}
-            <twig:DataTable>
+            <twig:Ui:Data:Table>
                 <twig:block name="headers">
-                    <th>Quando</th>
-                    <th>Ação</th>
-                    <th>Entidade</th>
-                    <th>Ator</th>
+                    <th>Quando</th><th>Ação</th><th>Entidade</th><th>Ator</th>
                 </twig:block>
                 <twig:block name="body">
                     {% for audit in recentAudits %}
                         <tr>
                             <td data-label="Quando">{{ audit.createdAt|date('d/m/Y H:i') }}</td>
-                            <td data-label="Ação">{{ audit.action }}</td>
+                            <td data-label="Ação"><span><twig:Ui:Feedback:Badge>{{ audit.action }}</twig:Ui:Feedback:Badge></span></td>
                             <td data-label="Entidade">{{ audit.entityType }} #{{ audit.entityId }}</td>
                             <td data-label="Ator">{{ audit.actorEmail ?? '—' }}</td>
                         </tr>
                     {% endfor %}
                 </twig:block>
-            </twig:DataTable>
+            </twig:Ui:Data:Table>
         {% endif %}
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 {% endblock %}

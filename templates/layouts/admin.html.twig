@@ -9,14 +9,14 @@
         hidden
     ></div>
     {% include 'partials/sidebar.html.twig' %}
-    <div class="admin-main min-w-0 flex flex-col">
+    <div class="admin-main">
         {% set page_breadcrumb %}
             {% block page_breadcrumb %}
-                <twig:Breadcrumb :items="[{ label: 'Painel' }]" />
+                <twig:Ui:Navigation:Breadcrumb :items="[{ label: 'Painel' }]" />
             {% endblock %}
         {% endset %}
         {% include 'partials/header.html.twig' %}
-        <main class="admin-content grow">
+        <main class="admin-content">
             {% block admin_content %}{% endblock %}
         </main>
     </div>

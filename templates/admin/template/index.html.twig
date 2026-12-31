@@ -1,0 +1,33 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Template · {{ app_name }}{% endblock %}
+
+{% block page_breadcrumb %}
+    <twig:Ui:Navigation:Breadcrumb :items="[{ label: 'Painel', href: path('admin_dashboard') }, { label: 'Template' }]" />
+{% endblock %}
+
+{% block admin_content %}
+    <twig:Ui:Layout:PageHeader title="Template" description="Catálogo dos componentes disponíveis no boilerplate." />
+    <div class="showcase" data-controller="scrollspy toaster">
+        <nav class="showcase__toc" aria-label="Seções do template">
+            <a href="#fundamentos" data-scrollspy-target="link">Fundamentos</a>
+            <a href="#acoes" data-scrollspy-target="link">Ações</a>
+            <a href="#formularios" data-scrollspy-target="link">Formulários</a>
+            <a href="#feedback" data-scrollspy-target="link">Feedback</a>
+            <a href="#sobreposicoes" data-scrollspy-target="link">Sobreposições</a>
+            <a href="#navegacao" data-scrollspy-target="link">Navegação</a>
+            <a href="#dados" data-scrollspy-target="link">Dados e layout</a>
+            <a href="#exemplos" data-scrollspy-target="link">Exemplos montados</a>
+        </nav>
+        <div class="showcase__content">
+            {% include 'admin/template/_fundamentos.html.twig' %}
+            {% include 'admin/template/_acoes.html.twig' %}
+            {% include 'admin/template/_formularios.html.twig' %}
+            {% include 'admin/template/_feedback.html.twig' %}
+            {% include 'admin/template/_sobreposicoes.html.twig' %}
+            {% include 'admin/template/_navegacao.html.twig' %}
+            {% include 'admin/template/_dados.html.twig' %}
+            {% include 'admin/template/_exemplos.html.twig' %}
+        </div>
+    </div>
+{% endblock %}

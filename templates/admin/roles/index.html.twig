@@ -7,20 +7,17 @@
         { label: 'Painel', href: path('admin_dashboard') },
         { label: 'Papéis' },
     ] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="Papéis">
+    <twig:Ui:Layout:PageHeader title="Papéis">
         <twig:block name="actions">
             {% if is_granted('roles.create') %}
-                <a class="btn" href="{{ path('admin_roles_new') }}">
-                    {{ ux_icon('heroicons:plus') }}
-                    Novo papel
-                </a>
+                <twig:Ui:Action:Button icon="heroicons:plus" :href="path('admin_roles_new')">Novo papel</twig:Ui:Action:Button>
             {% endif %}
         </twig:block>
-    </twig:PageHeader>
+    </twig:Ui:Layout:PageHeader>
 
     <twig:RolesTable />
 {% endblock %}

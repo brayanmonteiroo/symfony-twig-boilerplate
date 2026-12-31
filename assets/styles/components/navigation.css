@@ -1,0 +1,53 @@
+@layer components {
+    .tabs__list { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--ui-line); overflow-x: auto; overflow-y: hidden; }
+    .tabs__tab { padding: 0.625rem 0.125rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 0.875rem; font-weight: 500; color: var(--ui-muted); white-space: nowrap; }
+    .tabs__tab:hover:not(:disabled) { color: var(--ui-ink); }
+    .tabs__tab[aria-selected="true"] { color: var(--ui-ink); border-color: var(--ui-primary); }
+    .tabs__tab:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs__tab:focus-visible { outline-offset: -2px; }
+    .tabs__panel { padding-top: 1.25rem; }
+    .tabs--segmented .tabs__list { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; border: 0; border-radius: var(--ui-radius); background: var(--ui-soft); }
+    .tabs--segmented .tabs__tab { margin: 0; padding: 0.375rem 0.875rem; border: 0; border-radius: var(--ui-radius-sm); }
+    .tabs--segmented .tabs__tab[aria-selected="true"] { background: var(--ui-surface); box-shadow: 0 0 0 1px var(--ui-line); }
+
+    .accordion { border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-surface); }
+    .accordion__item + .accordion__item { border-top: 1px solid var(--ui-line); }
+    .accordion__summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 1rem; font-size: 0.9rem; font-weight: 500; list-style: none; }
+    .accordion__summary::-webkit-details-marker { display: none; }
+    .accordion__summary:focus-visible { outline-offset: -2px; }
+    .accordion__summary svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--ui-muted); transition: rotate var(--ui-ease); }
+    .accordion__item[open] > .accordion__summary svg { rotate: 180deg; }
+    .accordion__content { padding: 0 1rem 1rem; font-size: 0.875rem; color: var(--ui-muted); }
+
+    .breadcrumb__list { display: flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; min-width: 0; }
+    .breadcrumb__item { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; }
+    .breadcrumb__link { color: var(--ui-muted); white-space: nowrap; }
+    .breadcrumb__link:hover { color: var(--ui-ink); }
+    .breadcrumb__current { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .breadcrumb svg { width: 0.875rem; height: 0.875rem; flex-shrink: 0; color: var(--ui-muted); }
+
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--ui-line); }
+    .pagination__meta { font-size: 0.8125rem; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+    .pagination__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+    .pagination__page { min-width: var(--ui-control-sm); padding-inline: 0.5rem; font-variant-numeric: tabular-nums; }
+    .pagination__gap { padding-inline: 0.25rem; color: var(--ui-muted); }
+
+    .steps { display: flex; width: 100%; }
+    .steps__item { flex: 1; display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; color: var(--ui-muted); min-width: 0; }
+    .steps__item:last-child { flex: 0 0 auto; }
+    .steps__item:not(:last-child)::after { content: ""; flex: 1; min-width: 1rem; height: 1px; margin-right: 0.625rem; background: var(--ui-line); }
+    .steps__item.is-done::after { background: var(--ui-primary); }
+    .steps__marker { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1px solid var(--ui-line-strong); font-size: 0.8125rem; font-weight: 500; }
+    .steps__marker svg { width: 1rem; height: 1rem; }
+    .steps__item.is-done .steps__marker { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
+    .steps__item.is-current { color: var(--ui-ink); font-weight: 600; }
+    .steps__item.is-current .steps__marker { border: 2px solid var(--ui-primary); }
+}
+@media (max-width: 640px) {
+    .pagination { padding-inline: 0.75rem; }
+    .pagination__controls { gap: 0; }
+    .pagination__page { min-width: 1.75rem; padding-inline: 0.25rem; }
+    .breadcrumb__item:not(:last-child) { display: none; }
+    .steps__item:not(.is-current) .steps__label { display: none; }
+    .steps__item.is-current:not(:last-child) { flex: 1 0 auto; }
+}

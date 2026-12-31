@@ -1,0 +1,49 @@
+@layer components {
+    .dialog { margin: auto; width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow); white-space: normal; text-align: left; overflow: hidden; }
+    .dialog[open] { display: flex; flex-direction: column; }
+    .dialog::backdrop { background: var(--ui-overlay); }
+    .dialog--sm { width: min(26rem, calc(100vw - 2rem)); }
+    .dialog--lg { width: min(48rem, calc(100vw - 2rem)); }
+    .dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 1rem 1.25rem; border-bottom: 1px solid var(--ui-line); }
+    .dialog__title { font-size: 1.0625rem; padding-top: 0.25rem; }
+    .dialog__description { font-size: 0.875rem; color: var(--ui-muted); }
+    .dialog__body { flex: 1; overflow-y: auto; padding: 1.25rem; font-size: 0.9rem; }
+    .dialog__footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding: 0.875rem 1.25rem; border-top: 1px solid var(--ui-line); }
+    .dialog__footer:empty { display: none; }
+
+    .drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(26rem, 100vw); max-width: 100vw; border-radius: 0; border-width: 0 0 0 1px; }
+    .drawer--left { margin: 0 auto 0 0; border-width: 0 1px 0 0; }
+    .drawer--lg { width: min(40rem, 100vw); }
+
+    .confirm { display: flex; gap: 1rem; padding: 1.5rem 1.5rem 1.25rem; }
+    .confirm__icon { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: var(--ui-radius); background: var(--tone-soft); color: var(--tone); }
+    .confirm__icon svg { width: 1.25rem; height: 1.25rem; }
+    .confirm__title { font-size: 1.0625rem; margin-bottom: 0.25rem; }
+    .confirm__message { font-size: 0.875rem; color: var(--ui-muted); }
+
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown__chevron { width: 1rem !important; height: 1rem !important; color: var(--ui-muted); transition: rotate var(--ui-ease); }
+    .dropdown.is-open .dropdown__chevron { rotate: 180deg; }
+    .dropdown__label { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown__menu { position: absolute; z-index: 40; top: calc(100% + 4px); right: 0; min-width: 12rem; padding: 0.25rem; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); text-align: left; }
+    .dropdown__menu--left { right: auto; left: 0; }
+    .dropdown__item { display: flex; align-items: center; gap: 0.625rem; width: 100%; padding: 0.5rem 0.625rem; border-radius: var(--ui-radius-sm); font-size: 0.875rem; text-align: left; white-space: nowrap; color: var(--ui-ink); }
+    .dropdown__item svg { width: 1.125rem; height: 1.125rem; color: var(--ui-muted); }
+    .dropdown__item:hover:not(:disabled), .dropdown__item:focus-visible { background: var(--ui-soft); outline-offset: -2px; }
+    .dropdown__item:disabled { opacity: 0.5; cursor: not-allowed; }
+    .dropdown__item--danger, .dropdown__item--danger svg { color: var(--ui-danger); }
+    .dropdown__item--danger:hover:not(:disabled) { background: var(--ui-danger-soft); }
+    .dropdown__separator { margin: 0.25rem 0; border-top: 1px solid var(--ui-line); }
+
+    .popover { position: relative; display: inline-block; }
+    .popover__panel { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(18rem, calc(100vw - 3rem)); padding: 1rem; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); font-size: 0.875rem; }
+    .popover__panel--right { left: auto; right: 0; }
+    .popover__title { font-weight: 600; margin-bottom: 0.25rem; }
+
+    .tooltip { position: relative; display: inline-flex; }
+    .tooltip__bubble { position: absolute; z-index: 50; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; width: max-content; max-width: 14rem; padding: 0.25rem 0.5rem; border-radius: var(--ui-radius-sm); background: var(--ui-ink); color: var(--ui-surface); font-size: 0.75rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--ui-ease); }
+    .tooltip--bottom .tooltip__bubble { bottom: auto; top: calc(100% + 6px); }
+    .tooltip:hover .tooltip__bubble, .tooltip:focus-within .tooltip__bubble { opacity: 1; visibility: visible; }
+}
+html:has(dialog:modal) { overflow: hidden; }
+@media (max-width: 560px) { .dropdown__label { max-width: 6rem; } }

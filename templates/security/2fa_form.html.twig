@@ -6,20 +6,12 @@
     <h1>Verificação em dois fatores</h1>
     <p>Informe o código do seu aplicativo autenticador.</p>
 
-    <form class="form-grid" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" method="post">
-        <div class="form-row">
-            <label for="_auth_code">Código</label>
-            <input id="_auth_code" type="text" name="{{ authCodeParameterName }}" autocomplete="one-time-code" autofocus inputmode="numeric">
-        </div>
-
+    <form class="form" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" method="post">
+        <twig:Ui:Form:Input id="_auth_code" :name="authCodeParameterName" label="Código" class="input--code" autocomplete="one-time-code" inputmode="numeric" autofocus required />
         {% if displayTrustedOption %}
-            <label class="cluster">
-                <input type="checkbox" name="{{ trustedParameterName }}">
-                Confiar neste dispositivo
-            </label>
+            <twig:Ui:Form:Checkbox :name="trustedParameterName" value="on" label="Confiar neste dispositivo" />
         {% endif %}
-
         <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
-        <button class="btn" type="submit">Validar</button>
+        <twig:Ui:Action:Button type="submit" block>Validar</twig:Ui:Action:Button>
     </form>
 {% endblock %}

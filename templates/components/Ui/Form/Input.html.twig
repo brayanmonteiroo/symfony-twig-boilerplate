@@ -1,0 +1,19 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, type = 'text', value = null, placeholder = null, size = 'md', icon = null, prefix = null, suffix = null %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    {% set icon = icon ?? (type == 'search' ? 'heroicons:magnifying-glass' : null) %}
+    {% set input %}<input {{ attributes.defaults(attrs|merge({class: 'input input--' ~ size, type: type, value: value, placeholder: placeholder})) }}>{% endset %}
+    {% if icon or prefix or suffix %}
+        <div class="input-group">
+            {% if prefix %}<span class="input-group__addon">{{ prefix }}</span>{% endif %}
+            {% if icon %}<span class="input-group__icon" aria-hidden="true">{{ ux_icon(icon) }}</span>{% endif %}
+            {{ input }}
+            {% if suffix %}<span class="input-group__addon">{{ suffix }}</span>{% endif %}
+        </div>
+    {% else %}{{ input }}{% endif %}
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

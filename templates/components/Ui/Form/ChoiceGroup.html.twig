@@ -1,0 +1,17 @@
+{% props name, label = null, options = {}, value = null, type = 'radio', layout = 'stack', help = null, error = null, disabled = false %}
+{# type: radio|checkbox; layout: stack|inline|cards #}
+{% set id = ui_id(name) %}
+<fieldset {{ attributes.defaults({class: 'field', disabled: disabled}) }}>
+    {% if label %}<legend class="field__label">{{ label }}</legend>{% endif %}
+    <div class="choice-group choice-group--{{ layout }}">
+        {% for key, text in options %}
+            {% set checked = type == 'checkbox' ? key in (value ?? []) : (value is not null and (key ~ '') == (value ~ '')) %}
+            <label class="choice" for="{{ id }}-{{ loop.index }}">
+                <input class="{{ type }}" type="{{ type }}" id="{{ id }}-{{ loop.index }}" name="{{ type == 'checkbox' ? name ~ '[]' : name }}" value="{{ key }}"{{ checked ? ' checked' }}>
+                <span class="choice__text">{{ text }}</span>
+            </label>
+        {% endfor %}
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</fieldset>

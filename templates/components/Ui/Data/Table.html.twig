@@ -1,0 +1,9 @@
+{# Use data-label em cada <td> para a versão empilhada no celular. #}
+{% props variant = null, stack = true, caption = null %}
+<div {{ attributes.defaults({class: 'table-wrap'}) }}>
+    <table class="table{{ stack ? ' table--stack' }}{{ variant ? ' table--' ~ variant }}">
+        {% if caption %}<caption class="sr-only">{{ caption }}</caption>{% endif %}
+        <thead><tr>{% block headers %}{% endblock %}</tr></thead>
+        <tbody>{% block body %}{% endblock %}</tbody>
+    </table>
+</div>

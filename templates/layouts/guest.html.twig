@@ -2,18 +2,16 @@
 
 {% block body %}
 <div class="guest-shell">
-    <div class="guest-card">
-        <div class="cluster mb-5 justify-between">
-            <a class="brand" href="{{ path('app_home') }}">
-                {% include 'partials/brand_logo.html.twig' %}
-                <span class="brand__text">{{ app_name }}</span>
-            </a>
-            <button type="button" class="theme-toggle" data-action="theme#toggle" aria-label="Alternar tema">
-                <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">{{ ux_icon('heroicons:moon') }}</span>
-                <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">{{ ux_icon('heroicons:sun') }}</span>
-            </button>
-        </div>
-        {% block guest_content %}{% endblock %}
-    </div>
+    <header class="guest-header">
+        <a class="brand" href="{{ path('app_home') }}">
+            {% include 'partials/brand_logo.html.twig' %}
+            <span class="brand__text">{{ app_name }}</span>
+        </a>
+        <twig:Ui:Action:ThemeToggle />
+    </header>
+    <main class="guest-main">
+        <div class="guest-card">{% block guest_content %}{% endblock %}</div>
+    </main>
+    <footer class="guest-footer">© {{ 'now'|date('Y') }} {{ app_name }}</footer>
 </div>
 {% endblock %}

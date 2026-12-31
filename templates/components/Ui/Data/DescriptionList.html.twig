@@ -1,0 +1,5 @@
+{% props items = {}, layout = 'grid' %}
+<dl {{ attributes.defaults({class: 'dl dl--' ~ layout}) }}>
+    {% for term, detail in items %}<div class="dl__item"><dt>{{ term }}</dt><dd>{{ detail ?? '—' }}</dd></div>{% endfor %}
+    {% block content %}{% endblock %}
+</dl>

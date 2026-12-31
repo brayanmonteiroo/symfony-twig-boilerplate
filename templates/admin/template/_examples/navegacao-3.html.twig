@@ -1,0 +1,3 @@
+<twig:Ui:Navigation:Breadcrumb :items="[{label: 'Painel', href: '#navegacao'}, {label: 'Projetos', href: '#navegacao'}, {label: 'Detalhes'}]" />
+<twig:Ui:Navigation:Steps :items="['Dados', 'Endereço', 'Pagamento', 'Revisão']" :current="2" />
+<twig:Ui:Navigation:Pagination :page="page" :totalPages="12" :total="180" route="admin_template" :params="{_fragment: 'navegacao'}" />

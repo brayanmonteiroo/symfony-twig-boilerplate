@@ -1,0 +1,11 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, value = null, placeholder = null, rows = 4, maxlength = null %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field"{% if maxlength %} data-controller="counter"{% endif %}>
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <textarea {{ attributes.defaults(attrs|merge({class: 'input', rows: rows, placeholder: placeholder, maxlength: maxlength, 'data-counter-target': maxlength ? 'input' : null, 'data-action': maxlength ? 'counter#update' : null})) }}>{{ value }}</textarea>
+    {% if maxlength %}<span class="field__counter" data-counter-target="output">{{ (value ?? '')|length }}/{{ maxlength }}</span>{% endif %}
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

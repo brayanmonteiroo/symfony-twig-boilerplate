@@ -4,47 +4,43 @@ export default class extends Controller {
     static targets = ["menu", "button"];
 
     connect() {
-        this.onDocumentClick = (event) => {
-            if (!this.element.contains(event.target)) {
-                this.close();
-            }
-        };
-        this.onKeydown = (event) => {
-            if (event.key === "Escape") {
-                this.close();
-            }
-        };
-        document.addEventListener("click", this.onDocumentClick);
-        document.addEventListener("keydown", this.onKeydown);
+        this.onOutside = (event) => { if (!this.element.contains(event.target)) this.close(); };
+        document.addEventListener("click", this.onOutside);
     }
 
     disconnect() {
-        document.removeEventListener("click", this.onDocumentClick);
-        document.removeEventListener("keydown", this.onKeydown);
+        document.removeEventListener("click", this.onOutside);
+        this.close();
     }
 
     toggle(event) {
         event.preventDefault();
-        if (this.menuTarget.hidden) {
-            this.open();
-        } else {
+        this.menuTarget.hidden ? this.open() : this.close();
+    }
+
+    open() { this.setOpen(true); }
+    close() { this.setOpen(false); }
+
+    setOpen(open) {
+        this.menuTarget.hidden = !open;
+        this.element.classList.toggle("is-open", open);
+        this.buttonTarget.setAttribute("aria-expanded", String(open));
+    }
+
+    keydown(event) {
+        if (event.key === "Escape" && !this.menuTarget.hidden) {
+            event.stopPropagation();
             this.close();
+            this.buttonTarget.focus();
+            return;
         }
-    }
-
-    open() {
-        this.menuTarget.hidden = false;
-        this.element.classList.add("is-open");
-        if (this.hasButtonTarget) {
-            this.buttonTarget.setAttribute("aria-expanded", "true");
-        }
-    }
-
-    close() {
-        this.menuTarget.hidden = true;
-        this.element.classList.remove("is-open");
-        if (this.hasButtonTarget) {
-            this.buttonTarget.setAttribute("aria-expanded", "false");
-        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        const items = [...this.menuTarget.querySelectorAll('[role="menuitem"]:not(:disabled)')];
+        if (!items.length) return;
+        event.preventDefault();
+        this.open();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const index = items.indexOf(document.activeElement);
+        items[(index + step + items.length + (index < 0 && step < 0 ? 1 : 0)) % items.length].focus();
     }
 }

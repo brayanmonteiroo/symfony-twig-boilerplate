@@ -1,0 +1,11 @@
+<div class="stack">
+    <twig:Ui:Form:Checkbox name="c1" label="Aceito os termos" checked />
+    <twig:Ui:Form:Checkbox name="c2" label="Receber novidades" description="Um e-mail por mês." />
+    <twig:Ui:Form:Checkbox name="c3" label="Indisponível" disabled />
+</div>
+<twig:Ui:Form:ChoiceGroup name="plano" label="Plano" value="pro" :options="{free: 'Gratuito', pro: 'Profissional', team: 'Equipe'}" />
+<div class="stack">
+    <twig:Ui:Form:Switch name="s1" label="Notificações" checked />
+    <twig:Ui:Form:Switch name="s2" label="Modo compacto" />
+    <twig:Ui:Form:Switch name="s3" label="Bloqueado" disabled />
+</div>

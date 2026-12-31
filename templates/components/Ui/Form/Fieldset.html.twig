@@ -1,0 +1,5 @@
+{% props legend, description = null, disabled = false %}
+<fieldset {{ attributes.defaults({class: 'fieldset', disabled: disabled}) }}>
+    <legend class="fieldset__legend">{{ legend }}{% if description %}<span class="fieldset__description">{{ description }}</span>{% endif %}</legend>
+    {% block content %}{% endblock %}
+</fieldset>

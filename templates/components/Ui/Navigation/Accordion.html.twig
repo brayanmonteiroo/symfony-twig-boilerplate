@@ -1,0 +1,3 @@
+{% props exclusive = false %}
+{{ provide('accordion', exclusive ? ui_id('accordion') : null) }}
+<div {{ attributes.defaults({class: 'accordion'}) }}>{% block content %}{% endblock %}</div>

@@ -1,0 +1,34 @@
+<twig:Ui:Data:FilterBar class="mb-0" onsubmit="return false">
+    <twig:Ui:Data:SearchInput name="q" placeholder="Buscar cliente" />
+    <div class="select">
+        <select class="input" aria-label="Status"><option>Todos os status</option><option>Ativo</option></select>
+        {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron'}) }}
+    </div>
+    <twig:Ui:Action:Button type="submit" variant="secondary" icon="heroicons:funnel">Filtrar</twig:Ui:Action:Button>
+</twig:Ui:Data:FilterBar>
+<twig:Ui:Layout:Panel flush>
+    <twig:Ui:Data:Table>
+        <twig:block name="headers"><th>Cliente</th><th>Plano</th><th>Status</th><th class="table-actions">Ações</th></twig:block>
+        <twig:block name="body">
+        <tr>
+            <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Ana Lima" size="sm" />Ana Lima</span></td>
+            <td data-label="Plano">Profissional</td>
+            <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="success" dot>Ativo</twig:Ui:Feedback:Badge></span></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+        </tr>
+        <tr>
+            <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Bruno Reis" size="sm" />Bruno Reis</span></td>
+            <td data-label="Plano">Equipe</td>
+            <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="warning" dot>Pendente</twig:Ui:Feedback:Badge></span></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+        </tr>
+        <tr>
+            <td data-label="Cliente"><span class="cluster"><twig:Ui:Data:Avatar name="Carla Dias" size="sm" />Carla Dias</span></td>
+            <td data-label="Plano">Gratuito</td>
+            <td data-label="Status"><span><twig:Ui:Feedback:Badge variant="danger" dot>Suspenso</twig:Ui:Feedback:Badge></span></td>
+            <td class="table-actions" data-label="Ações"><div class="table-actions__group"><twig:Ui:Action:IconButton icon="heroicons:eye" label="Ver" /><twig:Ui:Action:IconButton icon="heroicons:pencil-square" label="Editar" /></div></td>
+        </tr>
+        </twig:block>
+    </twig:Ui:Data:Table>
+    <twig:Ui:Navigation:Pagination :page="1" :totalPages="5" :total="64" route="admin_template" />
+</twig:Ui:Layout:Panel>

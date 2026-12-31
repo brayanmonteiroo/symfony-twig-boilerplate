@@ -1,0 +1,5 @@
+{% props href = null, icon = null, variant = 'default', disabled = false, type = 'button' %}
+{% set classes = 'dropdown__item dropdown__item--' ~ variant %}
+{% set inner %}{% if icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}{% block content %}{% endblock %}{% endset %}
+{% if href %}<a {{ attributes.defaults({class: classes, href: href, role: 'menuitem'}) }}>{{ inner }}</a>
+{% else %}<button {{ attributes.defaults({class: classes, type: type, disabled: disabled, role: 'menuitem'}) }}>{{ inner }}</button>{% endif %}

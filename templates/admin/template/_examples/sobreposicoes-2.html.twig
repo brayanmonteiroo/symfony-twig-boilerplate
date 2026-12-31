@@ -1,0 +1,8 @@
+<form data-controller="confirm" data-action="confirm:confirmed->toaster#show" data-toaster-variant-param="success" data-toaster-message-param="Ação confirmada.">
+    <twig:Ui:Action:Button variant="danger" data-action="confirm#open">Excluir projeto</twig:Ui:Action:Button>
+    <twig:Ui:Overlay:ConfirmDialog title="Excluir projeto" message="Esta ação não pode ser desfeita." confirmLabel="Excluir" />
+</form>
+<form data-controller="confirm" data-action="confirm:confirmed->toaster#show" data-toaster-variant-param="success" data-toaster-message-param="Ação confirmada.">
+    <twig:Ui:Action:Button variant="secondary" data-action="confirm#open">Arquivar</twig:Ui:Action:Button>
+    <twig:Ui:Overlay:ConfirmDialog variant="warning" title="Arquivar projeto" message="Ele deixará de aparecer na listagem." confirmLabel="Arquivar" />
+</form>

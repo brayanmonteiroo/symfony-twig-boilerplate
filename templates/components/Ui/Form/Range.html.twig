@@ -1,0 +1,13 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, value = 50, min = 0, max = 100, step = 1 %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <div class="range" data-controller="range">
+        <input {{ attributes.defaults(attrs|merge({class: 'range__input', type: 'range', value: value, min: min, max: max, step: step, 'data-action': 'range#update'})) }}>
+        <output class="range__output" for="{{ id }}" data-range-target="output">{{ value }}</output>
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

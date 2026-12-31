@@ -1,0 +1,2 @@
+{% props shape = 'text', width = null %}
+<span {{ attributes.defaults({class: 'skeleton skeleton--' ~ shape, style: width ? 'width: ' ~ width : null, 'aria-hidden': 'true'}) }}></span>

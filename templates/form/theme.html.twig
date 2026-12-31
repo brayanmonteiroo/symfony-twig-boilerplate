@@ -1,108 +1,166 @@
 {% use 'form_div_layout.html.twig' %}
+{#
+  Usa as mesmas classes dos componentes em templates/components/Ui/Form.
+  Opções via attr:
+    CheckboxType  'data-ui' => 'checkbox'  (padrão: switch em linha)
+    ChoiceType    'data-ui' => 'stack'|'inline'|'cards'  (com expanded)
+    TextType      'data-prefix' / 'data-suffix'
+#}
 
-{%- block form_row -%}
-    <div class="form-row">
-        {{- form_label(form) -}}
-        {{- form_widget(form) -}}
-        {{- form_help(form) -}}
-        {{- form_errors(form) -}}
-    </div>
-{%- endblock form_row -%}
+{%- block form_start -%}
+    {%- set attr = attr|merge({class: ('form ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock -%}
 
-{%- block checkbox_row -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' toggle__input')|trim}) -%}
-    <div class="form-row form-row--toggle">
-        <label class="toggle" for="{{ id }}">
-            <span class="toggle__copy">
-                <span class="toggle__text">
-                    {%- if label is not same as(false) -%}
-                        {%- if translation_domain is same as(false) -%}
-                            {{- label -}}
-                        {%- else -%}
-                            {{- label|trans({}, translation_domain) -}}
-                        {%- endif -%}
-                    {%- endif -%}
-                </span>
-            </span>
-            <span class="toggle__control">
-                <input type="checkbox" {{ block('widget_attributes') }}{% if value is defined %} value="{{ value }}"{% endif %}{% if checked %} checked="checked"{% endif %}>
-                <span class="toggle__track" aria-hidden="true">
-                    <span class="toggle__thumb"></span>
-                </span>
-            </span>
-        </label>
-        {{- form_help(form) -}}
+{%- block form_widget_compound -%}
+    {%- if form is rootform -%}
         {{- form_errors(form) -}}
-    </div>
-{%- endblock checkbox_row -%}
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    {%- else -%}
+        {%- set attr = attr|merge({class: ('form ' ~ attr.class|default(''))|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block form_row_render -%}
+    {%- set row_attr = row_attr|merge({class: ('field ' ~ row_attr.class|default(''))|trim}) -%}
+    {%- set tag = compound and expanded|default(false) ? 'fieldset' : 'div' -%}
+    <{{ tag }}{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form, null, tag == 'fieldset' ? {element: 'legend'} : {}) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
+    </{{ tag }}>
+{%- endblock -%}
+
+{%- block form_label -%}
+    {%- set label_attr = label_attr|merge({class: ('field__label ' ~ label_attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock -%}
 
 {%- block form_help -%}
-    {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' form-help')|trim}) -%}
-    {{- parent() -}}
-{%- endblock form_help -%}
+    {%- if help -%}
+        <p id="{{ id }}_help" class="field__help">{{- block('form_help_content') -}}</p>
+    {%- endif -%}
+{%- endblock -%}
 
 {%- block form_errors -%}
-    {%- if errors|length > 0 -%}
-        {%- for error in errors -%}
-            <div class="form-error">{{ error.message }}</div>
-        {%- endfor -%}
-    {%- endif -%}
-{%- endblock form_errors -%}
+    {%- for error in errors -%}
+        <p id="{{ id }}_error{{ loop.index }}" class="field__error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error.message }}</p>
+    {%- endfor -%}
+{%- endblock -%}
 
-{%- block choice_widget_expanded -%}
-    <div class="choice-list">
-        {%- for child in form %}
-            <label class="choice-item" for="{{ child.vars.id }}">
-                {{- form_widget(child, {
-                    attr: {
-                        class: (child.vars.attr.class|default('') ~ ' choice-item__input')|trim,
-                    },
-                }) -}}
-                <span class="choice-item__label">
-                    {%- if child.vars.label is not same as(false) -%}
-                        {%- if child.vars.translation_domain is same as(false) -%}
-                            {{- child.vars.label -}}
-                        {%- else -%}
-                            {{- child.vars.label|trans({}, child.vars.translation_domain) -}}
-                        {%- endif -%}
-                    {%- endif -%}
-                </span>
-            </label>
-        {% endfor -%}
-    </div>
-{%- endblock choice_widget_expanded -%}
+{%- block form_widget_simple -%}
+    {%- set type = type|default('text') -%}
+    {%- if type == 'hidden' -%}
+        {{- parent() -}}
+    {%- elseif type == 'range' -%}
+        <div class="range" data-controller="range">
+            {%- set attr = attr|merge({class: 'range__input', 'data-action': 'range#update'}) -%}
+            {{- parent() -}}
+            <output class="range__output" for="{{ id }}" data-range-target="output">{{ value }}</output>
+        </div>
+    {%- elseif type == 'file' -%}
+        {%- set hint = 'Arraste um arquivo ou clique para escolher' -%}
+        <div class="file" data-controller="file-upload" data-file-upload-empty-value="{{ hint }}" data-action="dragenter->file-upload#enter dragleave->file-upload#leave drop->file-upload#leave">
+            {%- set attr = attr|merge({class: 'file__input', 'data-file-upload-target': 'input', 'data-action': 'file-upload#update'}) -%}
+            {{- parent() -}}
+            {{ ux_icon('heroicons:arrow-up-tray', {'aria-hidden': 'true'}) }}
+            <span class="file__name" data-file-upload-target="output">{{ hint }}</span>
+        </div>
+    {%- else -%}
+        {%- set attr = attr|merge({class: ('input ' ~ attr.class|default(''))|trim}) -%}
+        {%- set prefix = attr['data-prefix']|default(null) -%}
+        {%- set suffix = attr['data-suffix']|default(null) -%}
+        {%- if prefix or suffix -%}
+            {%- set attr = attr|filter((v, k) => k not in ['data-prefix', 'data-suffix']) -%}
+            <div class="input-group">
+                {%- if prefix %}<span class="input-group__addon">{{ prefix }}</span>{% endif -%}
+                {{- parent() -}}
+                {%- if suffix %}<span class="input-group__addon">{{ suffix }}</span>{% endif -%}
+            </div>
+        {%- else -%}
+            {{- parent() -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: ('input ' ~ attr.class|default(''))|trim}) -%}
+    {%- if attr.maxlength|default(null) -%}
+        {%- set attr = attr|merge({'data-counter-target': 'input', 'data-action': 'counter#update'}) -%}
+        <div class="field" data-controller="counter">
+            {{- parent() -}}
+            <span class="field__counter" data-counter-target="output">{{ value|length }}/{{ attr.maxlength }}</span>
+        </div>
+    {%- else -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock -%}
 
 {%- block password_widget -%}
     {%- set type = type|default('password') -%}
-    {%- set attr = attr|merge({
-        class: (attr.class|default('') ~ ' password-field__input')|trim,
-        'data-password-visibility-target': 'input',
-    }) -%}
-    <div class="password-field" data-controller="password-visibility">
+    {%- set attr = attr|merge({'data-password-visibility-target': 'input'}) -%}
+    <div class="input-group" data-controller="password-visibility">
         {{- block('form_widget_simple') -}}
-        <button
-            type="button"
-            class="password-field__toggle"
-            data-action="password-visibility#toggle"
-            data-password-visibility-target="button"
-            aria-label="Mostrar senha"
-            aria-pressed="false"
-        >
-            <span class="password-field__icon password-field__icon--show" aria-hidden="true">
-                {{ ux_icon('heroicons:eye') }}
-            </span>
-            <span class="password-field__icon password-field__icon--hide" aria-hidden="true">
-                {{ ux_icon('heroicons:eye-slash') }}
-            </span>
+        <button type="button" class="input-group__action" data-action="password-visibility#toggle" data-password-visibility-target="button" aria-label="Mostrar senha" aria-pressed="false">
+            {{ ux_icon('heroicons:eye', {class: 'password-show', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('heroicons:eye-slash', {class: 'password-hide', 'aria-hidden': 'true'}) }}
         </button>
     </div>
-{%- endblock password_widget -%}
+{%- endblock -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|merge({class: ('checkbox ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|merge({class: ('radio ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock -%}
+
+{%- block checkbox_row -%}
+    {%- set as_checkbox = attr['data-ui']|default('') == 'checkbox' -%}
+    {%- set attr = attr|filter((v, k) => k != 'data-ui')|merge(help ? {'aria-describedby': id ~ '_help'} : {}) -%}
+    <div class="field">
+        <label class="{{ as_checkbox ? 'choice' : 'switch switch--row' }}" for="{{ id }}">
+            {%- if as_checkbox -%}
+                {{- block('checkbox_widget') -}}
+            {%- else -%}
+                {%- set attr = attr|merge({class: 'switch__input', role: 'switch'}) -%}
+                <input type="checkbox" {{ block('widget_attributes') }}{% if value is defined %} value="{{ value }}"{% endif %}{% if checked %} checked="checked"{% endif %}>
+            {%- endif -%}
+            <span class="choice__text">{{- block('form_label_content') -}}</span>
+        </label>
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
+    </div>
+{%- endblock -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set layout = attr['data-ui']|default(multiple ? 'cards' : 'stack') -%}
+    {%- set attr = attr|filter((v, k) => k != 'data-ui')|merge({class: 'choice-group choice-group--' ~ layout}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form %}
+            <label class="choice" for="{{ child.vars.id }}">
+                {{- form_widget(child) -}}
+                <span class="choice__text">{{ choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans({}, choice_translation_domain) }}</span>
+            </label>
+        {% endfor -%}
+    </div>
+{%- endblock -%}
 
 {%- block choice_widget_collapsed -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select__control')|trim}) -%}
+    {%- set attr = attr|merge({class: ('input ' ~ attr.class|default(''))|trim}) -%}
     <div class="select">
         {{- parent() -}}
-        <span class="select__chevron" aria-hidden="true">{{ ux_icon('heroicons:chevron-down') }}</span>
+        {%- if not multiple %}{{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif -%}
     </div>
-{%- endblock choice_widget_collapsed -%}
+{%- endblock -%}
 
+{%- block button_widget -%}
+    {%- set attr = attr|merge({class: ('btn ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock -%}

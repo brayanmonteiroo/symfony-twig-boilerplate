@@ -1,0 +1,6 @@
+{% props text, position = 'top' %}
+{% set id = ui_id('tooltip') %}
+<span {{ attributes.defaults({class: 'tooltip tooltip--' ~ position, 'aria-describedby': id}) }}>
+    {% block content %}{% endblock %}
+    <span class="tooltip__bubble" id="{{ id }}" role="tooltip">{{ text }}</span>
+</span>

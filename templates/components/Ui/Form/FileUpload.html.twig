@@ -1,0 +1,14 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, accept = null, multiple = false, hint = 'Arraste um arquivo ou clique para escolher' %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <div class="file" data-controller="file-upload" data-file-upload-empty-value="{{ hint }}" data-action="dragenter->file-upload#enter dragleave->file-upload#leave drop->file-upload#leave">
+        <input {{ attributes.defaults(attrs|merge({class: 'file__input', type: 'file', name: multiple and name ? name ~ '[]' : name, accept: accept, multiple: multiple, 'data-file-upload-target': 'input', 'data-action': 'file-upload#update'})) }}>
+        {{ ux_icon('heroicons:arrow-up-tray', {'aria-hidden': 'true'}) }}
+        <span class="file__name" data-file-upload-target="output">{{ hint }}</span>
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

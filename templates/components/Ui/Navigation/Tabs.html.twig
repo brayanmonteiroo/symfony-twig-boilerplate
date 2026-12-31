@@ -1,0 +1,13 @@
+{# items: {chave: rótulo}; conteúdo em <twig:Ui:Navigation:TabPanel name="chave"> #}
+{% props items, active = null, variant = 'line', label = 'Abas', disabled = [] %}
+{% set id = ui_id('tabs') %}
+{% set active = active ?? items|keys|first %}
+{{ provide('tabs', {id: id, active: active}) }}
+<div {{ attributes.defaults({class: 'tabs tabs--' ~ variant, 'data-controller': 'tabs'}) }}>
+    <div class="tabs__list" role="tablist" aria-label="{{ label }}" data-action="keydown->tabs#keydown">
+        {% for key, text in items %}
+            <button type="button" class="tabs__tab" role="tab" id="{{ id }}-{{ key }}" aria-controls="{{ id }}-{{ key }}-panel" aria-selected="{{ key == active ? 'true' : 'false' }}" tabindex="{{ key == active ? 0 : -1 }}" data-tabs-target="tab" data-action="tabs#select"{{ key in disabled ? ' disabled' }}>{{ text }}</button>
+        {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+</div>

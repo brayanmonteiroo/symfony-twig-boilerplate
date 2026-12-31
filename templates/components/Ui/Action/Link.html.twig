@@ -1,0 +1,2 @@
+{% props href, external = false %}
+<a {{ attributes.defaults({class: 'link', href: href, target: external ? '_blank' : null, rel: external ? 'noopener noreferrer' : null}) }}>{% block content %}{% endblock %}{% if external %}{{ ux_icon('heroicons:arrow-top-right-on-square', {'aria-hidden': 'true'}) }}{% endif %}</a>

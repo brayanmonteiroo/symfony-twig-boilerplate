@@ -1,0 +1,10 @@
+<twig:Ui:Navigation:Tabs :items="{geral: 'Geral', equipe: 'Equipe', fatura: 'Faturamento', api: 'API'}" :disabled="['api']">
+    <twig:Ui:Navigation:TabPanel name="geral">Configurações gerais da conta.</twig:Ui:Navigation:TabPanel>
+    <twig:Ui:Navigation:TabPanel name="equipe">Membros e convites pendentes.</twig:Ui:Navigation:TabPanel>
+    <twig:Ui:Navigation:TabPanel name="fatura">Plano atual e histórico de faturas.</twig:Ui:Navigation:TabPanel>
+</twig:Ui:Navigation:Tabs>
+<twig:Ui:Navigation:Tabs variant="segmented" :items="{dia: 'Dia', mes: 'Mês', ano: 'Ano'}">
+    <twig:Ui:Navigation:TabPanel name="dia">Resumo do dia.</twig:Ui:Navigation:TabPanel>
+    <twig:Ui:Navigation:TabPanel name="mes">Resumo do mês.</twig:Ui:Navigation:TabPanel>
+    <twig:Ui:Navigation:TabPanel name="ano">Resumo do ano.</twig:Ui:Navigation:TabPanel>
+</twig:Ui:Navigation:Tabs>

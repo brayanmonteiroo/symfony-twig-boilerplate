@@ -1,0 +1,11 @@
+{% props code, title = null, copy = true %}
+<div {{ attributes.defaults({class: 'code', 'data-controller': 'clipboard'}) }}>
+    {% if title %}<div class="code__title">{{ title }}</div>{% endif %}
+    <pre tabindex="0"><code data-clipboard-target="source">{{ code }}</code></pre>
+    {% if copy %}
+        <button type="button" class="btn btn--icon btn--ghost btn--sm code__copy" data-action="clipboard#copy" aria-label="Copiar código" title="Copiar">
+            {{ ux_icon('heroicons:clipboard', {class: 'code__idle', 'aria-hidden': 'true'}) }}
+            {{ ux_icon('heroicons:check', {class: 'code__done', 'aria-hidden': 'true'}) }}
+        </button>
+    {% endif %}
+</div>

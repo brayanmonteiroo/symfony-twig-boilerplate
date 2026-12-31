@@ -52,6 +52,22 @@ php bin/console messenger:failed:show
 
 Messenger e scheduler rodam como serviços no Compose (`messenger-worker`, `scheduler`). Reinicie-os depois de alterar handlers ou agendamentos.
 
+## Interface
+
+O visual usa paletas neutras para tema claro e escuro, definidas em `assets/styles/tokens.css`. Os componentes ficam em `templates/components/Ui/` e são usados como `<twig:Ui:Form:Input label="Nome" />`. O tema de formulários do Symfony compartilha as mesmas classes. Fontes, ícones e scripts são servidos localmente; só o monitor do Messenger usa CDN.
+
+A página **Template** (`/admin/template`) mostra todos os componentes com o código de uso. Em um banco existente, rode `php bin/console app:permissions:sync` para liberá-la.
+
+Para remover o catálogo em um projeto derivado, apague:
+
+- `src/AdminShell/Presentation/Template/`
+- `templates/admin/template/`
+- `assets/styles/components/showcase.css` e o `@import` em `assets/styles/app.css`
+- `assets/controllers/scrollspy_controller.js`
+- `tests/Functional/TemplatePageTest.php`
+- o link em `templates/partials/sidebar.html.twig`
+- as permissões `template.*` em `PermissionName` e `PermissionCatalog`
+
 ## Módulos
 
 | Módulo | Responsabilidade |
@@ -59,7 +75,7 @@ Messenger e scheduler rodam como serviços no Compose (`messenger-worker`, `sche
 | `Identity` | Usuário, login, reset password, perfil, 2FA |
 | `AccessControl` | Papéis, permissões, voter, catálogo |
 | `Audit` | Log de auditoria |
-| `AdminShell` | Dashboard e Messenger Monitor |
+| `AdminShell` | Dashboard, Messenger Monitor e catálogo de componentes |
 | `Shared` | Health, home, transações, scheduler e infraestrutura do Messenger |
 
 As convenções de casos de uso, jobs e agendamentos estão em [AGENTS.md](AGENTS.md).

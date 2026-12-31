@@ -1,42 +1,18 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-    static values = {
-        delay: { type: Number, default: 3000 },
-    };
+    static values = { delay: { type: Number, default: 4000 } };
 
-    connect() {
-        this.scheduleDismiss();
-    }
-
-    disconnect() {
-        this.clearTimer();
-    }
-
-    pause() {
-        this.clearTimer();
-    }
-
+    connect() { this.resume(); }
+    disconnect() { this.pause(); }
+    pause() { clearTimeout(this.timer); }
     resume() {
-        this.scheduleDismiss();
+        this.pause();
+        if (this.delayValue > 0) this.timer = setTimeout(() => this.dismiss(), this.delayValue);
     }
-
-    dismiss(event) {
-        event?.preventDefault();
-        this.clearTimer();
+    dismiss() {
+        this.pause();
         this.element.classList.add("is-leaving");
-        window.setTimeout(() => this.element.remove(), 220);
-    }
-
-    scheduleDismiss() {
-        this.clearTimer();
-        this.timeoutId = window.setTimeout(() => this.dismiss(), this.delayValue);
-    }
-
-    clearTimer() {
-        if (this.timeoutId) {
-            window.clearTimeout(this.timeoutId);
-            this.timeoutId = null;
-        }
+        setTimeout(() => this.element.remove(), 200);
     }
 }

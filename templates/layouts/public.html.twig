@@ -1,0 +1,32 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block body %}
+<div class="public-shell">
+    <header class="public-header">
+        <div class="public-container public-header__inner">
+            <a class="brand" href="{{ path('app_home') }}">
+                {% include 'partials/brand_logo.html.twig' %}
+                <span class="brand__text">{{ app_name }}</span>
+            </a>
+            <nav class="public-header__actions" aria-label="Principal">
+                {% block header_actions %}
+                    <twig:Ui:Action:ThemeToggle />
+                    <twig:Ui:Action:Button variant="ghost" :href="path('app_health')">Health</twig:Ui:Action:Button>
+                    {% if app.user %}
+                        <twig:Ui:Action:Button :href="path('admin_dashboard')">Ir ao painel</twig:Ui:Action:Button>
+                    {% else %}
+                        <twig:Ui:Action:Button :href="path('app_login')">Entrar</twig:Ui:Action:Button>
+                    {% endif %}
+                {% endblock %}
+            </nav>
+        </div>
+    </header>
+    <main class="public-main">{% block main %}{% endblock %}</main>
+    <footer class="public-footer">
+        <div class="public-container public-footer__inner">
+            <span>© {{ 'now'|date('Y') }} {{ app_name }}. Todos os direitos reservados.</span>
+            <span>Feito com Symfony e Twig</span>
+        </div>
+    </footer>
+</div>
+{% endblock %}

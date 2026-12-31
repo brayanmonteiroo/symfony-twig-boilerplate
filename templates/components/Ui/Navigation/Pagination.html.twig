@@ -1,0 +1,31 @@
+{# live: chama a ação goToPage do Live Component (use PaginatesTrait); senão route + params geram links. #}
+{% props page, totalPages, total, live = false, route = null, params = {} %}
+{% if totalPages > 1 or total > 0 %}
+<nav {{ attributes.defaults({class: 'pagination', 'aria-label': 'Paginação'}) }}>
+    <p class="pagination__meta">Página {{ page }} de {{ totalPages }} · {{ total }} registro{{ total == 1 ? '' : 's' }}</p>
+    {% if totalPages > 1 and (live or route) %}
+        {% set arrow = 'btn btn--icon btn--secondary btn--sm' %}
+        {% set controls = [{target: page - 1, class: arrow, label: 'Página anterior', icon: 'heroicons:chevron-left', disabled: page <= 1}] %}
+        {% for n in ui_pages(page, totalPages) %}
+            {% set controls = controls|merge([{target: n, class: 'btn btn--ghost btn--sm pagination__page', label: 'Página ' ~ n, icon: null, disabled: false}]) %}
+        {% endfor %}
+        {% set controls = controls|merge([{target: page + 1, class: arrow, label: 'Próxima página', icon: 'heroicons:chevron-right', disabled: page >= totalPages}]) %}
+        <div class="pagination__controls">
+            {% for c in controls %}
+                {% if c.target is null %}
+                    <span class="pagination__gap" aria-hidden="true">…</span>
+                {% elseif not c.icon and c.target == page %}
+                    <span class="btn btn--sm pagination__page" aria-current="page">{{ c.target }}</span>
+                {% else %}
+                    {% set inner %}{% if c.icon %}{{ ux_icon(c.icon, {'aria-hidden': 'true'}) }}{% else %}{{ c.target }}{% endif %}{% endset %}
+                    {% if live or c.disabled %}
+                        <button type="button" class="{{ c.class }}" aria-label="{{ c.label }}"{% if c.disabled %} disabled{% else %} data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ c.target }}"{% endif %}>{{ inner }}</button>
+                    {% else %}
+                        <a class="{{ c.class }}" href="{{ path(route, params|merge({page: c.target})) }}" aria-label="{{ c.label }}">{{ inner }}</a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,6 @@
+{% props label, value, hint = null, icon = null, variant = null %}
+<div {{ attributes.defaults({class: 'stat' ~ (variant ? ' tone-' ~ variant)}) }}>
+    <span class="stat__label">{{ label }}{% if icon %}{{ ux_icon(icon, {'aria-hidden': 'true'}) }}{% endif %}</span>
+    <strong class="stat__value">{{ value }}</strong>
+    {% if hint %}<span class="stat__hint">{{ hint }}</span>{% endif %}
+</div>

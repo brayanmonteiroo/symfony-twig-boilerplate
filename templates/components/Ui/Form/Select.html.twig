@@ -1,0 +1,21 @@
+{% props id = null, name = null, label = null, help = null, error = null, required = false, disabled = false, options = {}, value = null, placeholder = null, size = 'md', multiple = false %}
+{% set id = id ?? ui_id(name ?? 'field') %}
+{% set describedby = error ? id ~ '-error' : (help ? id ~ '-help' : null) %}
+{% set attrs = {id: id, name: name, required: required, disabled: disabled, 'aria-invalid': error ? 'true' : null, 'aria-describedby': describedby} %}
+<div class="field">
+    {% if label %}<label class="field__label" for="{{ id }}">{{ label }}{% if required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    {# options: {valor: rótulo} #}
+    <div class="select">
+        <select {{ attributes.defaults(attrs|merge({class: 'input input--' ~ size, name: multiple and name ? name ~ '[]' : name, multiple: multiple})) }}>
+            {% if placeholder and not multiple %}<option value="">{{ placeholder }}</option>{% endif %}
+            {% for key, text in options %}
+                {% set selected = multiple ? key in (value ?? []) : (value is not null and (key ~ '') == (value ~ '')) %}
+                <option value="{{ key }}"{{ selected ? ' selected' }}>{{ text }}</option>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </select>
+        {% if not multiple %}{{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}{% endif %}
+    </div>
+    {% if error %}<p class="field__error" id="{{ id }}-error">{{ ux_icon('heroicons:exclamation-circle', {'aria-hidden': 'true'}) }}{{ error }}</p>
+    {% elseif help %}<p class="field__help" id="{{ id }}-help">{{ help }}</p>{% endif %}
+</div>

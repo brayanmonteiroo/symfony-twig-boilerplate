@@ -8,44 +8,32 @@
         { label: 'Meu perfil', href: path('admin_profile') },
         { label: '2FA' },
     ] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="Autenticação em dois fatores">
-        <twig:block name="actions">
-            <a class="btn btn-secondary" href="{{ path('admin_profile') }}">
-                {{ ux_icon('heroicons:arrow-left') }}
-                Voltar
-            </a>
-        </twig:block>
-    </twig:PageHeader>
+    <twig:Ui:Layout:PageHeader title="Autenticação em dois fatores">
+        <twig:block name="actions"><twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_profile')">Voltar</twig:Ui:Action:Button></twig:block>
+    </twig:Ui:Layout:PageHeader>
 
-    <twig:Panel class="form-panel stack">
+    <twig:Ui:Layout:Panel class="stack">
         {% if user.totpEnabled %}
-            <p>O 2FA está <strong>ativado</strong> nesta conta.</p>
-            <form method="post" action="{{ path('admin_profile_2fa_disable') }}" data-controller="confirm" data-confirm-message-value="Desativar 2FA?">
+            <twig:Ui:Feedback:Alert variant="success" title="2FA ativado">Sua conta pede um código do aplicativo autenticador a cada login.</twig:Ui:Feedback:Alert>
+            <form method="post" action="{{ path('admin_profile_2fa_disable') }}" data-controller="confirm">
                 <input type="hidden" name="_token" value="{{ csrf_token('disable_2fa') }}">
-                <button class="btn btn-danger" type="submit" data-action="confirm#open">Desativar 2FA</button>
-                <twig:ConfirmDialog
-                    id="disable-2fa"
-                    title="Desativar 2FA"
-                    message="A autenticação em dois fatores será desligada nesta conta. Você poderá ativá-la de novo depois."
-                    confirmLabel="Desativar"
-                    variant="warning"
-                    icon="heroicons:exclamation-triangle"
-                />
+                <twig:Ui:Action:Button variant="danger" type="submit" data-action="confirm#open">Desativar 2FA</twig:Ui:Action:Button>
+                <twig:Ui:Overlay:ConfirmDialog id="disable-2fa" title="Desativar 2FA" message="A autenticação em dois fatores será desligada nesta conta. Você poderá ativá-la de novo depois." confirmLabel="Desativar" variant="warning" />
             </form>
         {% else %}
-            <p>Escaneie o QR code no app autenticador e confirme com um código de 6 dígitos.</p>
+            <p>Adicione esta conta no aplicativo autenticador e confirme com um código de 6 dígitos.</p>
             {% if qrCodeUri %}
-                <p><code class="break-all">{{ qrCodeUri }}</code></p>
-                <p class="muted">Cole o conteúdo acima em um gerador de QR ou app que aceite otpauth URI.</p>
+                <twig:Ui:Data:CodeBlock title="Chave de configuração" :code="qrCodeUri" />
+                <p class="muted text-sm">Cole o conteúdo acima em um app que aceite URI otpauth.</p>
             {% endif %}
-            {{ form_start(form, {attr: {class: 'form-grid'}}) }}
-                {{ form_row(form.code) }}
-                <button class="btn" type="submit">Ativar 2FA</button>
+            {{ form_start(form) }}
+                {{ form_row(form.code, {attr: {class: 'input--code'}}) }}
+                <twig:Ui:Action:Button type="submit">Ativar 2FA</twig:Ui:Action:Button>
             {{ form_end(form) }}
         {% endif %}
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 {% endblock %}

@@ -8,5 +8,5 @@
         Se existir uma conta com esse endereço, enviamos um e-mail com o link de redefinição.
         O link expira em {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
     </p>
-    <p>Não recebeu? <a href="{{ path('app_forgot_password_request') }}">Tentar novamente</a></p>
+    <p>Não recebeu? <twig:Ui:Action:Link :href="path('app_forgot_password_request')">Tentar novamente</twig:Ui:Action:Link></p>
 {% endblock %}

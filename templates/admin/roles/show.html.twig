@@ -8,32 +8,26 @@
         { label: 'Papéis', href: path('admin_roles_index') },
         { label: role.label },
     ] %}
-    <twig:Breadcrumb :items="breadcrumb_items" />
+    <twig:Ui:Navigation:Breadcrumb :items="breadcrumb_items" />
 {% endblock %}
 
 {% block admin_content %}
-    <twig:PageHeader title="{{ role.label }}">
+    <twig:Ui:Layout:PageHeader :title="role.label" :description="role.name ~ ' · ' ~ role.securityRole">
         <twig:block name="actions">
+            <twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_roles_index')">Voltar</twig:Ui:Action:Button>
             {% if is_granted('roles.update') %}
-                <a class="btn" href="{{ path('admin_roles_edit', {id: role.id}) }}">Editar</a>
+                <twig:Ui:Action:Button icon="heroicons:pencil-square" :href="path('admin_roles_edit', {id: role.id})">Editar</twig:Ui:Action:Button>
             {% endif %}
-            <a class="btn btn-secondary" href="{{ path('admin_roles_index') }}">
-                {{ ux_icon('heroicons:arrow-left') }}
-                Voltar
-            </a>
         </twig:block>
-    </twig:PageHeader>
+    </twig:Ui:Layout:PageHeader>
 
-    <p class="muted page-header-meta"><code>{{ role.name }}</code> · {{ role.securityRole }}</p>
-
-    <twig:Panel>
-        <h2>Permissões</h2>
+    <twig:Ui:Layout:Panel title="Permissões">
         <div class="cluster">
             {% for permission in role.permissions %}
-                <span class="badge">{{ permission.label }}</span>
+                <twig:Ui:Feedback:Badge>{{ permission.label }}</twig:Ui:Feedback:Badge>
             {% else %}
                 <span class="muted">Nenhuma permissão.</span>
             {% endfor %}
         </div>
-    </twig:Panel>
+    </twig:Ui:Layout:Panel>
 {% endblock %}

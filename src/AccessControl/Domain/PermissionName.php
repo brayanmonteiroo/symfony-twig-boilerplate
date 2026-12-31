@@ -29,6 +29,9 @@ enum PermissionName: string
     case MessengerView = 'messenger.view';
     case MessengerSidebar = 'messenger.sidebar';
 
+    case TemplateView = 'template.view';
+    case TemplateSidebar = 'template.sidebar';
+
     public function label(): string
     {
         return match ($this) {
@@ -50,6 +53,8 @@ enum PermissionName: string
             self::AuditsSidebar => 'Menu auditorias',
             self::MessengerView => 'Ver messenger',
             self::MessengerSidebar => 'Menu messenger',
+            self::TemplateView => 'Ver template',
+            self::TemplateSidebar => 'Menu template',
         };
     }
 }

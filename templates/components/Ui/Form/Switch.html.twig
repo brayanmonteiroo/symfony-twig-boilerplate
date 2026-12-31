@@ -1,0 +1,6 @@
+{% props id = null, name = null, value = '1', label = null, description = null, checked = false, disabled = false, row = false %}
+{% set id = id ?? ui_id(name ?? 'switch') %}
+<label class="switch{{ row ? ' switch--row' }}" for="{{ id }}">
+    <input {{ attributes.defaults({class: 'switch__input', type: 'checkbox', role: 'switch', id: id, name: name, value: value, checked: checked, disabled: disabled}) }}>
+    <span class="choice__text"><span>{{ label }}</span>{% if description %}<span class="choice__description">{{ description }}</span>{% endif %}</span>
+</label>

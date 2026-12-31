@@ -1,0 +1,12 @@
+{% props title = null, description = null %}
+{% set footer %}{% block footer %}{% endblock %}{% endset %}
+<article {{ attributes.defaults({class: 'card'}) }}>
+    {% if title or description %}
+        <header>
+            {% if title %}<h3 class="card__title">{{ title }}</h3>{% endif %}
+            {% if description %}<p class="card__description">{{ description }}</p>{% endif %}
+        </header>
+    {% endif %}
+    <div class="card__body">{% block content %}{% endblock %}</div>
+    {% if footer|trim %}<footer class="card__footer">{{ footer }}</footer>{% endif %}
+</article>

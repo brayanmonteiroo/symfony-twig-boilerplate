@@ -1,0 +1,14 @@
+{% set file = 'admin/template/_examples/' ~ example ~ '.html.twig' %}
+<article class="example">
+    <header class="example__head">
+        <h3>{{ title }}</h3>
+        {% if description ?? null %}<p>{{ description }}</p>{% endif %}
+    </header>
+    <div class="example__preview example__preview--{{ layout ?? 'row' }}">
+        {% include file %}
+    </div>
+    <details class="example__code">
+        <summary>Ver código</summary>
+        <twig:Ui:Data:CodeBlock :code="source(file)|trim" />
+    </details>
+</article>
