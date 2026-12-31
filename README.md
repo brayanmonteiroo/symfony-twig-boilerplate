@@ -1,6 +1,14 @@
 # Symfony Twig Boilerplate
 
-Monólito modular Symfony 8.2 + Twig com autenticação, RBAC, auditoria, Messenger, Scheduler e 2FA.
+Base para um admin server-rendered em Symfony 8.2 e Twig, pensada para crescer em módulos sem virar um monólito bagunçado. Já vem com login, 2FA, papéis e permissões, auditoria, storage privado, filas, agendamentos, tempo real e Docker de desenvolvimento e produção.
+
+![Painel administrativo do Symfony Twig Boilerplate](docs/screenshot.png)
+
+## Sobre
+
+O projeto é um monólito modular: cada capacidade de negócio mora em um módulo com camadas claras (`Domain`, `Application`, `Infrastructure`, `Presentation`). A interface é Twig com Tailwind CSS v4, tema claro e escuro, e componentes reutilizáveis. A autorização usa permissões no formato `recurso.acao`, não só `ROLE_*`.
+
+Serve como ponto de partida para sistemas administrativos que vão ganhar dezenas de CRUDs. O que já está pronto cobre o que todo admin precisa no dia 1: usuários criados no painel, reset de senha, perfil com avatar, sessão em Redis, healthcheck, CSP, logs configuráveis e páginas de erro no visual do sistema.
 
 ## Stack
 
