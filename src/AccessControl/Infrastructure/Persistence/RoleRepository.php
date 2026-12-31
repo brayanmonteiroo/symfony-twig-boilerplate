@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\AccessControl\Infrastructure\Persistence;
 
 use App\AccessControl\Application\Dto\RoleListItem;
+use App\AccessControl\Domain\Entity\Permission;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\Repository\RoleRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
+use App\Shared\Infrastructure\Persistence\ListSort;
 use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -25,15 +27,35 @@ class RoleRepository extends ServiceEntityRepository implements RoleRepositoryIn
     /**
      * @return PaginatedResult<RoleListItem>
      */
-    public function searchPaginated(?string $q, int $page, int $perPage = 15): PaginatedResult
+    public function searchPaginated(?string $q, int $page, int $perPage = 15, ?string $sort = null, ?string $direction = null, ?string $identifier = null, ?int $permissionId = null): PaginatedResult
     {
-        $qb = $this->createQueryBuilder('r')
-            ->orderBy('r.label', 'ASC')
-            ->addOrderBy('r.id', 'ASC');
+        $listSort = ListSort::resolve($sort, $direction, [
+            'label' => 'r.label',
+            'name' => 'r.name',
+            'permissions' => 'permissionCount',
+        ], 'label');
 
-        if (null !== $q && '' !== trim($q)) {
-            $qb->andWhere('LOWER(r.name) LIKE :q OR LOWER(r.label) LIKE :q')
-                ->setParameter('q', '%'.strtolower(trim($q)).'%');
+        $qb = $this->createQueryBuilder('r');
+        if ('permissions' === $listSort->key) {
+            $qb->addSelect('(SELECT COUNT(sortedPermission.id) FROM '.Permission::class.' sortedPermission INNER JOIN sortedPermission.roles sortedRole WHERE sortedRole.id = r.id) AS HIDDEN permissionCount');
+        }
+        $listSort->order($qb, 'r.id');
+
+        $pattern = QueryPaginator::contains($q);
+        if (null !== $pattern) {
+            $qb->andWhere('LOWER(r.name) LIKE :q ESCAPE \'!\' OR LOWER(r.label) LIKE :q ESCAPE \'!\'')
+                ->setParameter('q', $pattern);
+        }
+
+        $identifierPattern = QueryPaginator::contains($identifier);
+        if (null !== $identifierPattern) {
+            $qb->andWhere('LOWER(r.name) LIKE :identifier ESCAPE \'!\'')
+                ->setParameter('identifier', $identifierPattern);
+        }
+
+        if (null !== $permissionId) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM '.Role::class.' filterRole INNER JOIN filterRole.permissions filterPermission WHERE filterRole.id = r.id AND filterPermission.id = :permissionId)')
+                ->setParameter('permissionId', $permissionId);
         }
 
         $result = QueryPaginator::fromQueryBuilder($qb, Role::class, $page, $perPage);

@@ -1,7 +1,18 @@
 <div {{ attributes }}>
     {% set filtered = this.filtered %}
+    {% set permissionChoices = this.permissionChoices %}
     <twig:Ui:Data:FilterBar data-action="live#action:prevent" data-live-action-param="filter">
-        <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Buscar papel" />
+        <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Buscar rótulo" />
+        <twig:Ui:Data:SearchInput liveModel="identifier" :value="identifier" placeholder="Identificador" label="Identificador" />
+        <div class="select">
+            <select class="input" data-model="on(change)|permission" aria-label="Permissão">
+                <option value="">Todas as permissões</option>
+                {% for permissionChoice in permissionChoices %}
+                    <option value="{{ permissionChoice.id }}" {{ permission == permissionChoice.id ? 'selected' : '' }}>{{ permissionChoice.label }}</option>
+                {% endfor %}
+            </select>
+            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+        </div>
         <twig:Ui:Action:Button variant="secondary" icon="heroicons:funnel" type="submit">Filtrar</twig:Ui:Action:Button>
         {% if filtered %}
             <twig:Ui:Action:Button variant="ghost" icon="heroicons:x-mark" data-action="live#action" data-live-action-param="clearFilters">Limpar</twig:Ui:Action:Button>
@@ -9,6 +20,8 @@
     </twig:Ui:Data:FilterBar>
 
     {% set result = this.result %}
+    {% set tableSort = this.currentSort %}
+    {% set tableDirection = this.currentDirection %}
 
     <twig:Ui:Layout:Panel flush>
         {% if result.isEmpty %}
@@ -26,9 +39,9 @@
         {% else %}
             <twig:Ui:Data:Table>
                 <twig:block name="headers">
-                    <th>Rótulo</th>
-                    <th>Identificador</th>
-                    <th>Permissões</th>
+                    <twig:Ui:Data:SortHeader label="Rótulo" column="label" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="Identificador" column="name" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="Permissões" column="permissions" :sort="tableSort" :direction="tableDirection" initial="desc" />
                     <th class="table-actions">Ações</th>
                 </twig:block>
                 <twig:block name="body">

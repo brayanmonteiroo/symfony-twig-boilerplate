@@ -69,6 +69,10 @@ Para remover o catálogo em um projeto derivado, apague:
 - o link em `templates/partials/sidebar.html.twig`
 - as permissões `template.*` em `PermissionName` e `PermissionCatalog`
 
+## Storage
+
+Arquivos ficam no Flysystem (`default.storage`), em disco privado `var/storage`. O perfil permite enviar um avatar JPEG, PNG ou WebP, ajustar o recorte circular e ampliar a foto; a imagem sai por rota autenticada. Detalhes em [`docs/storage.md`](docs/storage.md).
+
 ## Tempo real
 
 Os dois ambientes sobem um hub Mercure. Os eventos saem por um outbox transacional e chegam ao navegador por SSE. Veja o [guia de tempo real](docs/realtime.md) e o exemplo na página Template.
@@ -95,7 +99,7 @@ Em um banco existente, rode `php bin/console doctrine:migrations:migrate` e `php
 | `Audit` | Log de auditoria |
 | `Realtime` | Eventos em tempo real, presença e outbox |
 | `AdminShell` | Dashboard, Messenger Monitor e catálogo de componentes |
-| `Shared` | Health, home, transações, scheduler e infraestrutura do Messenger |
+| `Shared` | Health, home, transações, scheduler, storage e infraestrutura do Messenger |
 
 As convenções de casos de uso, jobs e agendamentos estão em [AGENTS.md](AGENTS.md).
 
@@ -116,7 +120,7 @@ Mensagens têm 3 novas tentativas (5s, 10s, 20s) e depois vão para o transporte
 
 ## Healthcheck
 
-- `/health`: banco e Redis. Usado pelo orquestrador.
+- `/health`: banco, Redis e storage. Usado pelo orquestrador.
 - `/health/workers`: tamanho da fila (`HEALTH_QUEUE_MAX`), falhas acumuladas (`HEALTH_FAILED_MAX`) e presença de worker e scheduler. Use em monitoramento externo.
 
 Ambos retornam 503 quando algo falha. Os detalhes ficam no log.
@@ -146,7 +150,7 @@ A cada deploy, o serviço `migrate` aplica as migrations, sincroniza permissões
 - **Escala:** `dc up -d --scale messenger-worker=3`. Mantenha um único `scheduler`.
 - **`DEFAULT_URI` e `APP_HOST`:** use HTTPS e não termine `DEFAULT_URI` com barra; precisam refletir o endereço público. Os links de e-mail usam `DEFAULT_URI`, e requisições para outro host são recusadas.
 - **`TOTP_ENCRYPTION_KEY`:** guarde fora do servidor. Perder a chave invalida o 2FA de todos os usuários.
-- **Backups:** faça backup dos volumes `postgres-data` e `redis-data`.
+- **Backups:** faça backup dos volumes `postgres-data`, `redis-data` e `storage-data`.
 
 ## Qualidade / CI
 

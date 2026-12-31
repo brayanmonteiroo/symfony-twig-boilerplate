@@ -25,6 +25,7 @@
     .dropdown__chevron { width: 1rem !important; height: 1rem !important; color: var(--ui-muted); transition: rotate var(--ui-ease); }
     .dropdown.is-open .dropdown__chevron { rotate: 180deg; }
     .dropdown__label { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown .btn .avatar { flex-shrink: 0; }
     .dropdown__menu { position: absolute; z-index: 40; top: calc(100% + 4px); right: 0; min-width: 12rem; padding: 0.25rem; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); text-align: left; }
     .dropdown__menu--left { right: auto; left: 0; }
     .dropdown__item { display: flex; align-items: center; gap: 0.625rem; width: 100%; padding: 0.5rem 0.625rem; border-radius: var(--ui-radius-sm); font-size: 0.875rem; text-align: left; white-space: nowrap; color: var(--ui-ink); }

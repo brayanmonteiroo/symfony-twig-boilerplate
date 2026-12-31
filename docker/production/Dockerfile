@@ -43,7 +43,8 @@ COPY --chmod=755 docker/production/worker-healthcheck.sh /usr/local/bin/worker-h
 ENV FPM_MAX_CHILDREN=10
 
 COPY --from=build /app /app
-RUN chown -R www-data:www-data /app/var
+RUN mkdir -p /app/var/storage/default \
+    && chown -R www-data:www-data /app/var
 
 USER www-data
 EXPOSE 9000

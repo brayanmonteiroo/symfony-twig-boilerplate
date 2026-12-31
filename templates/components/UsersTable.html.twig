@@ -1,12 +1,30 @@
 <div {{ attributes }}>
     {% set filtered = this.filtered %}
+    {% set roleChoices = this.roleChoices %}
     <twig:Ui:Data:FilterBar data-action="live#action:prevent" data-live-action-param="filter">
         <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Buscar por nome ou e-mail" />
         <div class="select">
             <select class="input" data-model="on(change)|active" aria-label="Status">
-                <option value="">Todos</option>
+                <option value="">Todos os status</option>
                 <option value="1" {{ active == '1' ? 'selected' : '' }}>Ativos</option>
                 <option value="0" {{ active == '0' ? 'selected' : '' }}>Inativos</option>
+            </select>
+            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+        </div>
+        <div class="select">
+            <select class="input" data-model="on(change)|verified" aria-label="Verificação">
+                <option value="">Toda verificação</option>
+                <option value="1" {{ verified == '1' ? 'selected' : '' }}>Verificados</option>
+                <option value="0" {{ verified == '0' ? 'selected' : '' }}>Pendentes</option>
+            </select>
+            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+        </div>
+        <div class="select">
+            <select class="input" data-model="on(change)|role" aria-label="Papel">
+                <option value="">Todos os papéis</option>
+                {% for label, id in roleChoices %}
+                    <option value="{{ id }}" {{ role == id ? 'selected' : '' }}>{{ label }}</option>
+                {% endfor %}
             </select>
             {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
         </div>
@@ -17,6 +35,8 @@
     </twig:Ui:Data:FilterBar>
 
     {% set result = this.result %}
+    {% set tableSort = this.currentSort %}
+    {% set tableDirection = this.currentDirection %}
 
     <twig:Ui:Layout:Panel flush>
         {% if result.isEmpty %}
@@ -34,10 +54,10 @@
         {% else %}
             <twig:Ui:Data:Table>
                 <twig:block name="headers">
-                    <th>Nome</th>
-                    <th>E-mail</th>
-                    <th>Status</th>
-                    <th>Papéis</th>
+                    <twig:Ui:Data:SortHeader label="Nome" column="name" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="E-mail" column="email" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="Status" column="active" :sort="tableSort" :direction="tableDirection" initial="desc" />
+                    <twig:Ui:Data:SortHeader label="Papéis" column="roles" :sort="tableSort" :direction="tableDirection" />
                     <th class="table-actions">Ações</th>
                 </twig:block>
                 <twig:block name="body">

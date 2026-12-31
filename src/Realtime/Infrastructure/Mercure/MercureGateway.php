@@ -11,7 +11,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Jwt\Grant;
 use Symfony\Component\Mercure\Update;
@@ -25,7 +24,6 @@ final readonly class MercureGateway implements RealtimeTransportInterface, Prese
 
     public function __construct(
         private HubInterface $hub,
-        private Authorization $authorization,
         #[Target('mercure.client')]
         private HttpClientInterface $client,
         #[Autowire(env: 'MERCURE_URL')]
@@ -71,10 +69,29 @@ final readonly class MercureGateway implements RealtimeTransportInterface, Prese
             $grants[] = new Grant([Grant::ACTION_SUBSCRIBE], ['urlpattern' => array_map($this->presenceMatcher(...), $presence)]);
         }
 
-        return $this->authorization->createCookie($request, $grants, null, [
+        $factory = $this->hub->getFactory() ?? throw new \LogicException('Hub Mercure sem fábrica de tokens.');
+        $expires = new \DateTimeImmutable('+'.self::TOKEN_TTL.' seconds');
+        $token = $factory->create($grants, [
             'sub' => (string) $subscriber->id,
-            'exp' => new \DateTimeImmutable('+'.self::TOKEN_TTL.' seconds'),
+            'exp' => $expires,
         ]);
+        $public = parse_url($this->hub->getPublicUrl()) ?: [];
+        $secure = 'https' === strtolower((string) ($public['scheme'] ?? ''));
+
+        // Cookie host-only: localhost e 127.0.0.1 são hosts diferentes, e o hub
+        // público é o mesmo caminho da página. O domínio fixo de MERCURE_PUBLIC_URL
+        // impedia a autorização quando o navegador abria o outro endereço.
+        return Cookie::create(
+            $this->hub->getCookieName(),
+            $token,
+            $expires,
+            (string) ($public['path'] ?? '/.well-known/mercure'),
+            null,
+            $secure,
+            true,
+            false,
+            Cookie::SAMESITE_LAX,
+        );
     }
 
     /**

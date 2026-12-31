@@ -13,7 +13,8 @@
         {% endif %}
         <twig:Ui:Action:ThemeToggle />
         {% if app.user %}
-            <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" icon="heroicons:user-circle">
+            {% set header_avatar = app.user.avatarPath ? path('admin_profile_avatar', {v: app.user.avatarPath|split('/')|last|split('.')|first}) : null %}
+            <twig:Ui:Overlay:Dropdown :label="app.user.name" variant="ghost" :avatar="header_avatar" :icon="header_avatar ? null : 'heroicons:user-circle'">
                 <twig:Ui:Overlay:DropdownItem :href="path('admin_profile')" icon="heroicons:user-circle">Meu perfil</twig:Ui:Overlay:DropdownItem>
                 <twig:Ui:Overlay:DropdownSeparator />
                 <form action="{{ path('app_logout') }}" method="post" data-turbo="false" data-realtime-logout>

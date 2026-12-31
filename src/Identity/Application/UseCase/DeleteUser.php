@@ -8,6 +8,7 @@ use App\AccessControl\Application\Dto\Actor;
 use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Domain\RoleName;
 use App\Audit\Application\AuditRecorder;
+use App\Identity\Application\UserAvatars;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Exception\AccountRuleViolation;
 use App\Identity\Domain\Exception\CannotDeleteOwnAccount;
@@ -23,6 +24,7 @@ final readonly class DeleteUser
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
         private RealtimeSessions $sessions,
+        private UserAvatars $avatars,
     ) {
     }
 
@@ -32,6 +34,9 @@ final readonly class DeleteUser
             throw new CannotDeleteOwnAccount();
         }
         $this->guard->assertCanManageUser($actor, $user->getUserRoles());
+
+        $avatarPath = $user->getAvatarPath();
+        $userId = $user->getId();
 
         $this->transaction->run(function () use ($user): void {
             if ($user->isActive() && $user->hasRole(RoleName::Administrator->value) && 0 === $this->users->countOtherActiveAdministrators($user)) {
@@ -44,5 +49,7 @@ final readonly class DeleteUser
             $this->users->remove($user);
             $this->audit->record('delete', 'User', $id, ['email' => $user->getEmail(), 'roles' => $roles]);
         });
+
+        $this->avatars->deleteOwned($avatarPath, $userId);
     }
 }

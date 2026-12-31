@@ -44,6 +44,8 @@ x-after-migrate: &after-migrate
     condition: service_healthy
   redis-cache:
     condition: service_healthy
+  mercure:
+    condition: service_healthy
 
 x-worker: &worker
   <<: *app
@@ -85,6 +87,8 @@ services:
 
   php-fpm:
     <<: *app
+    volumes:
+      - storage-data:/app/var/storage
     depends_on: *after-migrate
     healthcheck:
       test: ["CMD-SHELL", "SCRIPT_NAME=/fpm-ping SCRIPT_FILENAME=/fpm-ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
@@ -107,11 +111,15 @@ services:
 
   messenger-worker:
     <<: *worker
+    volumes:
+      - storage-data:/app/var/storage
     command: ["php", "bin/console", "messenger:consume", "outbox", "async", "--time-limit=3600", "--memory-limit=192M", "--keepalive", "-v"]
 
   # Mantenha uma única réplica. O lock no Redis impede execução duplicada.
   scheduler:
     <<: *worker
+    volumes:
+      - storage-data:/app/var/storage
     command: ["php", "bin/console", "messenger:consume", "scheduler_default", "--time-limit=3600", "--memory-limit=128M", "-v"]
 
   postgres:
@@ -187,3 +195,4 @@ volumes:
   postgres-data:
   redis-data:
   mercure-data:
+  storage-data:

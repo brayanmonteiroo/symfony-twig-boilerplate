@@ -8,6 +8,7 @@ use App\Audit\Application\AuditRecorder;
 use App\Identity\Application\Dto\ProfileInput;
 use App\Identity\Application\EmailVerifier;
 use App\Identity\Application\PasswordConfirmation;
+use App\Identity\Application\UserAvatars;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Exception\AccountRuleViolation;
 use App\Identity\Domain\Repository\UserRepositoryInterface;
@@ -23,6 +24,7 @@ final readonly class UpdateProfile
         private EmailVerifier $emailVerifier,
         private AuditRecorder $audit,
         private TransactionRunnerInterface $transaction,
+        private UserAvatars $avatars,
         #[Target('email_change')]
         private RateLimiterFactoryInterface $limiter,
     ) {
@@ -43,20 +45,50 @@ final readonly class UpdateProfile
             }
         }
 
-        $this->transaction->run(function () use ($user, $input, $email, $emailChanged): void {
-            $payload = ['scope' => 'profile'];
-            $user->setName($input->name);
-            if ($emailChanged) {
-                $user->setPendingEmail($email);
-                $payload['pending_email'] = $email;
-            }
-            $this->users->save($user);
-            $this->audit->record('update', 'User', $user->getId(), $payload);
+        $previousPath = $user->getAvatarPath();
+        $storedPath = null;
+        $avatarAction = null;
 
-            if ($emailChanged) {
-                $this->emailVerifier->queueEmailChange($user);
+        try {
+            if (null !== $input->avatar) {
+                $storedPath = $this->avatars->store($user, $input->avatar);
+                $avatarAction = 'updated';
+            } elseif ($input->removeAvatar && null !== $previousPath) {
+                $avatarAction = 'removed';
             }
-        });
+
+            $this->transaction->run(function () use ($user, $input, $email, $emailChanged, $storedPath, $avatarAction): void {
+                $payload = ['scope' => 'profile'];
+                $user->setName($input->name);
+                if ($emailChanged) {
+                    $user->setPendingEmail($email);
+                    $payload['pending_email'] = $email;
+                }
+                if ('updated' === $avatarAction) {
+                    $user->setAvatarPath($storedPath);
+                    $payload['avatar'] = 'updated';
+                } elseif ('removed' === $avatarAction) {
+                    $user->setAvatarPath(null);
+                    $payload['avatar'] = 'removed';
+                }
+                $this->users->save($user);
+                $this->audit->record('update', 'User', $user->getId(), $payload);
+
+                if ($emailChanged) {
+                    $this->emailVerifier->queueEmailChange($user);
+                }
+            });
+        } catch (\Throwable $e) {
+            if (null !== $storedPath) {
+                $this->avatars->deleteOwned($storedPath, $user->getId());
+            }
+
+            throw $e;
+        }
+
+        if (null !== $avatarAction) {
+            $this->avatars->deleteOwned($previousPath, $user->getId());
+        }
 
         return $emailChanged;
     }

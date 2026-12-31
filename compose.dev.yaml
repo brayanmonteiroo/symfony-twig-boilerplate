@@ -47,6 +47,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mercure:
+        condition: service_healthy
 
   workspace:
     container_name: stb-workspace
@@ -155,6 +157,8 @@ services:
       redis:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      mercure:
         condition: service_healthy
     restart: unless-stopped
 

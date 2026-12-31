@@ -51,6 +51,25 @@ final class RealtimeTest extends AppTestCase
         self::assertSame('mercure_access_token', $cookie->getName());
         self::assertTrue($cookie->isHttpOnly());
         self::assertSame('/.well-known/mercure', $cookie->getPath());
+        self::assertNull($cookie->getDomain());
+    }
+
+    public function testAuthorizeWorksWhenBrowserUsesLoopbackAddress(): void
+    {
+        $user = $this->createUser();
+        $this->signIn($user);
+        $own = 'users/'.$user->getId();
+
+        $this->client->request('POST', '/realtime/authorize', server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_CSRF_TOKEN' => $this->csrf,
+            'HTTP_HOST' => '127.0.0.1:8080',
+        ], content: (string) json_encode(['topics' => [$own]]));
+
+        self::assertResponseIsSuccessful();
+        $cookie = $this->client->getResponse()->headers->getCookies()[0];
+        self::assertSame('mercure_access_token', $cookie->getName());
+        self::assertNull($cookie->getDomain());
         $claims = json_decode((string) base64_decode(strtr(explode('.', (string) $cookie->getValue())[1], '-_', '+/')), true);
         self::assertSame((string) $user->getId(), $claims['sub']);
         self::assertLessThanOrEqual(time() + 301, $claims['exp']);

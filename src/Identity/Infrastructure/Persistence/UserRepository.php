@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Persistence;
 
+use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\RoleName;
 use App\Identity\Domain\Entity\User;
 use App\Identity\Domain\Repository\UserRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
+use App\Shared\Infrastructure\Persistence\ListSort;
 use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -119,13 +121,28 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     /**
      * @return PaginatedResult<User>
      */
-    public function searchPaginated(?string $q, ?bool $active, int $page, int $perPage = 15): PaginatedResult
+    public function searchPaginated(?string $q, ?bool $active, int $page, int $perPage = 15, ?string $sort = null, ?string $direction = null, ?bool $verified = null, ?int $roleId = null): PaginatedResult
     {
+        $listSort = ListSort::resolve($sort, $direction, [
+            'name' => 'u.name',
+            'email' => 'u.email',
+            'active' => 'u.isActive',
+            'roles' => 'roleSort',
+        ], 'name');
+
         $qb = $this->createQueryBuilder('u')
             ->leftJoin('u.roles', 'r')
-            ->addSelect('r')
-            ->orderBy('u.name', 'ASC')
-            ->addOrderBy('u.id', 'ASC');
+            ->addSelect('r');
+
+        if ('roles' === $listSort->key) {
+            $qb->addSelect('(SELECT MIN(sortedRole.label) FROM '.Role::class.' sortedRole INNER JOIN sortedRole.users sortedUser WHERE sortedUser.id = u.id) AS HIDDEN roleSort');
+        }
+
+        $qb->orderBy($listSort->expression, $listSort->direction);
+        if ('active' === $listSort->key) {
+            $qb->addOrderBy('u.isVerified', $listSort->direction);
+        }
+        $qb->addOrderBy('u.id', $listSort->direction);
 
         $pattern = QueryPaginator::contains($q);
         if (null !== $pattern) {
@@ -136,6 +153,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         if (null !== $active) {
             $qb->andWhere('u.isActive = :active')
                 ->setParameter('active', $active);
+        }
+
+        if (null !== $verified) {
+            $qb->andWhere('u.isVerified = :verified')
+                ->setParameter('verified', $verified);
+        }
+
+        if (null !== $roleId) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM '.User::class.' filterUser INNER JOIN filterUser.roles filterRole WHERE filterUser.id = u.id AND filterRole.id = :roleId)')
+                ->setParameter('roleId', $roleId);
         }
 
         return QueryPaginator::fromQueryBuilder($qb, User::class, $page, $perPage, fetchJoinCollection: true);

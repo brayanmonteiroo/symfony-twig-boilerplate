@@ -1,5 +1,10 @@
 <twig:Ui:Data:Table variant="compact" caption="Faturas">
-    <twig:block name="headers"><th>Fatura</th><th>Vencimento</th><th>Valor</th><th>Status</th></twig:block>
+    <twig:block name="headers">
+        <twig:Ui:Data:SortHeader label="Fatura" column="invoice" sort="invoice" direction="desc" :live="false" />
+        <twig:Ui:Data:SortHeader label="Vencimento" column="due" sort="invoice" direction="desc" :live="false" />
+        <th>Valor</th>
+        <th>Status</th>
+    </twig:block>
     <twig:block name="body">
         <tr><td data-label="Fatura">#1021</td><td data-label="Vencimento">10/01/2027</td><td data-label="Valor">R$ 250,00</td><td data-label="Status"><twig:Ui:Feedback:Badge variant="success">Paga</twig:Ui:Feedback:Badge></td></tr>
         <tr><td data-label="Fatura">#1022</td><td data-label="Vencimento">10/02/2027</td><td data-label="Valor">R$ 250,00</td><td data-label="Status"><twig:Ui:Feedback:Badge variant="warning">Aberta</twig:Ui:Feedback:Badge></td></tr>

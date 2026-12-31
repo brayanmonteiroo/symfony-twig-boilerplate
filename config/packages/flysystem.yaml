@@ -1,0 +1,10 @@
+# Disco privado. Troca de adapter (S3 etc.) fica neste arquivo, sem mudar o código que injeta o storage.
+flysystem:
+    storages:
+        default.storage:
+            local:
+                directory: '%kernel.project_dir%/var/storage/default'
+                lock: 2
+                skip_links: true
+            visibility: private
+            directory_visibility: private

@@ -7,9 +7,7 @@ namespace App\Tests\Integration;
 use App\Realtime\Infrastructure\Mercure\MercureGateway;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Component\Mercure\Authorization;
 use Symfony\Component\Mercure\Hub;
-use Symfony\Component\Mercure\HubRegistry;
 use Symfony\Component\Mercure\Jwt\DefaultClaimsTokenFactory;
 use Symfony\Component\Mercure\Jwt\FactoryTokenProvider;
 use Symfony\Component\Mercure\Jwt\Grant;
@@ -34,7 +32,7 @@ final class MercureHubTest extends KernelTestCase
         $subscriber = new DefaultClaimsTokenFactory(new LcobucciFactory($env('MERCURE_TEST_SUBSCRIBER_KEY'), jwtLifetime: 60), $claims);
         $client = HttpClient::create(['timeout' => 5]);
         $hub = new Hub($url, new FactoryTokenProvider($publisher, [new Grant([Grant::ACTION_PUBLISH], ['*'])]), $subscriber, $public, $client, 'mercure_access_token');
-        $gateway = new MercureGateway($hub, new Authorization(new HubRegistry($hub), 60), $client, $url, 'http://localhost');
+        $gateway = new MercureGateway($hub, $client, $url, 'http://localhost');
 
         $gateway->ping();
         $topic = 'tests/'.bin2hex(random_bytes(4));

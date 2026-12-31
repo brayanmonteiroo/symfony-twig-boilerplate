@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Controller;
 
+use App\Identity\Application\AvatarPath;
 use App\Identity\Application\Dto\ProfileInput;
 use App\Identity\Application\UseCase\CancelEmailChange;
 use App\Identity\Application\UseCase\ChangePassword;
@@ -12,7 +13,9 @@ use App\Identity\Application\UseCase\EnableTotp;
 use App\Identity\Application\UseCase\PrepareTotp;
 use App\Identity\Application\UseCase\RegenerateRecoveryCodes;
 use App\Identity\Application\UseCase\UpdateProfile;
+use App\Identity\Application\UserAvatars;
 use App\Identity\Domain\Entity\User;
+use App\Identity\Domain\Exception\InvalidAvatar;
 use App\Identity\Domain\Exception\InvalidCurrentPassword;
 use App\Identity\Domain\Exception\InvalidTotpCode;
 use App\Identity\Presentation\Form\ChangePasswordFormType;
@@ -44,7 +47,7 @@ final class ProfileController extends AbstractController
     public function edit(Request $request, #[CurrentUser] User $user, UpdateProfile $updateProfile): Response
     {
         $input = ProfileInput::fromUser($user);
-        $form = $this->createForm(ProfileFormType::class, $input);
+        $form = $this->createForm(ProfileFormType::class, $input, ['has_avatar' => null !== $user->getAvatarPath()]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -54,11 +57,50 @@ final class ProfileController extends AbstractController
 
                 return $this->redirectToRoute('admin_profile');
             } catch (\DomainException $e) {
-                $form->get($e instanceof InvalidCurrentPassword ? 'currentPassword' : 'email')->addError(new FormError($e->getMessage()));
+                $field = match (true) {
+                    $e instanceof InvalidCurrentPassword => 'currentPassword',
+                    $e instanceof InvalidAvatar => 'avatar',
+                    default => 'email',
+                };
+                $form->get($field)->addError(new FormError($e->getMessage()));
             }
         }
 
-        return $this->render('admin/profile/edit.html.twig', ['form' => $form, 'pendingEmail' => $user->getPendingEmail()]);
+        return $this->render('admin/profile/edit.html.twig', [
+            'form' => $form,
+            'pendingEmail' => $user->getPendingEmail(),
+            'user' => $user,
+        ]);
+    }
+
+    #[Route('/avatar', name: 'admin_profile_avatar', methods: ['GET'])]
+    public function avatar(#[CurrentUser] User $user, UserAvatars $avatars): Response
+    {
+        $path = $user->getAvatarPath();
+        $id = $user->getId();
+        $mime = \is_string($path) ? AvatarPath::mimeType($path) : null;
+        if (null === $id || !AvatarPath::isOwnedBy($path, $id) || null === $mime) {
+            throw $this->createNotFoundException();
+        }
+
+        try {
+            $stream = $avatars->readStream($user);
+            $contents = stream_get_contents($stream);
+            fclose($stream);
+        } catch (InvalidAvatar) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!\is_string($contents) || '' === $contents) {
+            throw $this->createNotFoundException();
+        }
+
+        return new Response($contents, Response::HTTP_OK, [
+            'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     #[Route('/email/cancel', name: 'admin_profile_email_cancel', methods: ['POST'])]

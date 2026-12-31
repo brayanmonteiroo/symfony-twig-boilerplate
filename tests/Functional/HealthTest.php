@@ -23,7 +23,10 @@ final class HealthTest extends AppTestCase
 {
     public function testHealthEndpoint(): void
     {
-        self::assertSame(['app' => 'ok', 'database' => 'ok', 'redis' => 'ok', 'redis_cache' => 'ok'], $this->checks('/health'));
+        self::assertSame(['app' => 'ok', 'database' => 'ok', 'storage' => 'ok', 'redis' => 'ok', 'redis_cache' => 'ok'], $this->checks('/health'));
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('var/storage', $content);
+        self::assertStringNotContainsString('.health/', $content);
     }
 
     public function testWorkersEndpoint(): void
@@ -59,6 +62,26 @@ final class HealthTest extends AppTestCase
         ], new NullLogger());
 
         self::assertSame(['redis' => 'error'], $checker->run(HealthCheckInterface::GROUP_APP)->checks);
+
+        $storage = new HealthChecker([
+            new class implements HealthCheckInterface {
+                public function name(): string
+                {
+                    return 'storage';
+                }
+
+                public function group(): string
+                {
+                    return self::GROUP_APP;
+                }
+
+                public function check(): void
+                {
+                    throw new \RuntimeException('var/storage/default/.health/segredo');
+                }
+            },
+        ], new NullLogger());
+        self::assertSame(['storage' => 'error'], $storage->run(HealthCheckInterface::GROUP_APP)->checks);
         self::assertSame(['worker' => 'error', 'failed' => 'error'], $checker->run(HealthCheckInterface::GROUP_WORKERS)->checks);
     }
 

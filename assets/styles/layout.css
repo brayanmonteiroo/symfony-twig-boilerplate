@@ -93,6 +93,11 @@
     .realtime-status[data-status="offline"] { background: var(--ui-danger); }
     .admin-content { flex: 1; padding: 1.5rem; width: 100%; }
 
+    .profile-identity { display: flex; align-items: center; gap: 0.875rem; margin-bottom: 1.25rem; }
+    .profile-identity__name { font-weight: 600; }
+    .profile-identity__hint { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--ui-muted); }
+    .profile-identity__adjust { margin: -0.5rem 0 0; }
+
     .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header__copy { min-width: 0; }
     .page-header__description { margin-top: 0.25rem; color: var(--ui-muted); }

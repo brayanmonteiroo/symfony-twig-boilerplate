@@ -18,7 +18,7 @@ Se uma mudança quebra essas prioridades (Entity genérica, god-controller, CSS/
 
 ```
 src/
-  Shared/          # transversal: health, home, transações, scheduler, infra do Messenger
+  Shared/          # transversal: health, home, transações, scheduler, storage, infra do Messenger
   Identity/        # User, auth, reset password, perfil, 2FA
   AccessControl/   # Role, Permission, PermissionName, PermissionCatalog, PermissionVoter
   Audit/           # AuditLog + AuditRecorder
@@ -149,7 +149,8 @@ Guia completo em [`docs/realtime.md`](docs/realtime.md).
 - Rotas novas exigem login por padrão. Rotas públicas precisam de entrada em `access_control`. IDs em rotas usam `\d{1,9}`.
 - CSP ativa fora de dev: nada de `style=""`, `onclick` ou `<script>` sem `nonce="{{ csp_nonce() }}"`.
 - Segredos de desenvolvimento ficam em `.env.dev` e `.env.test`; não os declare em `.env`.
-- Health: `/health` (banco e Redis) e `/health/workers` (fila, falhas, worker e scheduler). Novas checagens implementam `HealthCheckInterface`.
+- Health: `/health` (banco, Redis e storage) e `/health/workers` (fila, falhas, worker e scheduler). Novas checagens implementam `HealthCheckInterface`.
+- Arquivos: injete `League\Flysystem\FilesystemOperator` com `#[Target('default.storage')]`. Grave só em storage privado (`var/storage`), nunca em `public/`. Paths relativos gerados pela aplicação; valide com `SafeStoragePath`. Guia: [`docs/storage.md`](docs/storage.md).
 
 ## Docker
 

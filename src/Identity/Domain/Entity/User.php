@@ -42,6 +42,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(length: 150)]
     private string $name = '';
 
+    /** Caminho relativo no storage privado; nunca uma URL pública. */
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $avatarPath = null;
+
     #[ORM\Column]
     private bool $isVerified = false;
 
@@ -111,6 +115,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public function setName(string $name): self
     {
         $this->name = $name;
+
+        return $this;
+    }
+
+    public function getAvatarPath(): ?string
+    {
+        return $this->avatarPath;
+    }
+
+    public function setAvatarPath(?string $avatarPath): self
+    {
+        $this->avatarPath = $avatarPath;
 
         return $this;
     }

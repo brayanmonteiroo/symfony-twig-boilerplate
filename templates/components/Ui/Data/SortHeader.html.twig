@@ -1,0 +1,26 @@
+{# live: dispara sortColumn no Live Component. Sem live, só o visual do catálogo. #}
+{% props label, column, sort = null, direction = 'asc', initial = 'asc', live = true %}
+{% set active = sort == column %}
+{% set ascending = direction != 'desc' %}
+{% set next = (active ? ascending : initial == 'desc') ? 'decrescente' : 'crescente' %}
+{% set icon = active ? (ascending ? 'heroicons:chevron-up' : 'heroicons:chevron-down') : 'heroicons:chevron-up-down' %}
+<th scope="col" aria-sort="{{ active ? (ascending ? 'ascending' : 'descending') : 'none' }}">
+    {% if live %}
+        <button
+            type="button"
+            class="table-sort{{ active ? ' is-active' }}"
+            data-action="live#action"
+            data-live-action-param="sortColumn"
+            data-live-column-param="{{ column }}"
+            aria-label="Ordenar por {{ label }}, {{ next }}"
+        >
+            {{ label }}
+            {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
+        </button>
+    {% else %}
+        <span class="table-sort{{ active ? ' is-active' }}">
+            {{ label }}
+            {{ ux_icon(icon, {'aria-hidden': 'true'}) }}
+        </span>
+    {% endif %}
+</th>

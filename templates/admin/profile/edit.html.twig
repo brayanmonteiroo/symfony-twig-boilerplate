@@ -11,6 +11,8 @@
 {% endblock %}
 
 {% block admin_content %}
+    {% set avatar_src = user.avatarPath ? path('admin_profile_avatar', {v: user.avatarPath|split('/')|last|split('.')|first}) : null %}
+
     <twig:Ui:Layout:PageHeader title="Meu perfil">
         <twig:block name="actions">
             <twig:Ui:Action:Button variant="secondary" :href="path('admin_profile_password')">Senha</twig:Ui:Action:Button>
@@ -28,12 +30,59 @@
         </twig:Ui:Feedback:Alert>
     {% endif %}
 
-    <twig:Ui:Layout:Panel>
+    <twig:Ui:Layout:Panel data-controller="avatar-crop" data-action="change->avatar-crop#select">
+        <div class="profile-identity">
+            <button type="button" class="avatar-preview" data-avatar-crop-target="previewButton" data-dialog-open="avatar-preview" aria-label="Ver foto ampliada" {% if not avatar_src %}hidden{% endif %}>
+                <span class="avatar avatar--xl">
+                    <img{% if avatar_src %} src="{{ avatar_src }}"{% endif %} alt="" data-avatar-crop-target="preview"{% if not avatar_src %} hidden{% endif %}>
+                </span>
+            </button>
+            <span data-avatar-crop-target="placeholder" {% if avatar_src %}hidden{% endif %}>
+                <twig:Ui:Data:Avatar :name="user.name" size="lg" />
+            </span>
+            <div>
+                <p class="profile-identity__name">{{ user.name }}</p>
+                <p class="profile-identity__hint">Clique na foto para ampliar. Ao enviar, ajuste o recorte circular.</p>
+            </div>
+        </div>
         {{ form_start(form) }}
+            {{ form_row(form.avatar) }}
+            <p class="profile-identity__adjust" hidden data-avatar-crop-target="adjust">
+                <twig:Ui:Action:Button type="button" variant="secondary" size="sm" data-action="avatar-crop#recrop">Ajustar recorte</twig:Ui:Action:Button>
+            </p>
+            {% if form.removeAvatar is defined %}
+                {{ form_row(form.removeAvatar) }}
+            {% endif %}
             {{ form_row(form.name) }}
             {{ form_row(form.email) }}
             {{ form_row(form.currentPassword) }}
             <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
         {{ form_end(form) }}
+
+        <twig:Ui:Overlay:Modal id="avatar-crop" title="Ajustar foto" description="Arraste a foto para enquadrar. O círculo fica fixo e pode chegar até a borda da imagem. Depois de usar a foto, salve o perfil." size="lg" data-avatar-crop-target="cropDialog">
+            <div class="avatar-crop">
+                <div class="avatar-crop__stage" tabindex="0" aria-label="Área de recorte da foto"
+                    data-avatar-crop-target="stage"
+                    data-action="pointerdown->avatar-crop#pointerDown wheel->avatar-crop#wheel:prevent keydown->avatar-crop#key">
+                    <img class="avatar-crop__image" alt="" draggable="false" data-avatar-crop-target="image">
+                    <div class="avatar-crop__mask" aria-hidden="true"></div>
+                </div>
+                <label class="avatar-crop__zoom">
+                    <span>Zoom</span>
+                    <input class="range__input" type="range" min="1" max="4" step="0.05" value="1" data-avatar-crop-target="zoom" data-action="input->avatar-crop#zoom">
+                </label>
+            </div>
+            <twig:block name="footer">
+                <twig:Ui:Action:Button variant="secondary" data-dialog-close>Cancelar</twig:Ui:Action:Button>
+                <twig:Ui:Action:Button type="button" data-action="avatar-crop#apply">Usar foto</twig:Ui:Action:Button>
+            </twig:block>
+        </twig:Ui:Overlay:Modal>
+
+        <twig:Ui:Overlay:Modal id="avatar-preview" title="Foto" size="sm" data-avatar-crop-target="previewDialog">
+            <img class="avatar-lightbox"{% if avatar_src %} src="{{ avatar_src }}"{% endif %} alt="Foto de {{ user.name }}" data-avatar-crop-target="lightbox">
+            <twig:block name="footer">
+                <twig:Ui:Action:Button data-dialog-close>Fechar</twig:Ui:Action:Button>
+            </twig:block>
+        </twig:Ui:Overlay:Modal>
     </twig:Ui:Layout:Panel>
 {% endblock %}

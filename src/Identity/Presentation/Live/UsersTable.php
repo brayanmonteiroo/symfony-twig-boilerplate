@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Live;
 
+use App\AccessControl\Application\RoleDirectory;
 use App\AccessControl\Domain\PermissionName;
 use App\Identity\Infrastructure\Persistence\UserRepository;
 use App\Shared\Application\PaginatedResult;
 use App\Twig\Live\PaginatesTrait;
+use App\Twig\Live\SortsTrait;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -20,6 +24,7 @@ final class UsersTable
 {
     use DefaultActionTrait;
     use PaginatesTrait;
+    use SortsTrait;
 
     private const int PER_PAGE = 15;
 
@@ -29,12 +34,55 @@ final class UsersTable
     #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
     public string $active = '';
 
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
+    public string $verified = '';
+
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
+    public string $role = '';
+
     #[LiveProp(writable: true, url: true)]
     public int $page = 1;
 
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
+    public string $sort = '';
+
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
+    public string $direction = '';
+
     public function __construct(
         private readonly UserRepository $userRepository,
+        private readonly RoleDirectory $roleDirectory,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function getRoleChoices(): array
+    {
+        return $this->roleDirectory->allChoices();
+    }
+
+    /** @return array<string, 'asc'|'desc'> */
+    protected function sortColumns(): array
+    {
+        return [
+            'name' => 'asc',
+            'email' => 'asc',
+            'active' => 'desc',
+            'roles' => 'asc',
+        ];
+    }
+
+    protected function defaultSort(): string
+    {
+        return 'name';
+    }
+
+    protected function defaultDirection(): string
+    {
+        return 'asc';
     }
 
     /**
@@ -47,6 +95,10 @@ final class UsersTable
             $this->normalizedActive(),
             max(1, $this->page),
             self::PER_PAGE,
+            $this->getCurrentSort(),
+            $this->getCurrentDirection(),
+            $this->normalizedVerified(),
+            $this->normalizedRole(),
         );
     }
 
@@ -57,7 +109,11 @@ final class UsersTable
 
     public function isFiltered(): bool
     {
-        return null !== $this->normalizedQuery() || null !== $this->normalizedActive();
+        return null !== $this->normalizedQuery()
+            || null !== $this->normalizedActive()
+            || null !== $this->normalizedVerified()
+            || null !== $this->normalizedRole()
+            || $this->hasCustomSort();
     }
 
     #[LiveAction]
@@ -67,11 +123,9 @@ final class UsersTable
     }
 
     #[LiveAction]
-    public function clearFilters(): void
+    public function clearFilters(): RedirectResponse
     {
-        $this->q = '';
-        $this->active = '';
-        $this->page = 1;
+        return new RedirectResponse($this->urlGenerator->generate('admin_users_index'));
     }
 
     private function normalizedQuery(): ?string
@@ -83,7 +137,22 @@ final class UsersTable
 
     private function normalizedActive(): ?bool
     {
-        return match ($this->active) {
+        return $this->normalizedFlag($this->active);
+    }
+
+    private function normalizedVerified(): ?bool
+    {
+        return $this->normalizedFlag($this->verified);
+    }
+
+    private function normalizedRole(): ?int
+    {
+        return ctype_digit($this->role) ? (int) $this->role : null;
+    }
+
+    private function normalizedFlag(string $value): ?bool
+    {
+        return match ($value) {
             '1' => true,
             '0' => false,
             default => null,

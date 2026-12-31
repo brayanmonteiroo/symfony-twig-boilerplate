@@ -1,0 +1,4 @@
+flysystem:
+    storages:
+        default.storage:
+            memory: ~

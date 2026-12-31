@@ -28,7 +28,7 @@ final class HardeningTest extends AppTestCase
     public function testPagesHaveNoInlineStylesOrHandlers(): void
     {
         $this->client->loginUser($this->createUser($this->adminRole()));
-        foreach (['/admin', '/admin/template', '/admin/users', '/admin/users/new', '/admin/profile/2fa'] as $url) {
+        foreach (['/admin', '/admin/template', '/admin/users', '/admin/users/new', '/admin/profile', '/admin/profile/2fa'] as $url) {
             $crawler = $this->client->request('GET', $url);
             self::assertResponseIsSuccessful($url);
             self::assertCount(0, $crawler->filter('[style], [onclick], [onsubmit], script:not([nonce])'), $url);

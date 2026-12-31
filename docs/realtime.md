@@ -84,7 +84,8 @@ curl localhost:8080/health/workers
 - A integração é ligada por `REALTIME_ENABLED=1` nos arquivos compose. Em produção, `REALTIME_ENABLED_OVERRIDE=0` desliga.
 - O hub é configurado em `docker/development/mercure/Caddyfile` e `docker/production/mercure/Caddyfile`.
 - Em produção, `DEFAULT_URI` deve usar HTTPS e o proxy reverso não pode acumular respostas SSE em buffer.
-- Se mudar `DEFAULT_URI`, ajuste também `MERCURE_PUBLIC_URL`.
+- Se mudar `DEFAULT_URI`, ajuste também `MERCURE_PUBLIC_URL`. O cookie de assinatura vale para o host aberto no navegador, então `localhost` e `127.0.0.1` funcionam.
+- O `php-fpm` e o worker esperam o Mercure ficar saudável antes de subir.
 - Em HTTP/1.1 o navegador limita a cerca de 6 conexões por origem, e cada aba usa uma.
 - O Mercure de código aberto roda em um único nó.
 

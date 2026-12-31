@@ -1,7 +1,18 @@
 <div {{ attributes }}>
     {% set filtered = this.filtered %}
+    {% set entityChoices = this.entityChoices %}
     <twig:Ui:Data:FilterBar data-action="live#action:prevent" data-live-action-param="filter">
-        <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Ator, entidade ou id" />
+        <twig:Ui:Data:SearchInput liveModel="q" :value="q" placeholder="Buscar entidade ou id" />
+        <twig:Ui:Data:SearchInput liveModel="actor" :value="actor" placeholder="Ator" label="Ator" />
+        <div class="select">
+            <select class="input" data-model="on(change)|entity" aria-label="Entidade">
+                <option value="">Todas as entidades</option>
+                {% for entityChoice in entityChoices %}
+                    <option value="{{ entityChoice }}" {{ entity == entityChoice ? 'selected' : '' }}>{{ entityChoice }}</option>
+                {% endfor %}
+            </select>
+            {{ ux_icon('heroicons:chevron-down', {class: 'select__chevron', 'aria-hidden': 'true'}) }}
+        </div>
         <div class="select">
             <select class="input" data-model="on(change)|actionFilter" aria-label="Ação">
                 <option value="">Todas as ações</option>
@@ -18,6 +29,8 @@
     </twig:Ui:Data:FilterBar>
 
     {% set result = this.result %}
+    {% set tableSort = this.currentSort %}
+    {% set tableDirection = this.currentDirection %}
 
     <twig:Ui:Layout:Panel flush>
         {% if result.isEmpty %}
@@ -29,10 +42,10 @@
         {% else %}
             <twig:Ui:Data:Table>
                 <twig:block name="headers">
-                    <th>Quando</th>
-                    <th>Ação</th>
-                    <th>Entidade</th>
-                    <th>Ator</th>
+                    <twig:Ui:Data:SortHeader label="Quando" column="createdAt" :sort="tableSort" :direction="tableDirection" initial="desc" />
+                    <twig:Ui:Data:SortHeader label="Ação" column="action" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="Entidade" column="entity" :sort="tableSort" :direction="tableDirection" />
+                    <twig:Ui:Data:SortHeader label="Ator" column="actor" :sort="tableSort" :direction="tableDirection" />
                     <th>Payload</th>
                 </twig:block>
                 <twig:block name="body">
