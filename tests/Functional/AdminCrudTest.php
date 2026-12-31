@@ -133,6 +133,29 @@ final class AdminCrudTest extends AppTestCase
         }
     }
 
+    public function testDetailPagesReuseTheFormInReadonlyMode(): void
+    {
+        $role = $this->roleWith(PermissionName::UsersView);
+        $user = $this->createUser($role);
+
+        foreach (['/admin/users/'.$user->getId(), '/admin/roles/'.$role->getId()] as $url) {
+            $crawler = $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+            self::assertSelectorExists('form.form--readonly');
+            self::assertCount(0, $crawler->filter('form.form input:not([disabled]), form.form button'));
+            self::assertSelectorExists('a[href="'.$url.'/edit"]');
+        }
+        self::assertCount(1, $crawler->filter('input[name="role_form[permissions][]"]:checked'));
+    }
+
+    public function testPermissionsAreGroupedInSidebarOrder(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/roles/new');
+
+        self::assertSame(['Painel', 'Usuários', 'Papéis', 'Auditorias', 'Messenger', 'Template'], $crawler->filter('.choice-category legend')->each(static fn ($n): string => $n->text()));
+        self::assertSame('Menu painel', $crawler->filter('.choice-category .choice-group .choice')->first()->text());
+    }
+
     public function testUserWithoutPermissionIsForbidden(): void
     {
         $this->client->loginUser($this->createUser());

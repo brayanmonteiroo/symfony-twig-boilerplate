@@ -54,6 +54,9 @@ final class UserController extends AbstractController
 
         return $this->render('admin/users/form.html.twig', [
             'form' => $form,
+            'readonly' => false,
+            'editUrl' => null,
+            'totpEnabled' => false,
             'title' => 'Novo usuário',
         ]);
     }
@@ -61,11 +64,19 @@ final class UserController extends AbstractController
     #[Route('/{id}', name: 'admin_users_show', methods: ['GET'], requirements: ['id' => '\d{1,9}'])]
     #[IsGranted(PermissionName::UsersShow->value)]
     public function show(
-        #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
+        #[MapEntity(expr: 'repository.findOneWithPermissions(id)')]
         User $user,
+        #[CurrentUser] User $current,
+        PrivilegeGuard $guard,
     ): Response {
-        return $this->render('admin/users/show.html.twig', [
-            'user' => $user,
+        $actor = ActorFactory::fromUser($current);
+
+        return $this->render('admin/users/form.html.twig', [
+            'form' => $this->createForm(UserFormType::class, UserInput::fromUser($user), ['is_edit' => true, 'actor' => $actor, 'readonly' => true]),
+            'title' => $user->getName(),
+            'readonly' => true,
+            'editUrl' => $this->isGranted(PermissionName::UsersUpdate->value) && $guard->covers($actor, $user->getUserRoles()) ? $this->generateUrl('admin_users_edit', ['id' => $user->getId()]) : null,
+            'totpEnabled' => $user->isTotpEnabled(),
         ]);
     }
 
@@ -107,6 +118,9 @@ final class UserController extends AbstractController
 
         return $this->render('admin/users/form.html.twig', [
             'form' => $form,
+            'readonly' => false,
+            'editUrl' => null,
+            'totpEnabled' => false,
             'title' => 'Editar usuário',
         ]);
     }

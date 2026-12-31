@@ -104,6 +104,18 @@
     .choice-group--cards .choice:hover { background: var(--ui-canvas); }
     .choice-group--cards .choice:has(:checked) { border-color: var(--ui-primary); background: var(--ui-canvas); }
 
+    .choice-categories { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); align-items: start; }
+    .choice-category { min-width: 0; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+    .choice-category__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.625rem 0.875rem; background: var(--ui-canvas); border-bottom: 1px solid var(--ui-line); border-radius: var(--ui-radius) var(--ui-radius) 0 0; font-weight: 600; }
+    .choice-category__count { font-size: 0.8125rem; font-weight: 400; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+    .choice-category .choice-group { padding: 0.875rem; }
+
+    /* Visualização: mesmos campos, com contraste de leitura. */
+    .form--readonly .input:disabled { background: var(--ui-canvas); color: var(--ui-ink); opacity: 1; -webkit-text-fill-color: var(--ui-ink); cursor: default; }
+    .form--readonly .choice:has(:disabled), .form--readonly .switch:has(:disabled) { opacity: 1; cursor: default; }
+    .form--readonly .choice:has(:disabled:not(:checked)) { color: var(--ui-muted); }
+    .form--readonly .choice-group--cards .choice:hover:not(:has(:checked)) { background: none; }
+
     /* Switch */
     .switch { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; cursor: pointer; justify-self: start; }
     .switch--row { display: flex; flex-direction: row-reverse; justify-content: space-between; justify-self: stretch; padding: 0.75rem 1rem; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }

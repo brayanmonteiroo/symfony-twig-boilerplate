@@ -6,6 +6,9 @@ namespace App\AccessControl\Application;
 
 use App\AccessControl\Domain\PermissionName;
 
+/**
+ * Mantenha os grupos na mesma ordem da sidebar.
+ */
 final class PermissionCatalog
 {
     /**

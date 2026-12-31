@@ -8,7 +8,7 @@
 #}
 
 {%- block form_start -%}
-    {%- set attr = attr|merge({class: ('form ' ~ attr.class|default(''))|trim}) -%}
+    {%- set attr = attr|merge({class: ('form ' ~ (readonly ? 'form--readonly ' : '') ~ attr.class|default(''))|trim}) -%}
     {{- parent() -}}
 {%- endblock -%}
 
@@ -141,15 +141,47 @@
 
 {%- block choice_widget_expanded -%}
     {%- set layout = attr['data-ui']|default(multiple ? 'cards' : 'stack') -%}
-    {%- set attr = attr|filter((v, k) => k != 'data-ui')|merge({class: 'choice-group choice-group--' ~ layout}) -%}
-    <div {{ block('widget_container_attributes') }}>
-        {%- for child in form %}
-            <label class="choice" for="{{ child.vars.id }}">
-                {{- form_widget(child) -}}
-                <span class="choice__text">{{ choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans({}, choice_translation_domain) }}</span>
-            </label>
-        {% endfor -%}
-    </div>
+    {%- set attr = attr|filter((v, k) => k != 'data-ui') -%}
+    {%- if choice_groups|default([]) is not empty -%}
+        {%- set attr = attr|merge({class: 'choice-categories'}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {%- for group in choice_groups %}
+                {%- set children = form|filter(child => child.vars.value in group.values) -%}
+                {%- set selected = children|filter(child => child.vars.checked)|length -%}
+                <fieldset class="choice-category" data-controller="check-all">
+                    <legend class="sr-only">{{ group.label }}</legend>
+                    <div class="choice-category__header">
+                        <label class="choice">
+                            <input type="checkbox" class="checkbox" data-check-all-target="all" data-action="check-all#toggle" aria-label="Selecionar tudo em {{ group.label }}"{{ selected == children|length ? ' checked' }}{{ disabled ? ' disabled' }}>
+                            <span>{{ group.label }}</span>
+                        </label>
+                        <span class="choice-category__count" data-check-all-target="count">{{ selected }}/{{ children|length }}</span>
+                    </div>
+                    <div class="choice-group">
+                        {%- set extra = {attr: {'data-check-all-target': 'item', 'data-action': 'check-all#sync'}} -%}
+                        {%- for child in children %}
+                <label class="choice" for="{{ child.vars.id }}">
+                    {{- form_widget(child, extra|default({})) -}}
+                    <span class="choice__text">{{ choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans({}, choice_translation_domain) }}</span>
+                </label>
+                        {% endfor -%}
+                    </div>
+                </fieldset>
+            {% endfor -%}
+        </div>
+    {%- else -%}
+        {%- set attr = attr|merge({class: 'choice-group choice-group--' ~ layout}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {%- for child in form %}
+                <label class="choice" for="{{ child.vars.id }}">
+                    {{- form_widget(child, extra|default({})) -}}
+                    <span class="choice__text">{{ choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans({}, choice_translation_domain) }}</span>
+                </label>
+            {% else %}
+                <p class="field__help">Nenhuma opção disponível.</p>
+            {% endfor -%}
+        </div>
+    {%- endif -%}
 {%- endblock -%}
 
 {%- block choice_widget_collapsed -%}
@@ -163,4 +195,8 @@
 {%- block button_widget -%}
     {%- set attr = attr|merge({class: ('btn ' ~ attr.class|default(''))|trim}) -%}
     {{- parent() -}}
+{%- endblock -%}
+
+{%- block hidden_row -%}
+    {%- if not (readonly and name == '_token') -%}{{- parent() -}}{%- endif -%}
 {%- endblock -%}

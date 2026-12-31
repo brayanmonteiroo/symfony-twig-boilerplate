@@ -70,10 +70,11 @@ Evite:
 Checklist obrigatório ao adicionar uma capacidade (ex.: `Cms`, `Billing`, `Catalog`):
 
 1. **Nome do módulo** em PascalCase sob `src/{Modulo}/` com as camadas necessárias.
-2. **Permissões** em [`PermissionName`](src/AccessControl/Domain/PermissionName.php) (`recurso.acao`, inclua `*.sidebar` se entrar no menu) + grupo em [`PermissionCatalog`](src/AccessControl/Application/PermissionCatalog.php) + labels.
+2. **Permissões** em [`PermissionName`](src/AccessControl/Domain/PermissionName.php) (`recurso.acao`, inclua `*.sidebar` se entrar no menu) + grupo em [`PermissionCatalog`](src/AccessControl/Application/PermissionCatalog.php), na mesma ordem da sidebar, + labels.
 3. **Sincronização** — `app:permissions:sync` ([`SyncPermissions`](src/AccessControl/Application/UseCase/SyncPermissions.php)) lê o catálogo e mantém o papel Administrator completo. Roda no deploy e nas fixtures; não há passo manual.
 4. **Casos de uso e controllers** — escrita em `Application/UseCase/`; controllers finos em `Presentation/Controller/Admin/` com `#[Route]` + `#[IsGranted(PermissionName::...->value)]`.
 5. **UI** — templates em `templates/admin/{recurso}/`; indexes com Live Component quando houver filtro/paginação; reutilizar os componentes de `templates/components/Ui/` (catálogo em `/admin/template`).
+   Visualização, criação e edição de um CRUD usam o mesmo FormType e o mesmo `form.html.twig`; a visualização passa `'readonly' => true`.
 6. **Sidebar** — link em [`templates/partials/sidebar.html.twig`](templates/partials/sidebar.html.twig) guardado por `is_granted('….sidebar')`.
 7. **Formulários** — Form types no módulo; theme global em `templates/form/theme.html.twig`; feedback global só via `addFlash` → toast.
 8. **Auditoria** — `AuditRecorder` em create/update/delete relevantes.

@@ -55,6 +55,8 @@ final class RoleController extends AbstractController
 
         return $this->render('admin/roles/form.html.twig', [
             'form' => $form,
+            'readonly' => false,
+            'editUrl' => null,
             'title' => 'Novo papel',
         ]);
     }
@@ -64,9 +66,16 @@ final class RoleController extends AbstractController
     public function show(
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         Role $role,
+        #[CurrentUser] User $current,
+        PrivilegeGuard $guard,
     ): Response {
-        return $this->render('admin/roles/show.html.twig', [
-            'role' => $role,
+        $actor = ActorFactory::fromUser($current);
+
+        return $this->render('admin/roles/form.html.twig', [
+            'form' => $this->createForm(RoleFormType::class, RoleInput::fromRole($role), ['actor' => $actor, 'readonly' => true]),
+            'title' => $role->getLabel(),
+            'readonly' => true,
+            'editUrl' => $this->isGranted(PermissionName::RolesUpdate->value) && $guard->canManageRole($actor, $role) ? $this->generateUrl('admin_roles_edit', ['id' => $role->getId()]) : null,
         ]);
     }
 
@@ -108,6 +117,8 @@ final class RoleController extends AbstractController
 
         return $this->render('admin/roles/form.html.twig', [
             'form' => $form,
+            'readonly' => false,
+            'editUrl' => null,
             'title' => 'Editar papel',
         ]);
     }

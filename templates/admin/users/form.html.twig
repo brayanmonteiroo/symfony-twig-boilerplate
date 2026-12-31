@@ -15,23 +15,30 @@
     <twig:Ui:Layout:PageHeader title="{{ title }}">
         <twig:block name="actions">
             <twig:Ui:Action:Button variant="secondary" icon="heroicons:arrow-left" :href="path('admin_users_index')">Voltar</twig:Ui:Action:Button>
+            {% if editUrl %}
+                <twig:Ui:Action:Button icon="heroicons:pencil-square" :href="editUrl">Editar</twig:Ui:Action:Button>
+            {% endif %}
         </twig:block>
     </twig:Ui:Layout:PageHeader>
 
     <twig:Ui:Layout:Panel>
-        {{ form_start(form, {attr: {'data-controller': form.vars.data.id ? 'reset-verified' : ''}}) }}
+        {{ form_start(form, {attr: {'data-controller': form.vars.data.id and not readonly ? 'reset-verified' : ''}}) }}
             <div class="form__grid">
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}
             </div>
-            {{ form_row(form.plainPassword) }}
+            {% if not readonly %}{{ form_row(form.plainPassword) }}{% endif %}
             <div class="stack">
                 {{ form_row(form.isActive) }}
                 {{ form_row(form.isVerified) }}
-                {{ form_row(form.sendVerification) }}
+                {% if readonly %}
+                    <twig:Ui:Form:Switch label="Autenticação em dois fatores" :checked="totpEnabled" row disabled />
+                {% else %}
+                    {{ form_row(form.sendVerification) }}
+                {% endif %}
             </div>
             {{ form_row(form.userRoles) }}
-            <twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>
+            {% if not readonly %}<twig:Ui:Action:Button type="submit">Salvar</twig:Ui:Action:Button>{% endif %}
         {{ form_end(form) }}
     </twig:Ui:Layout:Panel>
 {% endblock %}

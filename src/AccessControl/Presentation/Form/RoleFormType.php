@@ -33,7 +33,7 @@ final class RoleFormType extends AbstractType
             ])
             ->add('label', TextType::class, ['label' => 'Rótulo', 'empty_data' => ''])
             ->add('permissions', ChoiceType::class, [
-                'choices' => $this->permissions->groupedChoices($options['actor']),
+                'choices' => $this->permissions->groupedChoices($options['readonly'] ? Actor::system() : $options['actor']),
                 'multiple' => true,
                 'expanded' => true,
                 'label' => 'Permissões',

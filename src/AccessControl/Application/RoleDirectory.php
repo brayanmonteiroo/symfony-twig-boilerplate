@@ -37,6 +37,14 @@ final readonly class RoleDirectory
     }
 
     /**
+     * @return array<string, int> rótulo => id, sem filtro de privilégio, para telas de visualização
+     */
+    public function allChoices(): array
+    {
+        return $this->choices(Actor::system());
+    }
+
+    /**
      * @param list<int> $ids
      *
      * @return list<Role>

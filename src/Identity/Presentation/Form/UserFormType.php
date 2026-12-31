@@ -29,24 +29,29 @@ final class UserFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $isEdit = (bool) $options['is_edit'];
+        $readonly = (bool) $options['readonly'];
 
         $builder
             ->add('name', TextType::class, ['label' => 'Nome', 'empty_data' => ''])
             ->add('email', EmailType::class, ['label' => 'E-mail', 'empty_data' => '', 'attr' => $isEdit ? ['data-reset-verified-target' => 'email', 'data-action' => 'reset-verified#update'] : []])
-            ->add('plainPassword', PasswordType::class, [
-                'label' => $isEdit ? 'Nova senha (opcional)' : 'Senha',
-                'required' => !$isEdit,
-            ])
             ->add('isActive', CheckboxType::class, ['label' => 'Ativo', 'required' => false])
             ->add('isVerified', CheckboxType::class, ['label' => 'E-mail verificado', 'required' => false, 'attr' => ['data-reset-verified-target' => 'verified'], 'help' => $isEdit ? 'Ao trocar o e-mail, marque de novo apenas se o novo endereço já foi confirmado.' : ''])
-            ->add('sendVerification', CheckboxType::class, ['label' => 'Enviar e-mail de verificação', 'required' => false])
             ->add('userRoles', ChoiceType::class, [
-                'choices' => $this->roles->choices($options['actor']),
+                'choices' => $readonly ? $this->roles->allChoices() : $this->roles->choices($options['actor']),
                 'multiple' => true,
                 'expanded' => true,
                 'label' => 'Papéis',
                 'required' => false,
             ]);
+
+        if (!$readonly) {
+            $builder
+                ->add('plainPassword', PasswordType::class, [
+                    'label' => $isEdit ? 'Nova senha (opcional)' : 'Senha',
+                    'required' => !$isEdit,
+                ])
+                ->add('sendVerification', CheckboxType::class, ['label' => 'Enviar e-mail de verificação', 'required' => false]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
