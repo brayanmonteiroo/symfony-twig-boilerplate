@@ -99,7 +99,7 @@ final class RealtimeTest extends AppTestCase
 
         $transaction->run(function () use ($publisher): void {
             $publisher->publish([new Topic('orders/1'), new Topic('orders')], new RealtimeEvent('order.paid', ['total' => 10]));
-            self::assertCount(0, $this->dispatched(DeliverRealtimeEventMessage::class));
+            self::assertCount(1, $this->dispatched(DeliverRealtimeEventMessage::class));
         });
         $message = $this->dispatched(DeliverRealtimeEventMessage::class)[0];
         $this->dispatch($message);
@@ -131,7 +131,7 @@ final class RealtimeTest extends AppTestCase
         self::assertSame(1, (int) $db->fetchOne('SELECT attempts FROM realtime_outbox'));
 
         $hub->failing = false;
-        $this->transport()->reset();
+        $db->executeStatement('DELETE FROM messenger_messages');
         $db->executeStatement("UPDATE realtime_outbox SET created_at = created_at - interval '5 minutes'");
         $this->em()->clear();
         $this->dispatch(new RelayRealtimeOutboxMessage());

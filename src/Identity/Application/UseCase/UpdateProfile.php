@@ -52,11 +52,11 @@ final readonly class UpdateProfile
             }
             $this->users->save($user);
             $this->audit->record('update', 'User', $user->getId(), $payload);
-        });
 
-        if ($emailChanged) {
-            $this->emailVerifier->queueEmailChange($user);
-        }
+            if ($emailChanged) {
+                $this->emailVerifier->queueEmailChange($user);
+            }
+        });
 
         return $emailChanged;
     }

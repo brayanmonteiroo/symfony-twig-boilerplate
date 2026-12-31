@@ -41,9 +41,17 @@ services:
         class: App\Shared\Infrastructure\Health\RedisHealthCheck
         arguments: { $name: 'redis', $dsn: '%env(REDIS_STATE_URL)%' }
 
+    app.health.redis_cache:
+        class: App\Shared\Infrastructure\Health\RedisHealthCheck
+        arguments: { $name: 'redis_cache', $dsn: '%env(REDIS_CACHE_URL)%', $sharedWith: '%env(REDIS_STATE_URL)%' }
+
     app.health.queue:
         class: App\Shared\Infrastructure\Health\QueueHealthCheck
         arguments: { $name: 'queue', $transport: 'async', $maxMessages: '%env(int:HEALTH_QUEUE_MAX)%' }
+
+    app.health.outbox:
+        class: App\Shared\Infrastructure\Health\QueueHealthCheck
+        arguments: { $name: 'outbox', $transport: 'outbox', $maxMessages: '%env(int:HEALTH_QUEUE_MAX)%' }
 
     app.health.failed:
         class: App\Shared\Infrastructure\Health\QueueHealthCheck

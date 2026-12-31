@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Twig\Components;
+namespace App\AccessControl\Presentation\Live;
 
 use App\AccessControl\Domain\PermissionName;
-use App\Audit\Infrastructure\Persistence\AuditLogRepository;
+use App\AccessControl\Infrastructure\Persistence\RoleRepository;
 use App\Shared\Application\PaginatedResult;
 use App\Twig\Live\PaginatesTrait;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -14,9 +14,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-#[AsLiveComponent]
-#[IsGranted(PermissionName::AuditsView->value)]
-final class AuditsTable
+#[AsLiveComponent(name: 'RolesTable', template: 'components/RolesTable.html.twig')]
+#[IsGranted(PermissionName::RolesView->value)]
+final class RolesTable
 {
     use DefaultActionTrait;
     use PaginatesTrait;
@@ -26,25 +26,21 @@ final class AuditsTable
     #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
     public string $q = '';
 
-    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
-    public string $actionFilter = '';
-
     #[LiveProp(writable: true, url: true)]
     public int $page = 1;
 
     public function __construct(
-        private readonly AuditLogRepository $auditLogRepository,
+        private readonly RoleRepository $roleRepository,
     ) {
     }
 
     /**
-     * @return PaginatedResult<\App\Audit\Domain\Entity\AuditLog>
+     * @return PaginatedResult<\App\AccessControl\Application\Dto\RoleListItem>
      */
     public function getResult(): PaginatedResult
     {
-        return $this->auditLogRepository->searchPaginated(
+        return $this->roleRepository->searchPaginated(
             $this->normalizedQuery(),
-            $this->normalizedActionFilter(),
             max(1, $this->page),
             self::PER_PAGE,
         );
@@ -57,7 +53,7 @@ final class AuditsTable
 
     public function isFiltered(): bool
     {
-        return null !== $this->normalizedQuery() || null !== $this->normalizedActionFilter();
+        return null !== $this->normalizedQuery();
     }
 
     #[LiveAction]
@@ -70,7 +66,6 @@ final class AuditsTable
     public function clearFilters(): void
     {
         $this->q = '';
-        $this->actionFilter = '';
         $this->page = 1;
     }
 
@@ -79,12 +74,5 @@ final class AuditsTable
         $q = trim($this->q);
 
         return '' === $q ? null : $q;
-    }
-
-    private function normalizedActionFilter(): ?string
-    {
-        $action = trim($this->actionFilter);
-
-        return '' === $action ? null : $action;
     }
 }

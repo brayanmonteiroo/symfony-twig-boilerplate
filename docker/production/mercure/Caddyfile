@@ -1,0 +1,35 @@
+{
+	admin localhost:2019
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	mercure {
+		issuer {$MERCURE_JWT_ISSUER} {
+			publisher {
+				jwt {env.MERCURE_PUBLISHER_JWT_KEY} HS256
+			}
+			subscriber {
+				jwt {env.MERCURE_SUBSCRIBER_JWT_KEY} HS256
+			}
+		}
+		resource_identifier {$MERCURE_PUBLIC_URL}
+		cookie_name {$MERCURE_COOKIE_NAME}
+		subscriptions
+		heartbeat 20s
+		# Encerra conexões antigas para que um token revogado não dure indefinidamente.
+		write_timeout 300s
+		max_request_body_size 256KiB
+		subscription_limits 10000 20 500
+		transport bolt {
+			path /data/mercure.db
+			size 50000
+			cleanup_frequency 0.3
+		}
+	}
+
+	respond "Not Found" 404
+}

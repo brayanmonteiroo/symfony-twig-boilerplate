@@ -41,7 +41,7 @@ final readonly class CreateUser
             ->syncRoles($roles);
         $user->setPassword($this->passwordHasher->hashPassword($user, (string) $input->plainPassword));
 
-        $this->transaction->run(function () use ($user): void {
+        $this->transaction->run(function () use ($user, $input): void {
             $this->users->save($user);
             $this->audit->record('create', 'User', $user->getId(), [
                 'email' => $user->getEmail(),
@@ -49,11 +49,11 @@ final readonly class CreateUser
                 'active' => $user->isActive(),
                 'verified' => $user->isVerified(),
             ]);
-        });
 
-        if ($input->sendVerification) {
-            $this->emailVerifier->queueVerification($user);
-        }
+            if ($input->sendVerification) {
+                $this->emailVerifier->queueVerification($user);
+            }
+        });
 
         return $user;
     }

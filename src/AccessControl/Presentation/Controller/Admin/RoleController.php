@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Presentation\Controller\Admin;
 
+use App\AccessControl\Application\ActorProviderInterface;
 use App\AccessControl\Application\Dto\RoleInput;
 use App\AccessControl\Application\PrivilegeGuard;
 use App\AccessControl\Application\UseCase\CreateRole;
@@ -12,19 +13,20 @@ use App\AccessControl\Application\UseCase\UpdateRole;
 use App\AccessControl\Domain\Entity\Role;
 use App\AccessControl\Domain\PermissionName;
 use App\AccessControl\Presentation\Form\RoleFormType;
-use App\Identity\Application\ActorFactory;
-use App\Identity\Domain\Entity\User;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/roles')]
 final class RoleController extends AbstractController
 {
+    public function __construct(private readonly ActorProviderInterface $actors)
+    {
+    }
+
     #[Route('', name: 'admin_roles_index', methods: ['GET'])]
     #[IsGranted(PermissionName::RolesView->value)]
     public function index(): Response
@@ -34,15 +36,15 @@ final class RoleController extends AbstractController
 
     #[Route('/new', name: 'admin_roles_new', methods: ['GET', 'POST'])]
     #[IsGranted(PermissionName::RolesCreate->value)]
-    public function new(Request $request, #[CurrentUser] User $current, CreateRole $createRole): Response
+    public function new(Request $request, CreateRole $createRole): Response
     {
         $input = new RoleInput();
-        $form = $this->createForm(RoleFormType::class, $input, ['actor' => ActorFactory::fromUser($current)]);
+        $form = $this->createForm(RoleFormType::class, $input, ['actor' => $this->actors->current()]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $createRole($input, ActorFactory::fromUser($current));
+                $createRole($input, $this->actors->current());
             } catch (\DomainException $e) {
                 $this->addFlash('danger', $e->getMessage());
 
@@ -66,10 +68,9 @@ final class RoleController extends AbstractController
     public function show(
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         Role $role,
-        #[CurrentUser] User $current,
         PrivilegeGuard $guard,
     ): Response {
-        $actor = ActorFactory::fromUser($current);
+        $actor = $this->actors->current();
 
         return $this->render('admin/roles/form.html.twig', [
             'form' => $this->createForm(RoleFormType::class, RoleInput::fromRole($role), ['actor' => $actor, 'readonly' => true]),
@@ -86,10 +87,9 @@ final class RoleController extends AbstractController
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         Role $role,
         UpdateRole $updateRole,
-        #[CurrentUser] User $current,
         PrivilegeGuard $guard,
     ): Response {
-        $actor = ActorFactory::fromUser($current);
+        $actor = $this->actors->current();
         try {
             $guard->assertCanManageRole($actor, $role);
         } catch (\DomainException $e) {
@@ -125,14 +125,14 @@ final class RoleController extends AbstractController
 
     #[Route('/{id}', name: 'admin_roles_delete', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     #[IsGranted(PermissionName::RolesDelete->value)]
-    public function delete(Request $request, Role $role, #[CurrentUser] User $current, DeleteRole $deleteRole): Response
+    public function delete(Request $request, Role $role, DeleteRole $deleteRole): Response
     {
         if (!$this->isCsrfTokenValid('delete_role_'.$role->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
         try {
-            $deleteRole($role, ActorFactory::fromUser($current));
+            $deleteRole($role, $this->actors->current());
             $this->addFlash('success', 'Papel excluído.');
         } catch (\DomainException $e) {
             $this->addFlash('danger', $e->getMessage());

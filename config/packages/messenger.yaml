@@ -13,6 +13,20 @@ framework:
                     max_retries: 3
                     delay: 5000
                     multiplier: 2
+            # Guarda mensagens no Postgres dentro da transação atual; o worker as encaminha ao destino.
+            outbox: 'doctrine://default?queue_name=outbox&table_name=messenger_messages'
+            # Compartilha o stream de `async`, então o mesmo consumidor processa as duas filas.
+            transactional:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                outbox: outbox
+                options:
+                    timeout: 5
+                    read_timeout: 10
+                    redeliver_timeout: 900
+                retry_strategy:
+                    max_retries: 5
+                    delay: 5000
+                    multiplier: 2
             failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
 
@@ -21,7 +35,7 @@ framework:
         buses:
             messenger.bus.default: []
 
-        # Mensagens da aplicação declaram o transporte com #[AsMessage('async')].
+        # Mensagens da aplicação declaram o transporte com #[AsMessage('async')] ou #[AsMessage('transactional')].
         routing:
             Symfony\Component\Mailer\Messenger\SendEmailMessage: async
             Symfony\Component\Notifier\Message\ChatMessage: async
@@ -32,6 +46,10 @@ when@test:
         messenger:
             transports:
                 async:
+                    dsn: 'in-memory://?serialize=true'
+                    retry_strategy:
+                        delay: 0
+                transactional:
                     dsn: 'in-memory://?serialize=true'
                     retry_strategy:
                         delay: 0

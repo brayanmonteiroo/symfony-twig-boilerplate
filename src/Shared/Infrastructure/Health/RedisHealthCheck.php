@@ -16,6 +16,8 @@ final readonly class RedisHealthCheck implements HealthCheckInterface
         private string $name,
         #[\SensitiveParameter]
         private string $dsn,
+        #[\SensitiveParameter]
+        private ?string $sharedWith = null,
     ) {
     }
 
@@ -31,6 +33,10 @@ final readonly class RedisHealthCheck implements HealthCheckInterface
 
     public function check(): void
     {
+        if (null !== $this->sharedWith && parse_url($this->dsn, \PHP_URL_HOST) === parse_url($this->sharedWith, \PHP_URL_HOST) && parse_url($this->dsn, \PHP_URL_PORT) === parse_url($this->sharedWith, \PHP_URL_PORT)) {
+            return;
+        }
+
         $redis = RedisAdapter::createConnection($this->dsn, ['timeout' => 1, 'read_timeout' => 1, 'lazy' => false]);
         if (!$redis instanceof \Redis) {
             throw new \RuntimeException('Tipo de conexão Redis não suportado pelo healthcheck.');

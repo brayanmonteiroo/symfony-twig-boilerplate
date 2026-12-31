@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Identity\Domain\Entity\User;
+use App\Identity\Presentation\Live\UsersTable;
 use App\Tests\Support\AppTestCase;
-use App\Twig\Components\UsersTable;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 final class PaginationTest extends AppTestCase

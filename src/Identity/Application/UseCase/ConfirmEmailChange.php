@@ -37,8 +37,7 @@ final readonly class ConfirmEmailChange
         $this->transaction->run(function () use ($user, $email, $previous): void {
             $this->users->save($user->setEmail($email)->setPendingEmail(null)->setIsVerified(true));
             $this->audit->record('update', 'User', $user->getId(), ['scope' => 'email', 'email_before' => $previous, 'email' => $email], $email);
+            $this->emailVerifier->queueEmailChangedNotice($previous);
         });
-
-        $this->emailVerifier->notifyEmailChanged($previous);
     }
 }

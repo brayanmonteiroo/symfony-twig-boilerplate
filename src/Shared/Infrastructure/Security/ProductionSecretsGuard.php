@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 final readonly class ProductionSecretsGuard
 {
     private const array KNOWN = [
+        'a96ca0992cd72df38068591b962b20e560ce05ad8a777ba4593297f17613bc0b',
+        '5ea2df6fddaa8ece4eb7b0c400726d61ba40fc3f2fa7b49a5118138718630c66',
         '05616b9ec13b37098d34b6bec052493f367827d7a8039cd587d3f307d276d691',
         '6496619e21aa1dd76e99779bdd7ab05a27d6dd7e247778b87ed0f120389f4a63',
         '50cd8552a5896227c392d1ed90197542506aa2be0285584f3bf9a2a03729abaa',
@@ -33,6 +35,14 @@ final readonly class ProductionSecretsGuard
         #[Autowire(env: 'TOTP_ENCRYPTION_KEY')]
         #[\SensitiveParameter]
         private string $totpKey,
+        #[Autowire(param: 'app.realtime.enabled')]
+        private bool $realtime = false,
+        #[Autowire(env: 'MERCURE_PUBLISHER_JWT_KEY')]
+        #[\SensitiveParameter]
+        private string $publisherKey = '',
+        #[Autowire(env: 'MERCURE_SUBSCRIBER_JWT_KEY')]
+        #[\SensitiveParameter]
+        private string $subscriberKey = '',
     ) {
     }
 
@@ -65,6 +75,17 @@ final readonly class ProductionSecretsGuard
         $key = base64_decode($this->totpKey, true);
         if (false === $key || 32 !== \strlen($key) || $this->isKnown($this->totpKey)) {
             throw new \RuntimeException('TOTP_ENCRYPTION_KEY ausente, inválida ou de desenvolvimento. Gere com: openssl rand -base64 32');
+        }
+
+        if ($this->realtime) {
+            foreach ([$this->publisherKey, $this->subscriberKey] as $mercureKey) {
+                if (\strlen($mercureKey) < 32 || $this->isKnown($mercureKey)) {
+                    throw new \RuntimeException('Chave do Mercure ausente, curta ou de desenvolvimento. Gere com: openssl rand -hex 32');
+                }
+            }
+            if ($this->publisherKey === $this->subscriberKey) {
+                throw new \RuntimeException('As chaves de publicação e assinatura do Mercure devem ser diferentes.');
+            }
         }
     }
 

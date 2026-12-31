@@ -6,7 +6,6 @@ namespace App\Audit\Application;
 
 use App\Audit\Domain\Entity\AuditLog;
 use App\Audit\Infrastructure\Persistence\AuditLogRepository;
-use App\Identity\Domain\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final class AuditRecorder
@@ -29,7 +28,7 @@ final class AuditRecorder
     ): void {
         if (null === $actorEmail) {
             $user = $this->security->getUser();
-            $actorEmail = $user instanceof User ? $user->getEmail() : null;
+            $actorEmail = $user?->getUserIdentifier();
         }
 
         $log = new AuditLog(

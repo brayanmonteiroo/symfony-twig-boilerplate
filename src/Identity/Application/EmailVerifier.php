@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Application;
 
+use App\Identity\Application\Message\SendEmailChangedNoticeMessage;
 use App\Identity\Application\Message\SendEmailChangeMessage;
 use App\Identity\Application\Message\SendVerificationEmailMessage;
 use App\Identity\Domain\Entity\User;
@@ -24,7 +25,7 @@ final readonly class EmailVerifier
     }
 
     /**
-     * Enfileira o envio. Chame depois do commit da transação.
+     * Enfileira o envio. Pode ser chamado dentro da transação.
      */
     public function queueVerification(User $user): void
     {
@@ -91,5 +92,10 @@ final readonly class EmailVerifier
             ->to($previousEmail)
             ->subject('O e-mail da sua conta foi alterado')
             ->htmlTemplate('email/email_changed.html.twig'));
+    }
+
+    public function queueEmailChangedNotice(string $previousEmail): void
+    {
+        $this->bus->dispatch(new SendEmailChangedNoticeMessage($previousEmail));
     }
 }

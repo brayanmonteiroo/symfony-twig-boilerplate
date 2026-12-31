@@ -5,7 +5,7 @@ O servidor envia eventos ao navegador por SSE através de um hub Mercure. Açõe
 ## Como funciona
 
 1. Um caso de uso chama `RealtimePublisherInterface::publish()` dentro de uma transação. O evento é gravado em `realtime_outbox`.
-2. Depois do commit, `DeliverRealtimeEventMessage` vai para a fila e o worker entrega ao hub.
+2. Na mesma transação, `DeliverRealtimeEventMessage` entra no outbox do Messenger. Depois do commit, o worker entrega ao hub.
 3. A cada minuto, `RelayRealtimeOutboxMessage` reenvia pendências e apaga eventos com mais de um dia.
 4. O navegador pede autorização em `POST /realtime/authorize`, recebe um cookie `HttpOnly` válido por 5 minutos e abre uma única conexão por aba.
 
@@ -81,8 +81,9 @@ php bin/console app:realtime:publish users/1 debug.ping '{"notice":"Olá"}'
 curl localhost:8080/health/workers
 ```
 
-- A integração é ligada por `REALTIME_ENABLED=1` no `compose.dev.yaml`.
-- O hub é configurado em `docker/development/mercure/Caddyfile` e guarda cerca de 10 mil eventos.
+- A integração é ligada por `REALTIME_ENABLED=1` nos arquivos compose. Em produção, `REALTIME_ENABLED_OVERRIDE=0` desliga.
+- O hub é configurado em `docker/development/mercure/Caddyfile` e `docker/production/mercure/Caddyfile`.
+- Em produção, `DEFAULT_URI` deve usar HTTPS e o proxy reverso não pode acumular respostas SSE em buffer.
 - Se mudar `DEFAULT_URI`, ajuste também `MERCURE_PUBLIC_URL`.
 - Em HTTP/1.1 o navegador limita a cerca de 6 conexões por origem, e cada aba usa uma.
 - O Mercure de código aberto roda em um único nó.

@@ -22,6 +22,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 use Symfony\Component\Messenger\Worker;
 use Symfony\Component\Mime\Email;
@@ -130,6 +131,12 @@ abstract class AppTestCase extends WebTestCase
     protected function dispatched(string $class): array
     {
         $messages = [];
+        foreach ($this->outbox()->all() as $envelope) {
+            $message = $envelope->getMessage();
+            if ($message instanceof $class) {
+                $messages[] = $message;
+            }
+        }
         foreach ($this->transport()->getSent() as $envelope) {
             $message = $envelope->getMessage();
             if ($message instanceof $class) {
@@ -138,6 +145,14 @@ abstract class AppTestCase extends WebTestCase
         }
 
         return $messages;
+    }
+
+    protected function outbox(): ListableReceiverInterface
+    {
+        $outbox = static::getContainer()->get('messenger.transport.outbox');
+        self::assertInstanceOf(ListableReceiverInterface::class, $outbox);
+
+        return $outbox;
     }
 
     protected function dispatch(object $message): void
@@ -159,7 +174,13 @@ abstract class AppTestCase extends WebTestCase
         $dispatcher->addListener(WorkerRunningEvent::class, $stop);
 
         try {
-            $worker = new Worker([$name => $receiver ?? $this->transport()], $bus ?? $this->service(MessageBusInterface::class), $dispatcher);
+            $receivers = [$name => $receiver ?? $this->transport()];
+            if (null === $receiver) {
+                $transactional = static::getContainer()->get('messenger.transport.transactional');
+                self::assertInstanceOf(ReceiverInterface::class, $transactional);
+                $receivers = ['outbox' => $this->outbox(), 'transactional' => $transactional] + $receivers;
+            }
+            $worker = new Worker($receivers, $bus ?? $this->service(MessageBusInterface::class), $dispatcher);
             $worker->run(['sleep' => 0]);
         } finally {
             $dispatcher->removeListener(WorkerRunningEvent::class, $stop);

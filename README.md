@@ -1,10 +1,10 @@
 # Symfony Twig Boilerplate
 
-Monólito modular Symfony 8.1 + Twig com autenticação, RBAC, auditoria, Messenger, Scheduler e 2FA.
+Monólito modular Symfony 8.2 + Twig com autenticação, RBAC, auditoria, Messenger, Scheduler e 2FA.
 
 ## Stack
 
-- PHP 8.4+, Symfony 8.1
+- PHP 8.4+, Symfony 8.2
 - PostgreSQL 18, Redis, Mailpit
 - Twig + Asset Mapper + Stimulus + Tailwind CSS v4 (`symfonycasts/tailwind-bundle`, sem Node)
 - Doctrine ORM, Messenger, Scheduler, Scheb 2FA
@@ -40,9 +40,10 @@ Mailpit: [http://localhost:8025](http://localhost:8025)
 composer lint          # php-cs-fixer (aplica)
 composer lint:check    # php-cs-fixer --dry-run
 composer phpstan       # análise estática (nível 6)
+composer deptrac       # regras de arquitetura
 composer assets:build  # tailwind:build --minify
 composer test          # phpunit
-composer ci            # assets:build + lint:check + phpstan + test
+composer ci            # assets:build + lint:check + phpstan + deptrac + test
 
 php bin/console app:permissions:sync
 php bin/console app:admin:create email@example.com "Nome"
@@ -70,7 +71,7 @@ Para remover o catálogo em um projeto derivado, apague:
 
 ## Tempo real
 
-O ambiente de desenvolvimento sobe um hub Mercure. Os eventos saem por um outbox transacional e chegam ao navegador por SSE. Veja o [guia de tempo real](docs/realtime.md) e o exemplo na página Template. O `compose.prod.yaml` ainda não inclui o hub.
+Os dois ambientes sobem um hub Mercure. Os eventos saem por um outbox transacional e chegam ao navegador por SSE. Veja o [guia de tempo real](docs/realtime.md) e o exemplo na página Template.
 
 ## Segurança
 
@@ -109,9 +110,9 @@ Uma única instância Redis, com persistência em disco (AOF) e sem descarte aut
 | 2 | Locks, scheduler, rate limit e monitor | `REDIS_STATE_URL` |
 | 3 | Cache da aplicação (expira em 1 hora) | `REDIS_CACHE_URL` |
 
-Se o cache crescer, aponte `REDIS_CACHE_URL` (no `compose.prod.yaml`, `REDIS_CACHE_URL_OVERRIDE`) para uma instância dedicada com `allkeys-lru` e adicione um healthcheck para ela em `config/services.yaml`.
+Em produção o cache fica numa instância própria, `redis-cache`, com `allkeys-lru`, para não disputar memória com a fila e as sessões.
 
-Mensagens têm 3 novas tentativas (5s, 10s, 20s) e depois vão para o transporte `failed` no Postgres. O scheduler usa um lock no Redis, então um segundo processo fica em espera.
+Mensagens têm 3 novas tentativas (5s, 10s, 20s) e depois vão para o transporte `failed` no Postgres. Jobs ligados a uma gravação no banco passam antes pelo outbox transacional no Postgres, então não se perdem se o processo cair depois do commit. O scheduler usa um lock no Redis, então um segundo processo fica em espera.
 
 ## Healthcheck
 
@@ -124,7 +125,7 @@ Ambos retornam 503 quando algo falha. Os detalhes ficam no log.
 
 ```bash
 # no workspace (usa DB symfony_twig_testing)
-DATABASE_URL="${DATABASE_URL/symfony_twig?/symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
+DATABASE_URL="${DATABASE_URL/\/symfony_twig\?//symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
 composer test
 ```
 
@@ -143,10 +144,10 @@ A cada deploy, o serviço `migrate` aplica as migrations, sincroniza permissões
 - **Proxy HTTPS:** o nginx escuta em `127.0.0.1:8080` por padrão. Coloque um proxy com TLS na frente e defina `SYMFONY_TRUSTED_PROXIES` (`private_ranges` ou o IP do proxy) para que cookies seguros e o limite de login funcionem.
 - **Coolify:** crie o recurso como Docker Compose apontando para `/compose.prod.yaml`, defina as variáveis de `.env.prod.example` e aponte o domínio para o serviço `nginx` na porta `8080`.
 - **Escala:** `dc up -d --scale messenger-worker=3`. Mantenha um único `scheduler`.
-- **`DEFAULT_URI` e `APP_HOST`:** precisam refletir o endereço público. Os links de e-mail usam `DEFAULT_URI`, e requisições para outro host são recusadas.
+- **`DEFAULT_URI` e `APP_HOST`:** use HTTPS e não termine `DEFAULT_URI` com barra; precisam refletir o endereço público. Os links de e-mail usam `DEFAULT_URI`, e requisições para outro host são recusadas.
 - **`TOTP_ENCRYPTION_KEY`:** guarde fora do servidor. Perder a chave invalida o 2FA de todos os usuários.
 - **Backups:** faça backup dos volumes `postgres-data` e `redis-data`.
 
 ## Qualidade / CI
 
-O workflow `.github/workflows/ci.yml` roda assets, lint, PHPStan, validação do schema e testes. Um segundo job constrói a imagem de produção e faz um smoke test com `compose.prod.yaml`.
+O workflow `.github/workflows/ci.yml` roda assets, lint, PHPStan, Deptrac, validação do schema e testes. Um segundo job constrói a imagem de produção e faz um smoke test com `compose.prod.yaml`.

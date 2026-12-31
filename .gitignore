@@ -33,3 +33,7 @@ phpstan.neon
 ###> app ###
 /.env.prod
 ###< app ###
+
+###> deptrac/deptrac ###
+/.deptrac.cache
+###< deptrac/deptrac ###

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Twig\Components;
+namespace App\Identity\Presentation\Live;
 
 use App\AccessControl\Domain\PermissionName;
-use App\AccessControl\Infrastructure\Persistence\RoleRepository;
+use App\Identity\Infrastructure\Persistence\UserRepository;
 use App\Shared\Application\PaginatedResult;
 use App\Twig\Live\PaginatesTrait;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -14,9 +14,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-#[AsLiveComponent]
-#[IsGranted(PermissionName::RolesView->value)]
-final class RolesTable
+#[AsLiveComponent(name: 'UsersTable', template: 'components/UsersTable.html.twig')]
+#[IsGranted(PermissionName::UsersView->value)]
+final class UsersTable
 {
     use DefaultActionTrait;
     use PaginatesTrait;
@@ -26,21 +26,25 @@ final class RolesTable
     #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
     public string $q = '';
 
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
+    public string $active = '';
+
     #[LiveProp(writable: true, url: true)]
     public int $page = 1;
 
     public function __construct(
-        private readonly RoleRepository $roleRepository,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
     /**
-     * @return PaginatedResult<\App\AccessControl\Application\Dto\RoleListItem>
+     * @return PaginatedResult<\App\Identity\Domain\Entity\User>
      */
     public function getResult(): PaginatedResult
     {
-        return $this->roleRepository->searchPaginated(
+        return $this->userRepository->searchPaginated(
             $this->normalizedQuery(),
+            $this->normalizedActive(),
             max(1, $this->page),
             self::PER_PAGE,
         );
@@ -53,7 +57,7 @@ final class RolesTable
 
     public function isFiltered(): bool
     {
-        return null !== $this->normalizedQuery();
+        return null !== $this->normalizedQuery() || null !== $this->normalizedActive();
     }
 
     #[LiveAction]
@@ -66,6 +70,7 @@ final class RolesTable
     public function clearFilters(): void
     {
         $this->q = '';
+        $this->active = '';
         $this->page = 1;
     }
 
@@ -74,5 +79,14 @@ final class RolesTable
         $q = trim($this->q);
 
         return '' === $q ? null : $q;
+    }
+
+    private function normalizedActive(): ?bool
+    {
+        return match ($this->active) {
+            '1' => true,
+            '0' => false,
+            default => null,
+        };
     }
 }

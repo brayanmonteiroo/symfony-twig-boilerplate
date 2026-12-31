@@ -6,7 +6,7 @@ namespace App\Identity\Application\Message;
 
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
-#[AsMessage('async')]
+#[AsMessage('transactional')]
 final readonly class SendVerificationEmailMessage
 {
     public function __construct(

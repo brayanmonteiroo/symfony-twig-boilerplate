@@ -23,12 +23,12 @@ final class HealthTest extends AppTestCase
 {
     public function testHealthEndpoint(): void
     {
-        self::assertSame(['app' => 'ok', 'database' => 'ok', 'redis' => 'ok'], $this->checks('/health'));
+        self::assertSame(['app' => 'ok', 'database' => 'ok', 'redis' => 'ok', 'redis_cache' => 'ok'], $this->checks('/health'));
     }
 
     public function testWorkersEndpoint(): void
     {
-        self::assertSame(['realtime' => 'ok', 'queue' => 'ok', 'failed' => 'ok', 'worker' => 'ok', 'scheduler' => 'ok'], $this->checks('/health/workers'));
+        self::assertSame(['realtime' => 'ok', 'queue' => 'ok', 'outbox' => 'ok', 'failed' => 'ok', 'worker' => 'ok', 'scheduler' => 'ok'], $this->checks('/health/workers'));
     }
 
     public function testTooManyFailedMessagesDegradesWithoutLeakingDetails(): void

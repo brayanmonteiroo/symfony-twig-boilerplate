@@ -103,10 +103,10 @@ final readonly class UpdateUser
             if ($rolesBefore !== $rolesAfter || isset($payload['active']) || null !== $hash) {
                 $this->sessions->refresh((int) $user->getId());
             }
-        });
 
-        if ($input->sendVerification) {
-            $this->emailVerifier->queueVerification($user);
-        }
+            if ($input->sendVerification) {
+                $this->emailVerifier->queueVerification($user);
+            }
+        });
     }
 }

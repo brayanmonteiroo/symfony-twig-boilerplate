@@ -9,7 +9,6 @@ use App\Realtime\Application\Message\DeliverRealtimeEventMessage;
 use App\Realtime\Domain\Entity\OutboxEvent;
 use App\Realtime\Domain\Repository\OutboxRepositoryInterface;
 use App\Realtime\Domain\Topic;
-use App\Shared\Application\AfterCommit;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,7 +23,6 @@ final readonly class RealtimePublisher implements RealtimePublisherInterface
         private bool $enabled,
         private OutboxRepositoryInterface $outbox,
         private RealtimeTransportInterface $transport,
-        private AfterCommit $afterCommit,
         private MessageBusInterface $bus,
         private ClockInterface $clock,
         private LoggerInterface $logger,
@@ -41,14 +39,7 @@ final readonly class RealtimePublisher implements RealtimePublisherInterface
         $now = $this->clock->now();
         $this->outbox->save(new OutboxEvent($id, $this->names($topics), $this->encode($id, $topics, $event, $now), $now));
 
-        $this->afterCommit->defer(function () use ($id): void {
-            try {
-                $this->bus->dispatch(new DeliverRealtimeEventMessage($id));
-            } catch (\Throwable $e) {
-                // O evento continua no outbox e será reenviado pela rotina agendada.
-                $this->logger->warning('Falha ao enfileirar evento de tempo real.', ['id' => $id, 'exception' => $e]);
-            }
-        });
+        $this->bus->dispatch(new DeliverRealtimeEventMessage($id));
     }
 
     public function publishEphemeral(Topic|array $topics, RealtimeEvent $event): void

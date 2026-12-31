@@ -6,7 +6,7 @@ namespace App\Realtime\Application\Message;
 
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
-#[AsMessage('async')]
+#[AsMessage('transactional')]
 final readonly class DeliverRealtimeEventMessage
 {
     public function __construct(public string $eventId)

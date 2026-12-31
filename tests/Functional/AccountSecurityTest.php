@@ -113,7 +113,8 @@ final class AccountSecurityTest extends AppTestCase
         self::assertTrue($changed->isVerified());
 
         $this->consume();
-        self::assertEmailAddressContains(self::getMailerMessage() ?? self::fail(), 'To', $old);
+        $messages = self::getMailerMessages();
+        self::assertEmailAddressContains(end($messages) ?: self::fail(), 'To', $old);
     }
 
     public function testPendingEmailChangeCanBeCancelled(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Domain\Entity;
 
 use App\AccessControl\Domain\Entity\Role;
+use App\AccessControl\Domain\PermissionHolderInterface;
 use App\Identity\Infrastructure\Persistence\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -22,7 +23,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\UniqueConstraint(name: 'uniq_user_email', columns: ['email'])]
 #[ORM\Index(name: 'idx_user_name_id', columns: ['name', 'id'])]
 #[UniqueEntity(fields: ['email'], message: 'Este e-mail já está em uso.')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface, PermissionHolderInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -36,7 +36,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class MessengerTest extends AppTestCase
 {
-    public function testEveryApplicationMessageIsRoutedToAsync(): void
+    public function testEveryApplicationMessageIsRoutedToAQueue(): void
     {
         $locator = static::getContainer()->get('messenger.senders_locator');
         self::assertInstanceOf(SendersLocatorInterface::class, $locator);
@@ -49,7 +49,9 @@ final class MessengerTest extends AppTestCase
             self::assertTrue(class_exists($class), $class);
             $message = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
 
-            self::assertSame(['async'], array_keys(iterator_to_array($locator->getSenders(new Envelope($message)))), $class);
+            $senders = array_keys(iterator_to_array($locator->getSenders(new Envelope($message))));
+            self::assertCount(1, $senders, $class);
+            self::assertContains($senders[0], ['async', 'transactional'], $class);
         }
     }
 
@@ -101,10 +103,10 @@ final class MessengerTest extends AppTestCase
         self::assertEmailCount(1);
 
         $verifier->queueVerification($user);
-        self::assertCount(2, $this->dispatched(SendVerificationEmailMessage::class));
+        self::assertCount(1, $this->dispatched(SendVerificationEmailMessage::class));
     }
 
-    public function testVerificationEmailIsDispatchedOnlyAfterCommit(): void
+    public function testVerificationEmailFollowsTheTransaction(): void
     {
         $input = new UserInput();
         $input->name = 'Teste';
@@ -135,6 +137,17 @@ final class MessengerTest extends AppTestCase
             self::assertSame('rollback', $e->getMessage());
         }
         self::assertCount(0, $this->dispatched(SendVerificationEmailMessage::class));
+
+        try {
+            $this->service(TransactionRunnerInterface::class)->run(function () use ($input): void {
+                ($this->service(CreateUser::class))($input, Actor::system());
+                self::assertCount(1, $this->dispatched(SendVerificationEmailMessage::class));
+                throw new \DomainException('rollback');
+            });
+        } catch (\DomainException) {
+        }
+        self::assertCount(0, $this->dispatched(SendVerificationEmailMessage::class));
+        $this->em()->clear();
 
         $user = ($this->service(CreateUser::class))($input, Actor::system());
         self::assertSame($user->getId(), $this->dispatched(SendVerificationEmailMessage::class)[0]->userId);

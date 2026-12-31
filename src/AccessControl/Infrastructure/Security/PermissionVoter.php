@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Infrastructure\Security;
 
+use App\AccessControl\Domain\PermissionHolderInterface;
 use App\AccessControl\Domain\PermissionName;
-use App\Identity\Domain\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -28,7 +28,7 @@ final class PermissionVoter extends Voter
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $user = $token->getUser();
-        if (!$user instanceof User) {
+        if (!$user instanceof PermissionHolderInterface) {
             return false;
         }
 

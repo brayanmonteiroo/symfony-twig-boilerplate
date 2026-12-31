@@ -37,4 +37,11 @@ final class ProductionSecretsGuardTest extends TestCase
             }
         }
     }
+
+    public function testRejectsSharedMercureKeys(): void
+    {
+        $key = bin2hex(random_bytes(32));
+        $this->expectExceptionMessage('diferentes');
+        (new ProductionSecretsGuard('prod', bin2hex(random_bytes(32)), base64_encode(random_bytes(32)), true, $key, $key))->check();
+    }
 }

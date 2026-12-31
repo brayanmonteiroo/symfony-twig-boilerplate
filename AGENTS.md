@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Boilerplate Symfony 8.1 modular (Twig server-rendered). Sem Inertia, sem SPA, sem Bootstrap. UI com **Tailwind CSS v4** via AssetMapper + `symfonycasts/tailwind-bundle` (binary standalone, sem Node).
+Boilerplate Symfony 8.2 modular (Twig server-rendered). Sem Inertia, sem SPA, sem Bootstrap. UI com **Tailwind CSS v4** via AssetMapper + `symfonycasts/tailwind-bundle` (binary standalone, sem Node).
 
 ## Filosofia
 
@@ -24,7 +24,7 @@ src/
   Audit/           # AuditLog + AuditRecorder
   Realtime/        # tempo real com Mercure: outbox, tópicos, presença
   AdminShell/      # Dashboard, MessengerMonitorController e catálogo Template (casca do admin)
-  Twig/            # Twig Components / Live Components reutilizáveis (UI)
+  Twig/            # infraestrutura de UI reutilizável (extensões e traits)
   DataFixtures/    # seeds (fora dos módulos de domínio)
   Kernel.php       # permanece na raiz
 ```
@@ -42,6 +42,8 @@ Modulo/
 Nem todo módulo precisa de todas as pastas no dia 1 (`AdminShell` hoje é sobretudo `Presentation/`). Crie a camada quando houver código real — não pastas vazias “por cerimônia”.
 
 ### Dependências entre módulos (regra de ouro)
+
+O Deptrac cobra estas regras no CI. [`deptrac.php`](deptrac.php) define a API pública de cada módulo e de quem ele pode depender; [`deptrac.layers.php`](deptrac.layers.php) define a direção entre camadas. Live Components de um módulo ficam em `Presentation/Live/` e são registrados em `config/packages/twig_component.yaml`.
 
 Direção permitida (exemplos):
 
@@ -70,7 +72,7 @@ Evite:
 
 Checklist obrigatório ao adicionar uma capacidade (ex.: `Cms`, `Billing`, `Catalog`):
 
-1. **Nome do módulo** em PascalCase sob `src/{Modulo}/` com as camadas necessárias.
+1. **Nome do módulo** em PascalCase sob `src/{Modulo}/` com as camadas necessárias. Registre o módulo em [`deptrac.php`](deptrac.php).
 2. **Permissões** em [`PermissionName`](src/AccessControl/Domain/PermissionName.php) (`recurso.acao`, inclua `*.sidebar` se entrar no menu) + grupo em [`PermissionCatalog`](src/AccessControl/Application/PermissionCatalog.php), na mesma ordem da sidebar, + labels.
 3. **Sincronização** — `app:permissions:sync` ([`SyncPermissions`](src/AccessControl/Application/UseCase/SyncPermissions.php)) lê o catálogo e mantém o papel Administrator completo. Roda no deploy e nas fixtures; não há passo manual.
 4. **Casos de uso e controllers** — escrita em `Application/UseCase/`; controllers finos em `Presentation/Controller/Admin/` com `#[Route]` + `#[IsGranted(PermissionName::...->value)]`.
@@ -89,7 +91,7 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 
 - Uma classe `final readonly` por ação em `Application/UseCase/`, com `__invoke()`.
 - Formulários de escrita usam DTOs em `Application/Dto/`, com as constraints de validação. A entidade só muda dentro do caso de uso.
-- Gravação + auditoria dentro de `TransactionRunnerInterface::run()`. Despache mensagens **depois** que `run()` retornar.
+- Gravação + auditoria dentro de `TransactionRunnerInterface::run()`. Mensagens que não podem se perder usam `#[AsMessage('transactional')]` e são despachadas **dentro** de `run()`; as demais, depois que `run()` retornar.
 - Casos de uso dependem de interfaces em `Domain/Repository/`. Listagens e `#[MapEntity]` podem usar o repositório Doctrine.
 - Regras violadas viram exceções em `Domain/Exception/` (`\DomainException`), lançadas antes de alterar entidades; o controller converte em flash.
 - Casos de uso que mexem em usuários, papéis ou permissões recebem um `Actor` e consultam o `PrivilegeGuard`. `Actor::system()` só em comandos de console.
@@ -100,6 +102,7 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 ## Jobs e agendamentos
 
 - Mensagem em `Application/Message/` com `#[AsMessage('async')]`, carregando só IDs e valores simples.
+- `#[AsMessage('transactional')]` grava a mensagem no outbox do Postgres na mesma transação, e o worker a encaminha ao Redis.
 - Handler em `Application/MessageHandler/` com `#[AsMessageHandler]`. Deve tolerar reexecução e registro inexistente.
 - Para evitar duplicatas na fila, despache com `DeduplicateStamp`.
 - Agendamentos: implemente `ScheduledTasksProviderInterface` em `Infrastructure/Scheduler/` e use `RecurringMessage::cron()` (UTC). O `ScheduleProvider` central aplica lock e encaminha tudo para `async`.
@@ -141,7 +144,7 @@ Guia completo em [`docs/realtime.md`](docs/realtime.md).
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
 - Auditoria via `AuditRecorder` nos CRUDs relevantes.
 - Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view` para leitura e `messenger.manage` para ações.
-- Redis: uma instância persistente com `noeviction` (DB 0 fila, DB 1 sessões, DB 2 estado, DB 3 cache). O cache expira em 1 hora por padrão; pools próprios devem definir `default_lifetime`. Estado que não pode sumir com `cache:pool:clear` usa um pool filho de `cache.state`.
+- Redis: instância persistente com `noeviction` (DB 0 fila, DB 1 sessões, DB 2 estado). O cache usa o DB 3 em dev e a instância `redis-cache` em produção. O cache expira em 1 hora por padrão; pools próprios devem definir `default_lifetime`. Estado que não pode sumir com `cache:pool:clear` usa um pool filho de `cache.state`.
 - Códigos de recuperação do 2FA ficam em hash (`RecoveryCodes`). Segredo TOTP fica cifrado em `User`; só o `DecryptingTotpAuthenticator` e `TotpSecretCipherInterface` lidam com o valor em claro.
 - Rotas novas exigem login por padrão. Rotas públicas precisam de entrada em `access_control`. IDs em rotas usam `\d{1,9}`.
 - CSP ativa fora de dev: nada de `style=""`, `onclick` ou `<script>` sem `nonce="{{ csp_nonce() }}"`.
@@ -157,7 +160,7 @@ docker compose -f compose.dev.yaml exec workspace bash
 
 Serviços: `nginx`, `php-fpm`, `workspace`, `postgres`, `redis`, `mercure`, `messenger-worker`, `scheduler`, `mailpit`. Depois de alterar `.env`, rode `docker compose -f compose.dev.yaml up -d`. Depois de alterar handlers, `docker compose -f compose.dev.yaml restart messenger-worker scheduler`.
 
-Produção: [`compose.prod.yaml`](compose.prod.yaml) e `docker/production/`. Variável de ambiente nova e obrigatória deve entrar em `.env`, `.env.example`, `compose.prod.yaml` e `.env.prod.example`. O tempo real ainda existe só no ambiente de desenvolvimento.
+Produção: [`compose.prod.yaml`](compose.prod.yaml) e `docker/production/`. Variável de ambiente nova e obrigatória deve entrar em `.env`, `.env.example`, `compose.prod.yaml` e `.env.prod.example`.
 
 ## Comandos
 
@@ -168,11 +171,12 @@ php bin/console doctrine:fixtures:load --no-interaction
 # demo com ~357 usuários (paginação):
 php bin/console doctrine:fixtures:load --group=demo --no-interaction
 # banco de teste (isolado do dev), dentro do workspace:
-DATABASE_URL="${DATABASE_URL/symfony_twig?/symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
+DATABASE_URL="${DATABASE_URL/\/symfony_twig\?//symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/console tailwind:build --watch   # CSS em desenvolvimento
 composer assets:build                    # tailwind minify
 composer lint:check
 composer phpstan                         # nível 6, sem baseline
+composer deptrac                         # fronteiras entre módulos e camadas
 composer test
 composer ci
 ```
