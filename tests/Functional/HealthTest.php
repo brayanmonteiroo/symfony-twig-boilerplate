@@ -4,25 +4,87 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use App\Identity\Application\Message\CleanupResetPasswordRequestMessage;
+use App\Shared\Application\Health\HealthChecker;
+use App\Shared\Application\Health\HealthCheckInterface;
+use App\Shared\Infrastructure\Health\QueueHealthCheck;
+use App\Shared\Infrastructure\Health\RedisHealthCheck;
+use App\Shared\Infrastructure\Health\WorkerHealthCheck;
+use App\Shared\Infrastructure\Messenger\WorkerHeartbeatListener;
+use App\Tests\Support\AppTestCase;
+use Doctrine\DBAL\Connection;
+use Psr\Log\NullLogger;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\TransportInterface;
+use Zenstruck\Messenger\Monitor\Transports;
+use Zenstruck\Messenger\Monitor\Workers;
 
-final class HealthTest extends WebTestCase
+final class HealthTest extends AppTestCase
 {
-    public function testHealthEndpointReturnsJson(): void
+    public function testHealthEndpoint(): void
     {
-        $client = static::createClient();
-        $client->request('GET', '/health');
+        self::assertSame(['app' => 'ok', 'database' => 'ok', 'redis' => 'ok'], $this->checks('/health'));
+    }
 
-        $status = $client->getResponse()->getStatusCode();
-        self::assertContains($status, [200, 503]);
+    public function testWorkersEndpoint(): void
+    {
+        self::assertSame(['queue' => 'ok', 'failed' => 'ok', 'worker' => 'ok', 'scheduler' => 'ok'], $this->checks('/health/workers'));
+    }
+
+    public function testTooManyFailedMessagesDegradesWithoutLeakingDetails(): void
+    {
+        $failed = static::getContainer()->get('messenger.transport.failed');
+        self::assertInstanceOf(TransportInterface::class, $failed);
+        for ($i = 0; $i <= (int) $_SERVER['HEALTH_FAILED_MAX']; ++$i) {
+            $failed->send(new Envelope(new CleanupResetPasswordRequestMessage()));
+        }
+
+        try {
+            $this->client->request('GET', '/health/workers');
+            self::assertResponseStatusCodeSame(503);
+            $content = (string) $this->client->getResponse()->getContent();
+            self::assertStringContainsString('"failed":"error"', $content);
+            self::assertStringNotContainsString('limite', $content);
+        } finally {
+            $this->service(Connection::class)->executeStatement('DELETE FROM messenger_messages');
+        }
+    }
+
+    public function testUnavailableRedisAndMissingWorkerFail(): void
+    {
+        $checker = new HealthChecker([
+            new RedisHealthCheck('redis', 'redis://127.0.0.1:1'),
+            new WorkerHealthCheck($this->service(Workers::class), 'worker', 'async', true),
+            new QueueHealthCheck($this->service(Transports::class), 'failed', 'failed', -1),
+        ], new NullLogger());
+
+        self::assertSame(['redis' => 'error'], $checker->run(HealthCheckInterface::GROUP_APP)->checks);
+        self::assertSame(['worker' => 'error', 'failed' => 'error'], $checker->run(HealthCheckInterface::GROUP_WORKERS)->checks);
+    }
+
+    public function testHeartbeatFile(): void
+    {
+        $file = sys_get_temp_dir().'/'.$this->unique('hb');
+        $listener = new WorkerHeartbeatListener($file);
+        $listener->touch();
+        self::assertFileExists($file);
+        $listener->clear();
+        self::assertFileDoesNotExist($file);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function checks(string $url): array
+    {
+        $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
         self::assertResponseFormatSame('json');
 
         /** @var array{status: string, checks: array<string, string>} $payload */
-        $payload = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $payload = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('ok', $payload['status']);
 
-        self::assertArrayHasKey('status', $payload);
-        self::assertArrayHasKey('checks', $payload);
-        self::assertSame('ok', $payload['checks']['app']);
-        self::assertArrayHasKey('database', $payload['checks']);
+        return $payload['checks'];
     }
 }

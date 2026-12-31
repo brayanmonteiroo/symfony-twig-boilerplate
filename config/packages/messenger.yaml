@@ -5,8 +5,13 @@ framework:
         transports:
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    timeout: 5
+                    read_timeout: 10
+                    redeliver_timeout: 900
                 retry_strategy:
                     max_retries: 3
+                    delay: 5000
                     multiplier: 2
             failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
@@ -16,15 +21,17 @@ framework:
         buses:
             messenger.bus.default: []
 
+        # Mensagens da aplicação declaram o transporte com #[AsMessage('async')].
         routing:
             Symfony\Component\Mailer\Messenger\SendEmailMessage: async
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
-            App\Shared\Message\HeartbeatMessage: async
-            App\Shared\Message\CleanupResetPasswordRequestMessage: async
 
 when@test:
     framework:
         messenger:
             transports:
-                async: 'sync://'
+                async:
+                    dsn: 'in-memory://?serialize=true'
+                    retry_strategy:
+                        delay: 0

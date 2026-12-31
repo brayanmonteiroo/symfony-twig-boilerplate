@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Infrastructure\Persistence;
 
 use App\Identity\Domain\Entity\User;
+use App\Identity\Domain\Repository\UserRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
 use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -18,7 +19,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface, UserLoaderInterface
+class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface, UserLoaderInterface, UserRepositoryInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -38,6 +39,17 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
     public function loadUserByIdentifier(string $identifier): ?UserInterface
     {
+        return $this->findOneByEmail($identifier);
+    }
+
+    public function findById(int $id): ?User
+    {
+        return $this->find($id);
+    }
+
+    public function findOneByEmail(string $email): ?User
+    {
+        $identifier = $email;
         /** @var User|null $user */
         $user = $this->createQueryBuilder('u')
             ->leftJoin('u.roles', 'r')
@@ -95,7 +107,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 ->setParameter('active', $active);
         }
 
-        return QueryPaginator::fromQueryBuilder($qb, $page, $perPage, fetchJoinCollection: true);
+        return QueryPaginator::fromQueryBuilder($qb, User::class, $page, $perPage, fetchJoinCollection: true);
     }
 
     public function save(User $user, bool $flush = true): void

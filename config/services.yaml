@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
 parameters:
+    env(WORKER_HEARTBEAT_FILE): ''
+    app.worker_heartbeat_file: '%env(WORKER_HEARTBEAT_FILE)%'
+    app.health.workers_required: true
 
 services:
     _defaults:
@@ -10,9 +13,55 @@ services:
     App\:
         resource: '../src/'
         exclude:
-            - '../src/DependencyInjection/'
-            - '../src/Identity/Domain/Entity/'
-            - '../src/AccessControl/Domain/Entity/'
-            - '../src/Audit/Domain/Entity/'
+            - '../src/*/Domain/{Entity,Exception}/'
+            - '../src/*/Application/Dto/'
             - '../src/Shared/Infrastructure/Doctrine/'
+            - '../src/Shared/Infrastructure/Health/{Redis,Queue,Worker}HealthCheck.php'
+            - '../src/Identity/Infrastructure/Security/DecryptedTotpUser.php'
+            - '../src/DataFixtures/'
             - '../src/Kernel.php'
+
+    # O Redis é compartilhado com a fila e não descarta chaves, então o cache expira em 1 hora.
+    app.cache.adapter:
+        parent: cache.adapter.redis
+        abstract: true
+        tags:
+            - { name: cache.pool, default_lifetime: 3600 }
+
+    # Agrupa os pools de estado para que `cache:pool:clear cache.app_clearer` não os apague.
+    app.cache.state_clearer:
+        parent: cache.default_clearer
+
+    app.health.redis:
+        class: App\Shared\Infrastructure\Health\RedisHealthCheck
+        arguments: { $name: 'redis', $dsn: '%env(REDIS_STATE_URL)%' }
+
+    app.health.queue:
+        class: App\Shared\Infrastructure\Health\QueueHealthCheck
+        arguments: { $name: 'queue', $transport: 'async', $maxMessages: '%env(int:HEALTH_QUEUE_MAX)%' }
+
+    app.health.failed:
+        class: App\Shared\Infrastructure\Health\QueueHealthCheck
+        arguments: { $name: 'failed', $transport: 'failed', $maxMessages: '%env(int:HEALTH_FAILED_MAX)%' }
+
+    app.health.worker:
+        class: App\Shared\Infrastructure\Health\WorkerHealthCheck
+        arguments: { $name: 'worker', $transport: 'async', $required: '%app.health.workers_required%' }
+
+    app.health.scheduler:
+        class: App\Shared\Infrastructure\Health\WorkerHealthCheck
+        arguments: { $name: 'scheduler', $transport: 'scheduler_default', $required: '%app.health.workers_required%' }
+
+when@dev:
+    services:
+        _defaults: { autowire: true, autoconfigure: true }
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'
+
+when@test:
+    parameters:
+        app.health.workers_required: false
+    services:
+        _defaults: { autowire: true, autoconfigure: true }
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'

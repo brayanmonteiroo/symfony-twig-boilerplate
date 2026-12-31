@@ -2,3 +2,7 @@ zenstruck_messenger_monitor:
     storage:
         orm:
             entity_class: App\Shared\Infrastructure\Doctrine\ProcessedMessage
+    cache:
+        pool: cache.messenger_monitor
+        # Deve ser maior que a mensagem mais demorada.
+        expired_worker_ttl: 900

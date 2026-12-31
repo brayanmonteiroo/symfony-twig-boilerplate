@@ -4,114 +4,82 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Controller;
 
-use App\Audit\Application\AuditRecorder;
+use App\Identity\Application\Dto\ProfileInput;
+use App\Identity\Application\UseCase\ChangePassword;
+use App\Identity\Application\UseCase\DisableTotp;
+use App\Identity\Application\UseCase\EnableTotp;
+use App\Identity\Application\UseCase\PrepareTotp;
+use App\Identity\Application\UseCase\UpdateProfile;
 use App\Identity\Domain\Entity\User;
+use App\Identity\Domain\Exception\InvalidTotpCode;
 use App\Identity\Presentation\Form\ChangePasswordFormType;
 use App\Identity\Presentation\Form\ProfileFormType;
 use App\Identity\Presentation\Form\TotpEnableFormType;
-use Doctrine\ORM\EntityManagerInterface;
-use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/profile')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class ProfileController extends AbstractController
 {
-    public function __construct(
-        private readonly EntityManagerInterface $entityManager,
-        private readonly AuditRecorder $auditRecorder,
-    ) {
-    }
-
     #[Route('', name: 'admin_profile', methods: ['GET', 'POST'])]
-    public function edit(Request $request): Response
+    public function edit(Request $request, #[CurrentUser] User $user, UpdateProfile $updateProfile): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $form = $this->createForm(ProfileFormType::class, $user);
+        $input = ProfileInput::fromUser($user);
+        $form = $this->createForm(ProfileFormType::class, $input);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->flush();
-            $this->auditRecorder->record('update', 'User', $user->getId(), [
-                'scope' => 'profile',
-            ]);
+            $updateProfile($user, $input);
             $this->addFlash('success', 'Perfil atualizado.');
 
             return $this->redirectToRoute('admin_profile');
         }
 
-        return $this->render('admin/profile/edit.html.twig', [
-            'form' => $form,
-            'user' => $user,
-        ]);
+        return $this->render('admin/profile/edit.html.twig', ['form' => $form]);
     }
 
     #[Route('/password', name: 'admin_profile_password', methods: ['GET', 'POST'])]
-    public function password(Request $request, UserPasswordHasherInterface $passwordHasher): Response
+    public function password(Request $request, #[CurrentUser] User $user, ChangePassword $changePassword): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
         $form = $this->createForm(ChangePasswordFormType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-            $this->entityManager->flush();
-            $this->auditRecorder->record('update', 'User', $user->getId(), [
-                'scope' => 'password',
-            ]);
+            $changePassword($user, $plainPassword);
             $this->addFlash('success', 'Senha alterada.');
 
             return $this->redirectToRoute('admin_profile_password');
         }
 
-        return $this->render('admin/profile/password.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->render('admin/profile/password.html.twig', ['form' => $form]);
     }
 
     #[Route('/2fa', name: 'admin_profile_2fa', methods: ['GET', 'POST'])]
-    public function twoFactor(Request $request, TotpAuthenticatorInterface $totpAuthenticator): Response
+    public function twoFactor(Request $request, #[CurrentUser] User $user, PrepareTotp $prepareTotp, EnableTotp $enableTotp): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $qrCodeUri = null;
+        $qrCodeUri = $prepareTotp($user);
         $form = $this->createForm(TotpEnableFormType::class);
 
-        if (!$user->isTotpEnabled()) {
-            if (null === $user->getTotpSecret()) {
-                $user->setTotpSecret($totpAuthenticator->generateSecret());
-                $this->entityManager->flush();
-            }
-
-            $qrCodeUri = $totpAuthenticator->getQRContent($user);
+        if (null !== $qrCodeUri) {
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
                 /** @var string $code */
                 $code = $form->get('code')->getData();
-                if (!$totpAuthenticator->checkCode($user, $code)) {
-                    $this->addFlash('danger', 'Código inválido. Tente novamente.');
-                } else {
-                    $user->setIsTotpEnabled(true);
-                    $this->entityManager->flush();
-                    $this->auditRecorder->record('update', 'User', $user->getId(), [
-                        'scope' => '2fa_enable',
-                    ]);
+                try {
+                    $enableTotp($user, $code);
                     $this->addFlash('success', 'Autenticação em dois fatores ativada.');
 
                     return $this->redirectToRoute('admin_profile_2fa');
+                } catch (InvalidTotpCode $e) {
+                    $this->addFlash('danger', $e->getMessage());
                 }
             }
         }
@@ -124,21 +92,13 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/2fa/disable', name: 'admin_profile_2fa_disable', methods: ['POST'])]
-    public function disableTwoFactor(Request $request): Response
+    public function disableTwoFactor(Request $request, #[CurrentUser] User $user, DisableTotp $disableTotp): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        if (!$this->isCsrfTokenValid('disable_2fa', (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('disable_2fa', $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
-        $user->setIsTotpEnabled(false);
-        $user->setTotpSecret(null);
-        $this->entityManager->flush();
-        $this->auditRecorder->record('update', 'User', $user->getId(), [
-            'scope' => '2fa_disable',
-        ]);
+        $disableTotp($user);
         $this->addFlash('success', 'Autenticação em dois fatores desativada.');
 
         return $this->redirectToRoute('admin_profile_2fa');

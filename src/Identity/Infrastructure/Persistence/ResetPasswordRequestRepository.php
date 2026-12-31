@@ -6,6 +6,7 @@ namespace App\Identity\Infrastructure\Persistence;
 
 use App\Identity\Domain\Entity\ResetPasswordRequest;
 use App\Identity\Domain\Entity\User;
+use App\Identity\Domain\Repository\ResetPasswordRequestRepositoryInterface as DomainRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface;
@@ -15,7 +16,7 @@ use SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepository
 /**
  * @extends ServiceEntityRepository<ResetPasswordRequest>
  */
-class ResetPasswordRequestRepository extends ServiceEntityRepository implements ResetPasswordRequestRepositoryInterface
+class ResetPasswordRequestRepository extends ServiceEntityRepository implements ResetPasswordRequestRepositoryInterface, DomainRepositoryInterface
 {
     use ResetPasswordRequestRepositoryTrait;
 

@@ -19,10 +19,13 @@ final class QueryPaginator
     /**
      * @template T of object
      *
+     * @param class-string<T> $class
+     *
      * @return PaginatedResult<T>
      */
     public static function fromQueryBuilder(
         QueryBuilder $qb,
+        string $class,
         int $page,
         int $perPage,
         bool $fetchJoinCollection = false,
@@ -37,9 +40,11 @@ final class QueryPaginator
         $paginator = new Paginator($query, $fetchJoinCollection);
         $total = \count($paginator);
 
-        /** @var list<T> $items */
         $items = [];
         foreach ($paginator as $item) {
+            if (!$item instanceof $class) {
+                throw new \LogicException(\sprintf('Esperado %s, recebido %s.', $class, get_debug_type($item)));
+            }
             $items[] = $item;
         }
 

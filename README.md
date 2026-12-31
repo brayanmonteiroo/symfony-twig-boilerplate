@@ -39,12 +39,18 @@ Mailpit: [http://localhost:8025](http://localhost:8025)
 ```bash
 composer lint          # php-cs-fixer (aplica)
 composer lint:check    # php-cs-fixer --dry-run
+composer phpstan       # análise estática (nível 6)
 composer assets:build  # tailwind:build --minify
 composer test          # phpunit
-composer ci            # assets:build + lint:check + test
+composer ci            # assets:build + lint:check + phpstan + test
+
+php bin/console app:permissions:sync
+php bin/console app:admin:create email@example.com "Nome"
+php bin/console debug:scheduler
+php bin/console messenger:failed:show
 ```
 
-Messenger / scheduler já rodam como serviços no Compose (`messenger-worker`, `scheduler`).
+Messenger e scheduler rodam como serviços no Compose (`messenger-worker`, `scheduler`). Reinicie-os depois de alterar handlers ou agendamentos.
 
 ## Módulos
 
@@ -54,15 +60,59 @@ Messenger / scheduler já rodam como serviços no Compose (`messenger-worker`, `
 | `AccessControl` | Papéis, permissões, voter, catálogo |
 | `Audit` | Log de auditoria |
 | `AdminShell` | Dashboard e Messenger Monitor |
-| `Shared` | Health, home, mensagens, scheduler, ProcessedMessage |
+| `Shared` | Health, home, transações, scheduler e infraestrutura do Messenger |
+
+As convenções de casos de uso, jobs e agendamentos estão em [AGENTS.md](AGENTS.md).
+
+## Redis e filas
+
+Uma única instância Redis, com persistência em disco (AOF) e sem descarte automático (`noeviction`):
+
+| DB | Uso | Variável |
+|----|-----|----------|
+| 0 | Fila do Messenger | `MESSENGER_TRANSPORT_DSN` |
+| 1 | Sessões | `REDIS_SESSION_URL` |
+| 2 | Locks, scheduler, rate limit e monitor | `REDIS_STATE_URL` |
+| 3 | Cache da aplicação (expira em 1 hora) | `REDIS_CACHE_URL` |
+
+Se o cache crescer, aponte `REDIS_CACHE_URL` (no `compose.prod.yaml`, `REDIS_CACHE_URL_OVERRIDE`) para uma instância dedicada com `allkeys-lru` e adicione um healthcheck para ela em `config/services.yaml`.
+
+Mensagens têm 3 novas tentativas (5s, 10s, 20s) e depois vão para o transporte `failed` no Postgres. O scheduler usa um lock no Redis, então um segundo processo fica em espera.
+
+## Healthcheck
+
+- `/health`: banco e Redis. Usado pelo orquestrador.
+- `/health/workers`: tamanho da fila (`HEALTH_QUEUE_MAX`), falhas acumuladas (`HEALTH_FAILED_MAX`) e presença de worker e scheduler. Use em monitoramento externo.
+
+Ambos retornam 503 quando algo falha. Os detalhes ficam no log.
 
 ## Testes
 
 ```bash
 # no workspace (usa DB symfony_twig_testing)
+DATABASE_URL="${DATABASE_URL/symfony_twig?/symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
 composer test
 ```
 
+## Deploy de produção
+
+```bash
+cp .env.prod.example .env.prod   # preencha os valores
+alias dc='docker compose -f compose.prod.yaml --env-file .env.prod'
+
+dc up -d --build
+dc exec php-fpm php bin/console app:admin:create voce@example.com "Seu nome"
+```
+
+A cada deploy, o serviço `migrate` aplica as migrations, sincroniza permissões e cifra segredos TOTP antigos antes de a aplicação subir. Para atualizar, repita `dc up -d --build`.
+
+- **Proxy HTTPS:** o nginx escuta em `127.0.0.1:8080` por padrão. Coloque um proxy com TLS na frente e defina `SYMFONY_TRUSTED_PROXIES` (`private_ranges` ou o IP do proxy) para que cookies seguros e o limite de login funcionem.
+- **Coolify:** crie o recurso como Docker Compose apontando para `/compose.prod.yaml`, defina as variáveis de `.env.prod.example` e aponte o domínio para o serviço `nginx` na porta `8080`.
+- **Escala:** `dc up -d --scale messenger-worker=3`. Mantenha um único `scheduler`.
+- **`DEFAULT_URI`:** precisa ser a URL pública, porque os links de e-mail são gerados no worker.
+- **`TOTP_ENCRYPTION_KEY`:** guarde fora do servidor. Perder a chave invalida o 2FA de todos os usuários.
+- **Backups:** faça backup dos volumes `postgres-data` e `redis-data`.
+
 ## Qualidade / CI
 
-O workflow `.github/workflows/ci.yml` sobe Postgres + Redis, roda `composer assets:build`, `composer lint:check` e `composer test`.
+O workflow `.github/workflows/ci.yml` roda assets, lint, PHPStan, validação do schema e testes. Um segundo job constrói a imagem de produção e faz um smoke test com `compose.prod.yaml`.

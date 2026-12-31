@@ -42,9 +42,9 @@ services:
       - symfony-development
     depends_on:
       postgres:
-        condition: service_started
+        condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   workspace:
     container_name: stb-workspace
@@ -91,13 +91,19 @@ services:
       timeout: 5s
       retries: 10
 
+  # DB 0 fila, DB 1 sessões, DB 2 locks/scheduler/rate limit, DB 3 cache.
   redis:
     container_name: stb-redis
-    image: redis:alpine
+    image: redis:8-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-secret}", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-secret}
+    volumes:
+      - redis-data:/data
     networks:
       - symfony-development
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -123,9 +129,9 @@ services:
       - symfony-development
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
       postgres:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   scheduler:
@@ -149,9 +155,9 @@ services:
       - symfony-development
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
       postgres:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   mailpit:
@@ -169,3 +175,4 @@ networks:
 
 volumes:
   postgres-data:
+  redis-data:

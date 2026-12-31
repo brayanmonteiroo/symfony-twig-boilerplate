@@ -25,7 +25,7 @@ jobs:
           --health-retries 10
 
       redis:
-        image: redis:alpine
+        image: redis:8-alpine
         ports:
           - 6379:6379
         options: >-
@@ -38,9 +38,11 @@ jobs:
       APP_ENV: test
       APP_SECRET: ci_secret_for_tests_only
       DATABASE_URL: postgresql://symfony:secret@127.0.0.1:5432/symfony_twig_testing?serverVersion=18&charset=utf8
-      MESSENGER_TRANSPORT_DSN: sync://
+      MESSENGER_TRANSPORT_DSN: "in-memory://?serialize=true"
       MAILER_DSN: null://null
-      REDIS_URL: redis://127.0.0.1:6379
+      REDIS_CACHE_URL: redis://127.0.0.1:6379/3
+      REDIS_SESSION_URL: redis://127.0.0.1:6379/1?prefix=session:
+      REDIS_STATE_URL: redis://127.0.0.1:6379/2
       DEFAULT_URI: http://localhost
 
     steps:
@@ -50,7 +52,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, intl, pdo_pgsql, redis
+          extensions: mbstring, intl, pdo_pgsql, redis, sodium
           coverage: none
 
       - name: Get Composer cache directory
@@ -73,11 +75,49 @@ jobs:
       - name: Lint
         run: composer lint:check
 
+      - name: PHPStan
+        run: composer phpstan
+
       - name: Schema + fixtures
         run: |
           php bin/console doctrine:database:create --if-not-exists --env=test
           php bin/console doctrine:migrations:migrate --no-interaction --env=test
+          php bin/console doctrine:schema:validate --env=test
           php bin/console doctrine:fixtures:load --no-interaction --env=test
 
       - name: Tests
         run: composer test
+
+  production-smoke:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: compose.prod.yaml
+      COMPOSE_PROJECT_NAME: smoke
+      DEFAULT_URI: http://localhost:8080
+      MAILER_DSN: null://null
+      MAILER_FROM: CI <ci@example.com>
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate ephemeral secrets
+        run: |
+          {
+            echo "APP_SECRET=$(openssl rand -hex 32)"
+            echo "TOTP_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
+
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Smoke test
+        run: |
+          curl -fsS http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/health/workers
+          curl -fsS -o /dev/null http://127.0.0.1:8080/login
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 100

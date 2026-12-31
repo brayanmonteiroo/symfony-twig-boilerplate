@@ -18,7 +18,7 @@ Se uma mudança quebra essas prioridades (Entity genérica, god-controller, CSS/
 
 ```
 src/
-  Shared/          # transversal: health, home, mensagens, scheduler, Doctrine shared
+  Shared/          # transversal: health, home, transações, scheduler, infra do Messenger
   Identity/        # User, auth, reset password, perfil, 2FA
   AccessControl/   # Role, Permission, PermissionName, PermissionCatalog, PermissionVoter
   Audit/           # AuditLog + AuditRecorder
@@ -59,9 +59,9 @@ Evite:
 ### Doctrine / serviços
 
 - Mapeamento por módulo em [`config/packages/doctrine.yaml`](config/packages/doctrine.yaml) (`dir` apontando para o `Domain` do módulo).
-- Novo módulo com entidades: **adicione um mapping** Doctrine + exclua entidades do `resource` de serviços em [`config/services.yaml`](config/services.yaml) (como Identity/AccessControl/Audit).
+- Novo módulo com entidades: **adicione um mapping** Doctrine. Entidades em `Domain/Entity/` já são excluídas dos serviços em [`config/services.yaml`](config/services.yaml).
 - Migrations em `migrations/` — uma evolução de schema versionada; não editar migration já aplicada em ambientes compartilhados.
-- **Anti-N+1 (obrigatório em listagens):** se o template/UI acessa associação (ex.: `user.userRoles`, `role.permissions`), o repositório deve fazer `leftJoin` + `addSelect` e paginar com [`QueryPaginator`](src/Shared/Infrastructure/Persistence/QueryPaginator.php) (`fetchJoinCollection: true`). Não use `setMaxResults` direto em query com join to-many.
+- **Anti-N+1 (obrigatório em listagens):** se o template/UI acessa associação (ex.: `user.userRoles`, `role.permissions`), o repositório deve fazer `leftJoin` + `addSelect` e paginar com [`QueryPaginator`](src/Shared/Infrastructure/Persistence/QueryPaginator.php) (`QueryPaginator::fromQueryBuilder($qb, User::class, $page, $perPage, fetchJoinCollection: true)`). Não use `setMaxResults` direto em query com join to-many.
 - Detalhe/edição: preferir `findOneWithRelations()` + `#[MapEntity(expr: 'repository.findOneWithRelations(id)')]` em vez de lazy no Twig.
 - Usuário autenticado: `UserRepository` implementa `UserLoaderInterface` e já hidrata roles + permissions (evita N+1 no `PermissionVoter`).
 
@@ -71,17 +71,36 @@ Checklist obrigatório ao adicionar uma capacidade (ex.: `Cms`, `Billing`, `Cata
 
 1. **Nome do módulo** em PascalCase sob `src/{Modulo}/` com as camadas necessárias.
 2. **Permissões** em [`PermissionName`](src/AccessControl/Domain/PermissionName.php) (`recurso.acao`, inclua `*.sidebar` se entrar no menu) + grupo em [`PermissionCatalog`](src/AccessControl/Application/PermissionCatalog.php) + labels.
-3. **Fixtures** — sincronizar permissões no seed ([`AppFixtures`](src/DataFixtures/AppFixtures.php)); papel Administrator deve continuar com o catálogo completo.
-4. **Controllers** finos em `Presentation/Controller/Admin/` com `#[Route]` + `#[IsGranted(PermissionName::...->value)]`.
+3. **Sincronização** — `app:permissions:sync` ([`SyncPermissions`](src/AccessControl/Application/UseCase/SyncPermissions.php)) lê o catálogo e mantém o papel Administrator completo. Roda no deploy e nas fixtures; não há passo manual.
+4. **Casos de uso e controllers** — escrita em `Application/UseCase/`; controllers finos em `Presentation/Controller/Admin/` com `#[Route]` + `#[IsGranted(PermissionName::...->value)]`.
 5. **UI** — templates em `templates/admin/{recurso}/`; indexes com Live Component quando houver filtro/paginação; reutilizar Twig Components (`PageHeader`, `Panel`, `DataTable`, …).
 6. **Sidebar** — link em [`templates/partials/sidebar.html.twig`](templates/partials/sidebar.html.twig) guardado por `is_granted('….sidebar')`.
 7. **Formulários** — Form types no módulo; theme global em `templates/form/theme.html.twig`; feedback global só via `addFlash` → toast.
 8. **Auditoria** — `AuditRecorder` em create/update/delete relevantes.
-9. **Doctrine mapping + services exclude** se houver entidades novas.
-10. **Testes** — pelo menos caminho feliz de acesso/listagem quando a feature for admin; DB de teste `symfony_twig_testing`.
+9. **Doctrine mapping** se houver entidades novas. `src/*/Domain/{Entity,Exception}/` e `src/*/Application/Dto/` já ficam fora dos serviços.
+10. **Testes** — pelo menos caminho feliz de acesso/listagem quando a feature for admin, e um teste por handler assíncrono; use [`AppTestCase`](tests/Support/AppTestCase.php). DB de teste `symfony_twig_testing`.
 11. **Docs** — atualizar a lista de módulos neste arquivo e o README se a capacidade for “de produto”.
 
 Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não** crie módulo novo; estenda Identity. Módulo novo = bounded context / área de negócio distinta.
+
+## Casos de uso
+
+- Uma classe `final readonly` por ação em `Application/UseCase/`, com `__invoke()`.
+- Formulários de escrita usam DTOs em `Application/Dto/`, com as constraints de validação. A entidade só muda dentro do caso de uso.
+- Gravação + auditoria dentro de `TransactionRunnerInterface::run()`. Despache mensagens **depois** que `run()` retornar.
+- Casos de uso dependem de interfaces em `Domain/Repository/`. Listagens e `#[MapEntity]` podem usar o repositório Doctrine.
+- Regras violadas viram exceções em `Domain/Exception/`, lançadas antes da transação; o controller converte em flash.
+- Outros módulos acessam dados por serviços de leitura em `Application/` (ex.: `RoleDirectory`, `AuditSummary`).
+- Controller: HTTP, formulário, CSRF, flash e redirect.
+
+## Jobs e agendamentos
+
+- Mensagem em `Application/Message/` com `#[AsMessage('async')]`, carregando só IDs e valores simples.
+- Handler em `Application/MessageHandler/` com `#[AsMessageHandler]`. Deve tolerar reexecução e registro inexistente.
+- Para evitar duplicatas na fila, despache com `DeduplicateStamp`.
+- Agendamentos: implemente `ScheduledTasksProviderInterface` em `Infrastructure/Scheduler/` e use `RecurringMessage::cron()` (UTC). O `ScheduleProvider` central aplica lock e encaminha tudo para `async`.
+- E-mails não definem `from`; o remetente vem de `MAILER_FROM`. Links gerados no worker usam `DEFAULT_URI`.
+- Testes: transporte `in-memory://?serialize=true`; use `dispatched()` e `consume()` de `AppTestCase`.
 
 ## Camadas — o que vai onde
 
@@ -107,6 +126,9 @@ Feature pequena que cabe em módulo existente (ex.: campo novo em User): **não*
 - Forms Symfony + Twig. Sem Inertia/React/Vue.
 - Auditoria via `AuditRecorder` nos CRUDs relevantes.
 - Messenger: transporte Redis `async`, falhas em Doctrine; Monitor Zenstruck em `/admin/messenger` exige `messenger.view`.
+- Redis: uma instância persistente com `noeviction` (DB 0 fila, DB 1 sessões, DB 2 estado, DB 3 cache). O cache expira em 1 hora por padrão; pools próprios devem definir `default_lifetime`. Estado que não pode sumir com `cache:pool:clear` usa um pool filho de `cache.state`.
+- Segredo TOTP fica cifrado em `User`; só o `DecryptingTotpAuthenticator` e `TotpSecretCipherInterface` lidam com o valor em claro.
+- Health: `/health` (banco e Redis) e `/health/workers` (fila, falhas, worker e scheduler). Novas checagens implementam `HealthCheckInterface`.
 
 ## Docker
 
@@ -115,7 +137,9 @@ docker compose -f compose.dev.yaml up -d --build
 docker compose -f compose.dev.yaml exec workspace bash
 ```
 
-Serviços: `nginx`, `php-fpm`, `workspace`, `postgres`, `redis`, `messenger-worker`, `scheduler`, `mailpit`.
+Serviços: `nginx`, `php-fpm`, `workspace`, `postgres`, `redis`, `messenger-worker`, `scheduler`, `mailpit`. Depois de alterar `.env`, rode `docker compose -f compose.dev.yaml up -d`. Depois de alterar handlers, `docker compose -f compose.dev.yaml restart messenger-worker scheduler`.
+
+Produção: [`compose.prod.yaml`](compose.prod.yaml) e `docker/production/`. Variável de ambiente nova e obrigatória deve entrar em `.env`, `.env.example`, `compose.prod.yaml` e `.env.prod.example`.
 
 ## Comandos
 
@@ -125,18 +149,19 @@ php bin/console doctrine:migrations:migrate --no-interaction
 php bin/console doctrine:fixtures:load --no-interaction
 # demo com ~357 usuários (paginação):
 php bin/console doctrine:fixtures:load --group=demo --no-interaction
-# banco de teste (isolado do dev):
-APP_ENV=test php bin/console doctrine:migrations:migrate --no-interaction
+# banco de teste (isolado do dev), dentro do workspace:
+DATABASE_URL="${DATABASE_URL/symfony_twig?/symfony_twig_testing?}" php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/console tailwind:build --watch   # CSS em desenvolvimento
 composer assets:build                    # tailwind minify
 composer lint:check
+composer phpstan                         # nível 6, sem baseline
 composer test
 composer ci
 ```
 
 Seed: `admin@example.com` / `password` (papel Administrator com todas as permissões). Grupo `demo` adiciona `demo.user.001@example.com`… (`password`) via `DemoUsersFixtures`.
 
-Sessão em Redis (`REDIS_URL`), com `cookie_lifetime` / `gc_maxlifetime` explícitos (não depender do default PHP 1440s). Logout é **POST + CSRF** — nunca link GET (Turbo/prefetch deslogava). Testes usam `symfony_twig_testing` — nunca o DB de desenvolvimento. O bootstrap preserva o host de `DATABASE_URL` (Docker `postgres` ou CI `127.0.0.1`) e só isola o nome do banco.
+Sessão em Redis (`REDIS_SESSION_URL`), com `cookie_lifetime` / `gc_maxlifetime` explícitos (não depender do default PHP 1440s). Logout é **POST + CSRF** — nunca link GET (Turbo/prefetch deslogava). Testes usam `symfony_twig_testing` — nunca o DB de desenvolvimento. O bootstrap preserva o host de `DATABASE_URL` (Docker `postgres` ou CI `127.0.0.1`) e só isola o nome do banco.
 
 ## O que não fazer
 

@@ -99,6 +99,7 @@ class Role
         return $this;
     }
 
+    /** @param iterable<Permission> $permissions */
     public function syncPermissions(iterable $permissions): self
     {
         $this->permissions->clear();

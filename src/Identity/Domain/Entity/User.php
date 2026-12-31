@@ -42,7 +42,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column]
     private bool $isActive = true;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    /** Segredo cifrado; use TotpSecretCipherInterface para ler ou gravar. */
+    #[ORM\Column(length: 512, nullable: true)]
     private ?string $totpSecret = null;
 
     #[ORM\Column]
@@ -198,6 +199,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return $this->removeRole($role);
     }
 
+    /** @param iterable<Role> $roles */
     public function syncRoles(iterable $roles): self
     {
         $this->roles->clear();

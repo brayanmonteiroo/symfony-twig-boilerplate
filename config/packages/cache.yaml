@@ -1,10 +1,28 @@
 framework:
     cache:
         prefix_seed: symfony_twig_boilerplate
-        app: cache.adapter.redis
-        default_redis_provider: '%env(REDIS_URL)%'
+        app: app.cache.adapter
+        default_redis_provider: '%env(REDIS_CACHE_URL)%'
+
+        # Estado operacional no Redis persistente, fora do cache.app_clearer.
+        pools:
+            cache.state:
+                adapter: cache.adapter.redis
+                provider: '%env(REDIS_STATE_URL)%'
+                clearer: app.cache.state_clearer
+            cache.scheduler:
+                adapter: cache.state
+            cache.rate_limiter:
+                adapter: cache.state
+            cache.messenger.restart_workers_signal:
+                adapter: cache.state
+            cache.messenger_monitor:
+                adapter: cache.state
 
 when@test:
     framework:
         cache:
             app: cache.adapter.array
+            pools:
+                cache.state:
+                    adapter: cache.adapter.array

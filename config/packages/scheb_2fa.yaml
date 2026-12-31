@@ -4,7 +4,6 @@ scheb_two_factor:
         - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
     totp:
         enabled: true
-        issuer: Symfony Twig
-        server_name: localhost
+        issuer: '%env(APP_NAME)%'
         leeway: 1
         template: 'security/2fa_form.html.twig'

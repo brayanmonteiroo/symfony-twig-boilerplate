@@ -12,6 +12,9 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
 
+/**
+ * @extends AbstractType<array<string, mixed>>
+ */
 final class TotpEnableFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

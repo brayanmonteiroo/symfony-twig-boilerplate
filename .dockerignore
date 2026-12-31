@@ -10,3 +10,12 @@ vendor
 tests/bootstrap_debug.php
 *.md
 !README.md
+.env.local
+.env.local.php
+.env.*.local
+.env.prod
+tests
+public/assets
+public/bundles
+assets/vendor
+compose*.yaml

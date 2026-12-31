@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\AccessControl\Infrastructure\Persistence;
 
 use App\AccessControl\Domain\Entity\Role;
+use App\AccessControl\Domain\Repository\RoleRepositoryInterface;
 use App\Shared\Application\PaginatedResult;
 use App\Shared\Infrastructure\Persistence\QueryPaginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -13,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Role>
  */
-class RoleRepository extends ServiceEntityRepository
+class RoleRepository extends ServiceEntityRepository implements RoleRepositoryInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -44,7 +45,7 @@ class RoleRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.strtolower(trim($q)).'%');
         }
 
-        return QueryPaginator::fromQueryBuilder($qb, $page, $perPage, fetchJoinCollection: true);
+        return QueryPaginator::fromQueryBuilder($qb, Role::class, $page, $perPage, fetchJoinCollection: true);
     }
 
     public function findOneWithRelations(int $id): ?Role
@@ -64,6 +65,27 @@ class RoleRepository extends ServiceEntityRepository
     public function findOneByName(string $name): ?Role
     {
         return $this->findOneBy(['name' => $name]);
+    }
+
+    public function findByIds(array $ids): array
+    {
+        return [] === $ids ? [] : $this->findBy(['id' => $ids]);
+    }
+
+    public function findAllOrdered(): array
+    {
+        return $this->findBy([], ['label' => 'ASC']);
+    }
+
+    public function hasUsers(Role $role): bool
+    {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(u.id)')
+            ->innerJoin('r.users', 'u')
+            ->andWhere('r.id = :id')
+            ->setParameter('id', $role->getId())
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
     }
 
     public function save(Role $role, bool $flush = true): void

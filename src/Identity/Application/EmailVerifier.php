@@ -4,66 +4,57 @@ declare(strict_types=1);
 
 namespace App\Identity\Application;
 
+use App\Identity\Application\Message\SendVerificationEmailMessage;
 use App\Identity\Domain\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
-use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DeduplicateStamp;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
-final class EmailVerifier
+final readonly class EmailVerifier
 {
     public function __construct(
-        private readonly VerifyEmailHelperInterface $verifyEmailHelper,
-        private readonly MailerInterface $mailer,
-        private readonly EntityManagerInterface $entityManager,
+        private VerifyEmailHelperInterface $verifyEmailHelper,
+        private EmailVerificationSignatureInterface $signature,
+        private MailerInterface $mailer,
+        private MessageBusInterface $bus,
     ) {
     }
 
-    public function sendEmailConfirmation(string $verifyEmailRouteName, User $user, TemplatedEmail $email): void
+    /**
+     * Enfileira o envio. Chame depois do commit da transação.
+     */
+    public function queueVerification(User $user): void
     {
-        $signatureComponents = $this->verifyEmailHelper->generateSignature(
-            $verifyEmailRouteName,
+        $userId = (int) $user->getId();
+        $this->bus->dispatch(new SendVerificationEmailMessage($userId), [
+            new DeduplicateStamp('identity.verification_email.'.$userId),
+        ]);
+    }
+
+    public function validate(string $signedUrl, User $user): void
+    {
+        $this->signature->validate($signedUrl, (string) $user->getId(), $user->getEmail());
+    }
+
+    public function sendVerificationToUser(User $user): void
+    {
+        $signature = $this->verifyEmailHelper->generateSignature(
+            'app_verify_email',
             (string) $user->getId(),
             $user->getEmail(),
             ['id' => $user->getId()],
         );
 
-        $context = $email->getContext();
-        $context['signedUrl'] = $signatureComponents->getSignedUrl();
-        $context['expiresAtMessageKey'] = $signatureComponents->getExpirationMessageKey();
-        $context['expiresAtMessageData'] = $signatureComponents->getExpirationMessageData();
-        $email->context($context);
-
-        $this->mailer->send($email);
-    }
-
-    /**
-     * @throws VerifyEmailExceptionInterface
-     */
-    public function handleEmailConfirmation(Request $request, User $user): void
-    {
-        $this->verifyEmailHelper->validateEmailConfirmationFromRequest(
-            $request,
-            (string) $user->getId(),
-            $user->getEmail(),
-        );
-
-        $user->setIsVerified(true);
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-    }
-
-    public function sendVerificationToUser(User $user): void
-    {
-        $email = (new TemplatedEmail())
-            ->from(new Address('noreply@example.com', 'Symfony Twig'))
+        $this->mailer->send((new TemplatedEmail())
             ->to($user->getEmail())
             ->subject('Confirme seu e-mail')
-            ->htmlTemplate('email/confirmation_email.html.twig');
-
-        $this->sendEmailConfirmation('app_verify_email', $user, $email);
+            ->htmlTemplate('email/confirmation_email.html.twig')
+            ->context([
+                'signedUrl' => $signature->getSignedUrl(),
+                'expiresAtMessageKey' => $signature->getExpirationMessageKey(),
+                'expiresAtMessageData' => $signature->getExpirationMessageData(),
+            ]));
     }
 }

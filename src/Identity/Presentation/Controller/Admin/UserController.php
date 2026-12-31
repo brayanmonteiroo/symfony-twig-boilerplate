@@ -5,29 +5,24 @@ declare(strict_types=1);
 namespace App\Identity\Presentation\Controller\Admin;
 
 use App\AccessControl\Domain\PermissionName;
-use App\Audit\Application\AuditRecorder;
-use App\Identity\Application\EmailVerifier;
+use App\Identity\Application\Dto\UserInput;
+use App\Identity\Application\UseCase\CreateUser;
+use App\Identity\Application\UseCase\DeleteUser;
+use App\Identity\Application\UseCase\UpdateUser;
 use App\Identity\Domain\Entity\User;
-use App\Identity\Infrastructure\Persistence\UserRepository;
+use App\Identity\Domain\Exception\CannotDeleteOwnAccount;
 use App\Identity\Presentation\Form\UserFormType;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/users')]
 final class UserController extends AbstractController
 {
-    public function __construct(
-        private readonly UserRepository $userRepository,
-        private readonly AuditRecorder $auditRecorder,
-        private readonly EmailVerifier $emailVerifier,
-    ) {
-    }
-
     #[Route('', name: 'admin_users_index', methods: ['GET'])]
     #[IsGranted(PermissionName::UsersView->value)]
     public function index(): Response
@@ -37,25 +32,14 @@ final class UserController extends AbstractController
 
     #[Route('/new', name: 'admin_users_new', methods: ['GET', 'POST'])]
     #[IsGranted(PermissionName::UsersCreate->value)]
-    public function new(Request $request, UserPasswordHasherInterface $passwordHasher): Response
+    public function new(Request $request, CreateUser $createUser): Response
     {
-        $user = new User();
-        $form = $this->createForm(UserFormType::class, $user, ['is_edit' => false]);
+        $input = new UserInput();
+        $form = $this->createForm(UserFormType::class, $input, ['is_edit' => false]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-            $this->userRepository->save($user);
-
-            if ($form->get('sendVerification')->getData()) {
-                $this->emailVerifier->sendVerificationToUser($user);
-            }
-
-            $this->auditRecorder->record('create', 'User', $user->getId(), [
-                'email' => $user->getEmail(),
-            ]);
+            $createUser($input);
             $this->addFlash('success', 'Usuário criado.');
 
             return $this->redirectToRoute('admin_users_index');
@@ -63,7 +47,6 @@ final class UserController extends AbstractController
 
         return $this->render('admin/users/form.html.twig', [
             'form' => $form,
-            'user' => $user,
             'title' => 'Novo usuário',
         ]);
     }
@@ -85,26 +68,14 @@ final class UserController extends AbstractController
         Request $request,
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         User $user,
-        UserPasswordHasherInterface $passwordHasher,
+        UpdateUser $updateUser,
     ): Response {
-        $form = $this->createForm(UserFormType::class, $user, ['is_edit' => true]);
+        $input = UserInput::fromUser($user);
+        $form = $this->createForm(UserFormType::class, $input, ['is_edit' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
-            if (\is_string($plainPassword) && '' !== $plainPassword) {
-                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-            }
-
-            $this->userRepository->save($user);
-
-            if ($form->get('sendVerification')->getData()) {
-                $this->emailVerifier->sendVerificationToUser($user);
-            }
-
-            $this->auditRecorder->record('update', 'User', $user->getId(), [
-                'email' => $user->getEmail(),
-            ]);
+            $updateUser($user, $input);
             $this->addFlash('success', 'Usuário atualizado.');
 
             return $this->redirectToRoute('admin_users_index');
@@ -112,32 +83,24 @@ final class UserController extends AbstractController
 
         return $this->render('admin/users/form.html.twig', [
             'form' => $form,
-            'user' => $user,
             'title' => 'Editar usuário',
         ]);
     }
 
     #[Route('/{id}', name: 'admin_users_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::UsersDelete->value)]
-    public function delete(Request $request, User $user): Response
+    public function delete(Request $request, User $user, #[CurrentUser] User $current, DeleteUser $deleteUser): Response
     {
-        if (!$this->isCsrfTokenValid('delete_user_'.$user->getId(), (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_user_'.$user->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
-        /** @var User $current */
-        $current = $this->getUser();
-        if ($current->getId() === $user->getId()) {
-            $this->addFlash('danger', 'Você não pode excluir a própria conta.');
-
-            return $this->redirectToRoute('admin_users_index');
+        try {
+            $deleteUser($user, $current);
+            $this->addFlash('success', 'Usuário excluído.');
+        } catch (CannotDeleteOwnAccount $e) {
+            $this->addFlash('danger', $e->getMessage());
         }
-
-        $id = $user->getId();
-        $email = $user->getEmail();
-        $this->userRepository->remove($user);
-        $this->auditRecorder->record('delete', 'User', $id, ['email' => $email]);
-        $this->addFlash('success', 'Usuário excluído.');
 
         return $this->redirectToRoute('admin_users_index');
     }

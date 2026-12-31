@@ -47,7 +47,7 @@ class AuditLogRepository extends ServiceEntityRepository
                 ->setParameter('action', $action);
         }
 
-        return QueryPaginator::fromQueryBuilder($qb, $page, $perPage, fetchJoinCollection: false);
+        return QueryPaginator::fromQueryBuilder($qb, AuditLog::class, $page, $perPage, fetchJoinCollection: false);
     }
 
     public function save(AuditLog $auditLog, bool $flush = true): void

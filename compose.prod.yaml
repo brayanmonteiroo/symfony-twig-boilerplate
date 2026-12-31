@@ -1,0 +1,141 @@
+# Uso: docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/production/Dockerfile
+    target: app
+  image: ${APP_IMAGE:-symfony-app}:latest
+  restart: unless-stopped
+  networks: [backend]
+  environment: &app-env
+    APP_ENV: prod
+    APP_DEBUG: "0"
+    APP_NAME: ${APP_NAME:-Symfony Twig}
+    APP_SECRET: ${APP_SECRET:?defina APP_SECRET}
+    TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?defina TOTP_ENCRYPTION_KEY}
+    DEFAULT_URI: ${DEFAULT_URI:?defina DEFAULT_URI}
+    SYMFONY_TRUSTED_PROXIES: ${SYMFONY_TRUSTED_PROXIES:-}
+    DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=utf8
+    MESSENGER_TRANSPORT_DSN: redis://:${REDIS_PASSWORD:?defina REDIS_PASSWORD}@redis:6379/messages?dbindex=0
+    REDIS_SESSION_URL: "redis://:${REDIS_PASSWORD}@redis:6379/1?prefix=session:"
+    REDIS_STATE_URL: redis://:${REDIS_PASSWORD}@redis:6379/2
+    REDIS_CACHE_URL: ${REDIS_CACHE_URL_OVERRIDE:-redis://:${REDIS_PASSWORD}@redis:6379/3}
+    MAILER_DSN: ${MAILER_DSN:?defina MAILER_DSN}
+    MAILER_FROM: ${MAILER_FROM:?defina MAILER_FROM}
+    HEALTH_QUEUE_MAX: ${HEALTH_QUEUE_MAX:-1000}
+    HEALTH_FAILED_MAX: ${HEALTH_FAILED_MAX:-10}
+    FPM_MAX_CHILDREN: ${FPM_MAX_CHILDREN:-10}
+
+x-after-migrate: &after-migrate
+  migrate:
+    condition: service_completed_successfully
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+x-worker: &worker
+  <<: *app
+  depends_on: *after-migrate
+  init: true
+  stop_signal: SIGTERM
+  stop_grace_period: 60s
+  environment:
+    <<: *app-env
+    WORKER_HEARTBEAT_FILE: /tmp/worker-heartbeat
+  healthcheck:
+    test: ["CMD", "worker-healthcheck"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+      target: nginx
+    image: ${APP_IMAGE:-symfony-app}-nginx:latest
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    expose: ["8080"]
+    networks: [backend]
+    depends_on:
+      php-fpm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  php-fpm:
+    <<: *app
+    depends_on: *after-migrate
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/fpm-ping SCRIPT_FILENAME=/fpm-ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  migrate:
+    <<: *app
+    command: ["app-migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  messenger-worker:
+    <<: *worker
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=192M", "--keepalive", "-v"]
+
+  # Mantenha uma única réplica. O lock no Redis impede execução duplicada.
+  scheduler:
+    <<: *worker
+    command: ["php", "bin/console", "messenger:consume", "scheduler_default", "--time-limit=3600", "--memory-limit=128M", "-v"]
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    networks: [backend]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "${REDIS_MAXMEMORY:-256mb}", "--maxmemory-policy", "noeviction"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  backend:
+
+volumes:
+  postgres-data:
+  redis-data:

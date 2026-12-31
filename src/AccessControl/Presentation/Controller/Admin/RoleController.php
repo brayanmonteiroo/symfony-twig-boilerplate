@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\AccessControl\Presentation\Controller\Admin;
 
-use App\AccessControl\Application\PermissionCatalog;
+use App\AccessControl\Application\Dto\RoleInput;
+use App\AccessControl\Application\UseCase\CreateRole;
+use App\AccessControl\Application\UseCase\DeleteRole;
+use App\AccessControl\Application\UseCase\UpdateRole;
 use App\AccessControl\Domain\Entity\Role;
+use App\AccessControl\Domain\Exception\RoleInUse;
 use App\AccessControl\Domain\PermissionName;
-use App\AccessControl\Infrastructure\Persistence\RoleRepository;
 use App\AccessControl\Presentation\Form\RoleFormType;
-use App\Audit\Application\AuditRecorder;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,13 +22,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/admin/roles')]
 final class RoleController extends AbstractController
 {
-    public function __construct(
-        private readonly RoleRepository $roleRepository,
-        private readonly AuditRecorder $auditRecorder,
-        private readonly PermissionCatalog $permissionCatalog,
-    ) {
-    }
-
     #[Route('', name: 'admin_roles_index', methods: ['GET'])]
     #[IsGranted(PermissionName::RolesView->value)]
     public function index(): Response
@@ -36,17 +31,14 @@ final class RoleController extends AbstractController
 
     #[Route('/new', name: 'admin_roles_new', methods: ['GET', 'POST'])]
     #[IsGranted(PermissionName::RolesCreate->value)]
-    public function new(Request $request): Response
+    public function new(Request $request, CreateRole $createRole): Response
     {
-        $role = new Role('', '');
-        $form = $this->createForm(RoleFormType::class, $role);
+        $input = new RoleInput();
+        $form = $this->createForm(RoleFormType::class, $input);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->roleRepository->save($role);
-            $this->auditRecorder->record('create', 'Role', $role->getId(), [
-                'name' => $role->getName(),
-            ]);
+            $createRole($input);
             $this->addFlash('success', 'Papel criado.');
 
             return $this->redirectToRoute('admin_roles_index');
@@ -54,9 +46,7 @@ final class RoleController extends AbstractController
 
         return $this->render('admin/roles/form.html.twig', [
             'form' => $form,
-            'role' => $role,
             'title' => 'Novo papel',
-            'catalog' => $this->permissionCatalog->groups(),
         ]);
     }
 
@@ -68,7 +58,6 @@ final class RoleController extends AbstractController
     ): Response {
         return $this->render('admin/roles/show.html.twig', [
             'role' => $role,
-            'catalog' => $this->permissionCatalog->groups(),
         ]);
     }
 
@@ -78,19 +67,14 @@ final class RoleController extends AbstractController
         Request $request,
         #[MapEntity(expr: 'repository.findOneWithRelations(id)')]
         Role $role,
+        UpdateRole $updateRole,
     ): Response {
-        $form = $this->createForm(RoleFormType::class, $role);
+        $input = RoleInput::fromRole($role);
+        $form = $this->createForm(RoleFormType::class, $input);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->roleRepository->save($role);
-            $this->auditRecorder->record('update', 'Role', $role->getId(), [
-                'name' => $role->getName(),
-                'permissions' => array_map(
-                    static fn ($p) => $p->getName(),
-                    $role->getPermissions()->toArray(),
-                ),
-            ]);
+            $updateRole($role, $input);
             $this->addFlash('success', 'Papel atualizado.');
 
             return $this->redirectToRoute('admin_roles_index');
@@ -98,31 +82,24 @@ final class RoleController extends AbstractController
 
         return $this->render('admin/roles/form.html.twig', [
             'form' => $form,
-            'role' => $role,
             'title' => 'Editar papel',
-            'catalog' => $this->permissionCatalog->groups(),
         ]);
     }
 
     #[Route('/{id}', name: 'admin_roles_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(PermissionName::RolesDelete->value)]
-    public function delete(Request $request, Role $role): Response
+    public function delete(Request $request, Role $role, DeleteRole $deleteRole): Response
     {
-        if (!$this->isCsrfTokenValid('delete_role_'.$role->getId(), (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_role_'.$role->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
-        if ($role->getUsers()->count() > 0) {
-            $this->addFlash('danger', 'Não é possível excluir um papel vinculado a usuários.');
-
-            return $this->redirectToRoute('admin_roles_index');
+        try {
+            $deleteRole($role);
+            $this->addFlash('success', 'Papel excluído.');
+        } catch (RoleInUse $e) {
+            $this->addFlash('danger', $e->getMessage());
         }
-
-        $id = $role->getId();
-        $name = $role->getName();
-        $this->roleRepository->remove($role);
-        $this->auditRecorder->record('delete', 'Role', $id, ['name' => $name]);
-        $this->addFlash('success', 'Papel excluído.');
 
         return $this->redirectToRoute('admin_roles_index');
     }
